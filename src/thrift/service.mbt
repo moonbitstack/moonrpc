@@ -99,7 +99,7 @@ pub fn Processor::add_oneway(
   handler : Method,
 ) -> Unit {
   self.methods[name] = handler
-  self.oneway.add(name)
+  self.oneway.insert(name)
 }
 
 ///|
@@ -399,7 +399,7 @@ pub async fn[T : Transport] oneway_call(
 pub fn frame(body : Bytes) -> Bytes {
   let writer : Binary = Binary::new(b"")
   writer.write_i32(body.length())
-  writer.out.write_bytes(body)
+  writer.out.write_bytesview(body)
   writer.output()
 }
 

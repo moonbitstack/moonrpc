@@ -63,10 +63,10 @@ async test "channel: a client-streaming call sends many messages for one reply o
     let server = GrpcServer::new()
     server.register_client_streaming("/sum.S/Add", (_ctx, msgs) => {
       let buf = @buffer.Buffer()
-      buf.write_bytes(b"got")
+      buf.write_bytesview(b"got")
       for m in msgs {
         buf.write_byte(b'/')
-        buf.write_bytes(m)
+        buf.write_bytesview(m)
       }
       buf.to_bytes()
     })

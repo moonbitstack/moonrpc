@@ -19,5 +19,5 @@ pkgtype(kind: "executable")
 formatter(ignore: [ "greet.g.mbt" ])
 
 options(
-  supported_targets: "native",
+  supported_targets: "+native+wasm",
 )

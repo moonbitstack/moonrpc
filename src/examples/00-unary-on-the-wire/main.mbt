@@ -61,8 +61,8 @@ fn main {
   )
   let wire = {
     let buf = Buffer()
-    buf.write_bytes(head.encode())
-    buf.write_bytes(data.encode())
+    buf.write_bytesview(head.encode())
+    buf.write_bytesview(data.encode())
     buf.to_bytes()
   }
   println("POST \{rpc.path()}")

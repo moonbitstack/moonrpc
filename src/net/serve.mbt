@@ -2,8 +2,8 @@
 // `@moonrpc.H2Server` engine. All protocol logic lives in the engine; this file only reads
 // whole frames off the socket, feeds them in, and writes the engine's replies back. The
 // connection is `@tcp.Conn`, which reads and writes the same whether TLS sits under it or
-// not. Native-only, because real sockets and `moonbitlang/async` have no JS/Wasm backend
-// (`supported_targets`).
+// not. Built for native and wasm via `moonbitlang/async/socket` (`+native+wasm` in
+// `supported_targets`).
 
 ///|
 /// Read exactly one HTTP/2 frame off a byte reader — the 9-octet header, then its
@@ -33,8 +33,8 @@ async fn read_payload(conn : &@io.Reader, head : Bytes) -> @http2.Frame {
   let hdr = @http2.FrameHeader::decode(head)
   let payload = if hdr.length > 0 { conn.read_exactly(hdr.length) } else { b"" }
   let buf = @buffer.Buffer()
-  buf.write_bytes(head)
-  buf.write_bytes(payload)
+  buf.write_bytesview(head[:])
+  buf.write_bytesview(payload[:])
   let (frame, _) = @http2.decode(buf.to_bytes())
   frame
 }
@@ -747,7 +747,7 @@ async fn streaming_call(
           done = true
         }
       }
-      Data(data~, ..) => acc.write_bytes(data)
+      Data(data~, ..) => acc.write_bytesview(data[:])
       _ => ()
     }
   }
@@ -787,10 +787,10 @@ async test "client-streaming: a real h2c call sends many messages and gets one r
     let server = GrpcServer::new()
     server.register_client_streaming("/sum.S/Add", (_ctx, msgs) => {
       let buf = @buffer.Buffer()
-      buf.write_bytes(b"got")
+      buf.write_bytesview(b"got"[:])
       for m in msgs {
         buf.write_byte(b'/')
-        buf.write_bytes(m)
+        buf.write_bytesview(m[:])
       }
       buf.to_bytes()
     })

@@ -63,7 +63,7 @@ async fn http_call(
     let event = http.next() catch { _ => break }
     match event {
       @http1.Event::Response(response) => status = response.status
-      @http1.Event::Data(bytes) => answer.write_bytes(bytes)
+      @http1.Event::Data(bytes) => answer.write_bytesview(bytes)
       @http1.Event::End(_) => break
       // The parser consumes what it was handed and asks for more; reading the peer is this
       // loop's half of that contract, and a loop that ignored it would wait forever.
@@ -147,7 +147,7 @@ async fn serve_trpcio_connection(
         head = Some(request)
         body.reset()
       }
-      @http1.Event::Data(bytes) => body.write_bytes(bytes)
+      @http1.Event::Data(bytes) => body.write_bytesview(bytes)
       @http1.Event::End(_) =>
         match head {
           Some(request) => {

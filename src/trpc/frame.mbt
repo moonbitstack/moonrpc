@@ -189,7 +189,7 @@ pub fn Frame::encode(self : Frame) -> Bytes {
   put_be32(out, self.stream_id.to_int())
   out.write_byte(self.version.to_byte())
   out.write_byte(self.reserved.to_byte())
-  out.write_bytes(self.payload)
+  out.write_bytesview(self.payload)
   out.to_bytes()
 }
 

@@ -31,7 +31,7 @@ fn collect(
   }
   for f in frames {
     match f {
-      Data(data~, ..) => acc.write_bytes(data)
+      Data(data~, ..) => acc.write_bytesview(data)
       Headers(fragment~, end_stream~, ..) => {
         let hs = dec.decode(fragment)
         for h in hs {
@@ -129,10 +129,10 @@ test "client-streaming: many request messages aggregate into one reply" {
   let engine = H2Server::new()
   engine.register_client_streaming("/sum.S/Add", (_ctx, msgs) => {
     let buf = Buffer()
-    buf.write_bytes(b"got:")
+    buf.write_bytesview(b"got:")
     for m in msgs {
       buf.write_byte(b'/')
-      buf.write_bytes(m)
+      buf.write_bytesview(m)
     }
     buf.to_bytes()
   })
@@ -248,9 +248,9 @@ test "metadata and grpc-timeout deadline are surfaced to the handler" {
       None => b"no-deadline"
     }
     let buf = Buffer()
-    buf.write_bytes(token)
+    buf.write_bytesview(token)
     buf.write_byte(b'|')
-    buf.write_bytes(deadline)
+    buf.write_bytesview(deadline)
     buf.to_bytes()
   })
   let enc = @hpack.Encoder::new()

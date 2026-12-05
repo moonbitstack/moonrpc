@@ -127,7 +127,7 @@ async fn write_delimited(message : Bytes) -> Unit {
   out.write_byte(((length >> 16) & 0xFF).to_byte())
   out.write_byte(((length >> 8) & 0xFF).to_byte())
   out.write_byte((length & 0xFF).to_byte())
-  out.write_bytes(message)
+  out.write_bytesview(message)
   @stdio.stdout.write(out.to_bytes())
 }
 

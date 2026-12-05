@@ -94,7 +94,7 @@ pub impl @connect.Transport for Http1Transport with fn post(
           reply_headers.push(f)
         }
       }
-      @http1.Event::Data(bytes) => answer.write_bytes(bytes)
+      @http1.Event::Data(bytes) => answer.write_bytesview(bytes)
       @http1.Event::End(_extra) => break
       @http1.Event::NeedData => {
         let more = conn.read_some() catch { _ => break }
@@ -281,7 +281,7 @@ pub impl @connect.Transport for Http2Transport with fn post(
       }
       @http2.Frame::Data(stream_id~, data~, end_stream~, ..) => {
         ignore(stream_id)
-        answer.write_bytes(data)
+        answer.write_bytesview(data)
         // The window this connection opened for replies is large enough for anything the
         // suite sends; a peer that keeps sending would need a WINDOW_UPDATE, which a client
         // that reads to the end never has to give.

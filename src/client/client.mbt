@@ -556,7 +556,7 @@ pub fn H2Client::feed(
         Some(c) => {
           // Start a new header block; END_STREAM rides the HEADERS frame, so remember
           // it to apply once the block (which may continue across CONTINUATION) ends.
-          c.header_block.write_bytes(fragment)
+          c.header_block.write_bytesview(fragment)
           @h2.guard_header_size(c.header_block)
           c.pending_end_stream = end_stream
           if end_headers {
@@ -577,7 +577,7 @@ pub fn H2Client::feed(
       match self.calls.get(stream_id) {
         Some(c) => {
           if c.in_headers {
-            c.header_block.write_bytes(fragment)
+            c.header_block.write_bytesview(fragment)
             @h2.guard_header_size(c.header_block)
             if end_headers {
               self.deliver_headers(c)
@@ -596,7 +596,7 @@ pub fn H2Client::feed(
           let flow = data.length() + padding + (if padding > 0 { 1 } else { 0 })
           self.conn_recv_window = self.conn_recv_window - flow
           c.recv_window = c.recv_window - flow
-          c.data.write_bytes(data)
+          c.data.write_bytesview(data)
           drain_call_messages(c, self.stats)
           if end_stream {
             c.done = true
@@ -659,7 +659,7 @@ fn H2Client::drain_orphan_block(
       b
     }
   }
-  buf.write_bytes(fragment)
+  buf.write_bytesview(fragment)
   @h2.guard_header_size(buf)
   if end_headers {
     let _ = self.decoder.decode(buf.to_bytes())

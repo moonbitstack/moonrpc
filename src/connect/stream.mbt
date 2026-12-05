@@ -144,7 +144,7 @@ pub async fn Exchange::next(self : Exchange) -> Bytes? {
       let piece = self.stream.read() catch { _ => None }
       match piece {
         Some(bytes) => {
-          self.body.write_bytes(bytes)
+          self.body.write_bytesview(bytes)
           self.note_head()
         }
         None => self.stream_end = true
@@ -154,7 +154,7 @@ pub async fn Exchange::next(self : Exchange) -> Bytes? {
     match decode_envelope(data[:]) {
       Some((envelope, stop)) => {
         self.body.reset()
-        self.body.write_bytes(data[stop:].to_owned())
+        self.body.write_bytesview(data[stop:].to_owned())
         if envelope.is_end_stream() {
           for trailer in trailers_of_end(envelope, self.reply_encoding()) {
             self.trailers.push(trailer)
@@ -182,7 +182,7 @@ pub async fn Exchange::next(self : Exchange) -> Bytes? {
         match piece {
           Some(bytes) => {
             if bytes.length() > 0 {
-              self.body.write_bytes(bytes)
+              self.body.write_bytesview(bytes)
             }
             self.note_head()
           }

@@ -42,7 +42,7 @@ async fn h1_exchange(
     let event = http.next() catch { _ => break }
     match event {
       @http1.Event::Response(response) => status.val = response.status
-      @http1.Event::Data(bytes) => answer.write_bytes(bytes)
+      @http1.Event::Data(bytes) => answer.write_bytesview(bytes)
       @http1.Event::End(_) => break
       @http1.Event::NeedData => {
         let more = conn.read_some() catch { _ => break }
@@ -177,7 +177,7 @@ async fn h2_call(
         }
       @http2.Frame::Data(stream_id~, data~, end_stream~, ..) =>
         if stream_id == 1 {
-          answer.write_bytes(data)
+          answer.write_bytesview(data)
           if end_stream {
             break
           }
@@ -348,13 +348,13 @@ async fn h2_next_envelope(
     let frame = read_frame(conn) catch { _ => return b"" }
     match frame {
       @http2.Frame::Data(data~, end_stream~, ..) => {
-        scratch.write_bytes(data)
+        scratch.write_bytesview(data)
         let whole = scratch.to_bytes()
         match @connect.decode_envelope(whole[:]) {
           Some((envelope, next)) => {
             let rest = whole[next:].to_owned()
             scratch.reset()
-            scratch.write_bytes(rest)
+            scratch.write_bytesview(rest)
             if end_stream {
               return envelope.payload + b"|end"
             }

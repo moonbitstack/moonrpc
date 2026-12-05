@@ -148,8 +148,8 @@ fn streaming_server() -> Server {
 test "connect server: a server-streaming call is envelopes closed by the end marker" {
   let server = streaming_server()
   let request = Buffer()
-  request.write_bytes(encode_envelope(say_request("a")))
-  request.write_bytes(encode_envelope(b"", flags=flag_end_stream))
+  request.write_bytesview(encode_envelope(say_request("a")))
+  request.write_bytesview(encode_envelope(b"", flags=flag_end_stream))
   let response = server.serve({
     path: "/test.Count/Up",
     headers: [header("content-type", "application/connect+proto")],
@@ -266,15 +266,15 @@ test "connect server: a client-streaming call collects its messages into one rep
     handler: @stream.Handler::ClientStreaming((_ctx, msgs) => {
       let buf = Buffer()
       for m in msgs {
-        buf.write_bytes(m)
+        buf.write_bytesview(m)
       }
       buf.to_bytes()
     }),
   })
   let request = Buffer()
-  request.write_bytes(encode_envelope(b"a"))
-  request.write_bytes(encode_envelope(b"b"))
-  request.write_bytes(encode_envelope(b"", flags=flag_end_stream))
+  request.write_bytesview(encode_envelope(b"a"))
+  request.write_bytesview(encode_envelope(b"b"))
+  request.write_bytesview(encode_envelope(b"", flags=flag_end_stream))
   let response = server.serve({
     path: "/test.Sum/Add",
     headers: [header("content-type", "application/connect+proto")],
@@ -296,9 +296,9 @@ test "connect server: a bidi call is answered message by message, then at the cl
     }),
   })
   let request = Buffer()
-  request.write_bytes(encode_envelope(b"one"))
-  request.write_bytes(encode_envelope(b"two"))
-  request.write_bytes(encode_envelope(b"", flags=flag_end_stream))
+  request.write_bytesview(encode_envelope(b"one"))
+  request.write_bytesview(encode_envelope(b"two"))
+  request.write_bytesview(encode_envelope(b"", flags=flag_end_stream))
   let response = server.serve({
     path: "/test.Chat/Echo",
     headers: [header("content-type", "application/connect+proto")],

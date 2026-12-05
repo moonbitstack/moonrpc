@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrpc"
 
-version = "0.22.3"
+version = "0.22.4"
 
 readme = "README.md"
 
@@ -61,23 +61,23 @@ keywords = [
 description = "gRPC for MoonBit."
 
 import {
-  "moonbitlang/async@0.22.5",
-  "moonbitstack/moonbase@0.5.1",
-  "moonbitstack/moonjson@0.5.1",
-  "moonbitstack/moonproto@0.2.1",
-  "moonbitstack/moonzip@0.4.1",
-  "moonbitstack/moonhttp@0.16.1",
-  "moonbitstack/moonurl@0.3.1",
-  "moonbitstack/moonvar@0.3.1",
-  "moonbitstack/moondate@0.2.1",
-  "moonbitstack/moonward@0.3.1",
-  "moonbitstack/moonast@0.3.2",
+  "moonbitlang/async@0.22.11",
+  "moonbitstack/moonbase@0.5.2",
+  "moonbitstack/moonjson@0.5.2",
+  "moonbitstack/moonproto@0.2.2",
+  "moonbitstack/moonzip@0.4.2",
+  "moonbitstack/moonhttp@0.16.2",
+  "moonbitstack/moonurl@0.3.2",
+  "moonbitstack/moonvar@0.3.2",
+  "moonbitstack/moondate@0.2.2",
+  "moonbitstack/moonward@0.3.2",
+  "moonbitstack/moonast@0.3.3",
   "moonbitlang/parser@0.4.9",
-  "moonbitstack/moonnet@0.2.2",
-  "moonbitstack/moontls@0.10.2",
-  "moonbitstack/mooncred@0.8.1",
-  "moonbitstack/mooncrypt@0.5.2",
-  "moonbitstack/moonseed@0.2.1",
+  "moonbitstack/moonnet@0.2.3",
+  "moonbitstack/moontls@0.10.5",
+  "moonbitstack/mooncred@0.8.2",
+  "moonbitstack/mooncrypt@0.5.3",
+  "moonbitstack/moonseed@0.2.2",
 }
 
 source = "src"

@@ -21,7 +21,7 @@ pub fn encode_message(payload : Bytes, compressed~ : Bool = false) -> Bytes {
   let buf = Buffer()
   buf.write_byte((if compressed { 1 } else { 0 }).to_byte())
   @fixed.write_u32(buf, n.reinterpret_as_uint())
-  buf.write_bytes(payload)
+  buf.write_bytesview(payload)
   buf.to_bytes()
 }
 

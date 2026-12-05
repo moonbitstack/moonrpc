@@ -102,7 +102,7 @@ async fn serve_h2_connection(
             c
           }
         }
-        call.block.write_bytes(fragment)
+        call.block.write_bytesview(fragment)
         if end_headers {
           let decoded : Array[@header.Header] = decoder.decode(
             call.block.to_bytes(),
@@ -124,7 +124,7 @@ async fn serve_h2_connection(
       @http2.Frame::Continuation(stream_id~, fragment~, end_headers~) =>
         match calls.get(stream_id) {
           Some(call) => {
-            call.block.write_bytes(fragment)
+            call.block.write_bytesview(fragment)
             if end_headers {
               let decoded : Array[@header.Header] = decoder.decode(
                 call.block.to_bytes(),
@@ -359,7 +359,7 @@ async fn feed_h2_call(
       if session.streaming() && !session.refused() {
         let reply = session.feed(data)
         if reply.length() > 0 {
-          call.pending.write_bytes(reply)
+          call.pending.write_bytesview(reply)
           flush_h2(conn, encoder, call) catch {
             _ => ()
           }
@@ -419,7 +419,7 @@ async fn finish_h2_call(
         }
       }
       if answer.body.length() > 0 {
-        call.pending.write_bytes(answer.body)
+        call.pending.write_bytesview(answer.body)
       }
       call.want_end = true
       flush_h2(conn, encoder, call) catch {
@@ -501,7 +501,7 @@ async fn flush_h2(
     let piece = pending[0:stop].to_owned()
     let rest = pending[stop:].to_owned()
     call.pending.reset()
-    call.pending.write_bytes(rest)
+    call.pending.write_bytesview(rest)
     let last = call.want_end && call.pending.to_bytes().length() == 0
     conn.write(
       @http2.Frame::Data(

@@ -80,7 +80,7 @@
         <div class="arch-box native">
           <span class="tag native">native</span>
           <div class="t">src/net</div>
-          <small>GrpcServer, Channel — real TCP (h2c). Not built for JS/Wasm.</small>
+          <small>GrpcServer, Channel — real TCP (h2c) on native and Wasm.</small>
         </div>
       </div>
     </div>
@@ -88,7 +88,7 @@
       <div class="notes-h">notes</div>
       <ol>
         <li>The root package imports only pure subpackages, so it compiles to JS.</li>
-        <li><code>src/net</code> is flagged <code>supported_targets="native"</code>.</li>
+        <li><code>src/net</code> is flagged <code>supported_targets="+native+wasm"</code>.</li>
         <li>Swap the socket layer; the engines are unchanged.</li>
       </ol>
     </div>

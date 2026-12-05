@@ -136,7 +136,7 @@ pub impl Protocol for Binary with fn read_double(self) {
 pub impl Protocol for Binary with fn write_string(self, value) {
   let body = @utf8.encode(value)
   self.write_i32(body.length())
-  self.out.write_bytes(body)
+  self.out.write_bytesview(body)
 }
 
 ///|
@@ -151,7 +151,7 @@ pub impl Protocol for Binary with fn read_string(self) {
 ///|
 pub impl Protocol for Binary with fn write_bytes(self, body) {
   self.write_i32(body.length())
-  self.out.write_bytes(body)
+  self.out.write_bytesview(body)
 }
 
 ///|
@@ -168,7 +168,7 @@ pub impl Protocol for Binary with fn write_uuid(self, body) {
   if body.length() != 16 {
     abort("a uuid is sixteen bytes")
   }
-  self.out.write_bytes(body)
+  self.out.write_bytesview(body)
 }
 
 ///|

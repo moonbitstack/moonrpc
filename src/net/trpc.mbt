@@ -48,8 +48,8 @@ async fn read_trpc_frame(conn : @tcp.Conn) -> @trpc.Frame raise @trpc.TrpcError 
     _ => raise @trpc.Truncated
   }
   let whole = @buffer.Buffer()
-  whole.write_bytes(head)
-  whole.write_bytes(rest)
+  whole.write_bytesview(head)
+  whole.write_bytesview(rest)
   let (frame, _) = @trpc.Frame::decode(whole.to_bytes())
   frame
 }

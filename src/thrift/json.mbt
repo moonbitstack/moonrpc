@@ -717,13 +717,13 @@ fn Json::token_text(self : Json) -> String raise ThriftError {
             }
             if low >= 0xDC00 && low <= 0xDFFF {
               let code = 0x10000 + ((value - 0xD800) << 10) + (low - 0xDC00)
-              out.write_bytes(
+              out.write_bytesview(
                 @utf8.encode(Int32::unsafe_to_char(code).to_string()),
               )
             }
           }
         } else {
-          out.write_bytes(
+          out.write_bytesview(
             @utf8.encode(Int32::unsafe_to_char(value).to_string()),
           )
         }

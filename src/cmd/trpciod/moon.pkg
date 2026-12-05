@@ -4,7 +4,6 @@
 import {
   "moonbitstack/moonrpc/trpcio",
   "moonbitstack/moonrpc/net",
-  "moonbitlang/async",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
 }
@@ -12,5 +11,5 @@ import {
 pkgtype(kind: "executable")
 
 options(
-  supported_targets: "native",
+  supported_targets: "+native+wasm",
 )

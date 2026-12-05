@@ -526,8 +526,8 @@ pub async fn[T : Transport] Client::server_stream(
     None => headers
   }
   let body = Buffer()
-  body.write_bytes(envelope_of(encoding, request))
-  body.write_bytes(end_envelope(content))
+  body.write_bytesview(envelope_of(encoding, request))
+  body.write_bytesview(end_envelope(content))
   let (status, raw_headers, answer) = self.transport.post(
     path,
     content,
@@ -570,9 +570,9 @@ pub async fn[T : Transport] Client::client_stream(
 ) -> Reply {
   let body = Buffer()
   for request in requests {
-    body.write_bytes(envelope_of(encoding, request))
+    body.write_bytesview(envelope_of(encoding, request))
   }
-  body.write_bytes(end_envelope(content))
+  body.write_bytesview(end_envelope(content))
   let (status, raw_headers, answer) = self.transport.post(
     path,
     content,
@@ -646,9 +646,9 @@ pub async fn[T : Transport] Client::bidi(
 ) -> Reply {
   let body = Buffer()
   for request in requests {
-    body.write_bytes(envelope_of(encoding, request))
+    body.write_bytesview(envelope_of(encoding, request))
   }
-  body.write_bytes(end_envelope(content))
+  body.write_bytesview(end_envelope(content))
   let (status, raw_headers, answer) = self.transport.post(
     path,
     content,

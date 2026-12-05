@@ -49,8 +49,8 @@ test "client: a never-indexed header decodes and stays out of the dynamic table"
   // §6.2.3 never indexed: 4-bit prefix 0x10, a literal name, then the value.
   let block = Buffer()
   block.write_byte(b'\x10')
-  block.write_bytes(@hpack.string(b"x-never", huffman=false))
-  block.write_bytes(@hpack.string(b"v", huffman=false))
+  block.write_bytesview(@hpack.string(b"x-never", huffman=false))
+  block.write_bytesview(@hpack.string(b"v", huffman=false))
   let dec = @hpack.Decoder::new()
   let headers = dec.decode(block.to_bytes()) catch {
     _ => abort("bad header block")

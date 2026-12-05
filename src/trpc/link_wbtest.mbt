@@ -46,7 +46,7 @@ fn shapes() -> Client {
     @stream.Handler::ClientStreaming((_ctx, bodies) => {
       let out = @buffer.Buffer()
       for body in bodies {
-        out.write_bytes(body)
+        out.write_bytesview(body)
       }
       out.to_bytes()
     }),

@@ -13,5 +13,5 @@ import {
 pkgtype(kind: "executable")
 
 options(
-  supported_targets: "native",
+  supported_targets: "+native+wasm",
 )

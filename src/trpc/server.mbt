@@ -318,8 +318,8 @@ fn Session::answer_unary(self : Session, frame : Frame) -> Bytes {
     _ => b""
   }
   let payload = @buffer.Buffer()
-  payload.write_bytes(header)
-  payload.write_bytes(reply)
+  payload.write_bytesview(header)
+  payload.write_bytesview(reply)
   Frame::new(
     Unary,
     request.request_id.to_int64(),

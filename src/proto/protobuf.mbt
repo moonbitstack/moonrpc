@@ -139,7 +139,7 @@ pub fn PbWriter::write_fixed64(self : PbWriter, v : UInt64) -> Unit {
 /// 2, no tag).
 pub fn PbWriter::write_len_delim(self : PbWriter, body : Bytes) -> Unit {
   self.write_varint(body.length().to_uint64())
-  self.buf.write_bytes(body)
+  self.buf.write_bytesview(body)
 }
 
 // field writers -- each is `tag` + body.

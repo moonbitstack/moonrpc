@@ -131,7 +131,7 @@ pub fn encode_header_frame(
   let pad = (4 - raw.length() % 4) % 4
   if pad > 0 {
     let buf = @buffer.Buffer()
-    buf.write_bytes(raw)
+    buf.write_bytesview(raw)
     for _ in 0..<pad {
       buf.write_byte(b'\x00')
     }
@@ -144,8 +144,8 @@ pub fn encode_header_frame(
   @fixed.write_u32(out, seqid.reinterpret_as_uint())
   out.write_byte(((block.length() / 4) >> 8).to_byte())
   out.write_byte(((block.length() / 4) & 0xFF).to_byte())
-  out.write_bytes(block)
-  out.write_bytes(payload)
+  out.write_bytesview(block)
+  out.write_bytesview(payload)
   out.to_bytes()
 }
 

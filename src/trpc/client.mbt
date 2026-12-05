@@ -37,7 +37,7 @@ pub fn Client::declare_streams(
   for service in file.services {
     for definition in service.methods {
       if definition.client_streaming || definition.server_streaming {
-        self.streams.add("/" + service.name + "/" + definition.name)
+        self.streams.insert("/" + service.name + "/" + definition.name)
       }
     }
   }
@@ -101,8 +101,8 @@ pub async fn Client::unary(
   )
   let header = request.encode()
   let payload = @buffer.Buffer()
-  payload.write_bytes(header)
-  payload.write_bytes(encode_body(content_encoding, body))
+  payload.write_bytesview(header)
+  payload.write_bytesview(encode_body(content_encoding, body))
   let frame = Frame::new(
     Unary,
     id,

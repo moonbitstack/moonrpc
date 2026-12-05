@@ -310,7 +310,7 @@ pub impl Protocol for Compact with fn read_double(self) {
 pub impl Protocol for Compact with fn write_string(self, value) {
   let body = @utf8.encode(value)
   self.write_varint(body.length().to_int64())
-  self.out.write_bytes(body)
+  self.out.write_bytesview(body)
 }
 
 ///|
@@ -328,7 +328,7 @@ pub impl Protocol for Compact with fn read_string(self) {
 ///|
 pub impl Protocol for Compact with fn write_bytes(self, body) {
   self.write_varint(body.length().to_int64())
-  self.out.write_bytes(body)
+  self.out.write_bytesview(body)
 }
 
 ///|
@@ -350,7 +350,7 @@ pub impl Protocol for Compact with fn write_uuid(self, body) {
   if body.length() != 16 {
     abort("a uuid is sixteen bytes")
   }
-  self.out.write_bytes(body)
+  self.out.write_bytesview(body)
 }
 
 ///|

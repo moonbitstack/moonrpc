@@ -52,11 +52,11 @@ pub fn ZlibOut::write(
   body : Bytes,
 ) -> Bytes raise @thrift.ThriftError {
   let out = @buffer.Buffer()
-  out.write_bytes(self.header)
+  out.write_bytesview(self.header)
   self.header = b""
   try {
-    out.write_bytes(self.inner.push(body[:]))
-    out.write_bytes(self.inner.flush())
+    out.write_bytesview(self.inner.push(body[:]))
+    out.write_bytesview(self.inner.flush())
   } catch {
     _ => raise @thrift.Malformed("the zlib stream would not deflate")
   }
@@ -105,7 +105,7 @@ pub fn ZlibIn::feed(
   } else {
     // The container's two octets, which may arrive split or with the first message behind
     // them.
-    self.header.write_bytes(chunk)
+    self.header.write_bytesview(chunk)
     let head = self.header.to_bytes()
     if head.length() < 2 {
       return []
@@ -113,7 +113,7 @@ pub fn ZlibIn::feed(
     self.started = true
     head[2:].to_owned()
   }
-  self.pending.write_bytes(body)
+  self.pending.write_bytesview(body)
   let out : Array[Bytes] = []
   for ;; {
     let data = self.pending.to_bytes()
@@ -124,7 +124,7 @@ pub fn ZlibIn::feed(
     let segment = data[0:end].to_owned()
     let rest = data[end:].to_owned()
     self.pending.reset()
-    self.pending.write_bytes(rest)
+    self.pending.write_bytesview(rest)
     let plain = self.reader.flush(segment) catch {
       _ => raise @thrift.Malformed("the zlib stream would not inflate")
     }
@@ -252,7 +252,7 @@ async fn[P : @thrift.Protocol] serve_stream(
     if bytes.length() == 0 {
       break
     }
-    pending.write_bytes(bytes)
+    pending.write_bytesview(bytes)
     for ;; {
       let data = pending.to_bytes()
       let length = @thrift.message_len(proto, data)
@@ -268,7 +268,7 @@ async fn[P : @thrift.Protocol] serve_stream(
       let message = data[0:length].to_owned()
       let rest = data[length:].to_owned()
       pending.reset()
-      pending.write_bytes(rest)
+      pending.write_bytesview(rest)
       let reply = processor.process(proto, message)
       if reply.length() > 0 {
         conn.write(reply) catch {
@@ -345,7 +345,7 @@ async fn[P : @thrift.Protocol] serve_http(
         head = Some(request)
         body.reset()
       }
-      @http1.Event::Data(bytes) => body.write_bytes(bytes)
+      @http1.Event::Data(bytes) => body.write_bytesview(bytes)
       @http1.Event::End(_trailers) => {
         let request = match head {
           None => break
@@ -459,7 +459,7 @@ async fn ThriftClient::read_message(
         let message = data[0:length].to_owned()
         let rest = data[length:].to_owned()
         self.pending.reset()
-        self.pending.write_bytes(rest)
+        self.pending.write_bytesview(rest)
         return message
       }
       None => {
@@ -478,7 +478,7 @@ async fn ThriftClient::read_message(
               self.ready.push(message)
             }
           }
-          None => self.pending.write_bytes(bytes)
+          None => self.pending.write_bytesview(bytes)
         }
       }
     }
@@ -520,7 +520,7 @@ async fn ThriftClient::post(
       // The status is not the protocol's business: Apache's client reads the body whether the
       // status was 200 or not, and the body is where an exception would arrive.
       @http1.Event::Response(_response) => ()
-      @http1.Event::Data(bytes) => answer.write_bytes(bytes)
+      @http1.Event::Data(bytes) => answer.write_bytesview(bytes)
       @http1.Event::End(_trailers) => break
       @http1.Event::NeedData => {
         let chunk = self.conn.read_some() catch { _ => raise @thrift.Truncated }

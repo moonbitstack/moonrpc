@@ -70,10 +70,10 @@ SECTIONS = [
      "the single-call body and the batch envelope keyed by position, the result and error "
      "shapes, the failure codes and the HTTP status each maps to, a procedure table whose "
      "handler returns a Json, and a client written against one transport function."),
-    ("net", "net", "net — sockets (native)",
+    ("net", "net", "net — sockets (native + wasm)",
      "GrpcServer serves the engine over a real TCP socket (h2c); Channel, the "
-     "multiplexing channel and the managed channel dial one or many backends. Native "
-     "only: moonbitlang/async has no JS or Wasm sockets."),
+     "multiplexing channel and the managed channel dial one or many backends on "
+     "native and Wasm."),
 ]
 PLUMBING = {"Eq", "Debug", "Show", "Hash", "Compare", "Default", "ToJson", "FromJson"}
 KIND = {"struct": "struct", "enum": "enum", "fn": "fn", "type": "type", "let": "let", "trait": "trait", "impl": "impl"}

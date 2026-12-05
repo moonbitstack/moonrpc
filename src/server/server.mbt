@@ -1156,7 +1156,7 @@ fn H2Server::step(
       }
       let s = self.stream(stream_id)
       s.state = recv_event(s, Headers(end_stream~))
-      s.header_block.write_bytes(fragment)
+      s.header_block.write_bytesview(fragment)
       @h2.guard_header_size(s.header_block)
       if end_stream {
         s.end_stream_recv = true
@@ -1187,7 +1187,7 @@ fn H2Server::step(
             why="CONTINUATION with no field block in progress",
           )
       }
-      s.header_block.write_bytes(fragment)
+      s.header_block.write_bytesview(fragment)
       @h2.guard_header_size(s.header_block)
       if end_headers {
         self.continuing = None
@@ -1226,7 +1226,7 @@ fn H2Server::step(
           why="DATA past the stream receive window",
         )
       }
-      s.data.write_bytes(data)
+      s.data.write_bytesview(data)
       if end_stream {
         s.end_stream_recv = true
       }

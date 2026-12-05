@@ -157,8 +157,8 @@ fn response_headers(
 /// The header name a trailer is written under: `Trailer-` and the trailer's own name.
 fn trailer_name(name : Bytes) -> Bytes {
   let out = Buffer()
-  out.write_bytes(b"Trailer-")
-  out.write_bytes(name)
+  out.write_bytesview(b"Trailer-")
+  out.write_bytesview(name)
   out.to_bytes()
 }
 
@@ -424,10 +424,10 @@ pub fn Session::feed(self : Session, data : Bytes) -> Bytes {
     return b""
   }
   if !self.content.streaming {
-    self.body.write_bytes(data)
+    self.body.write_bytesview(data)
     return b""
   }
-  self.pending.write_bytes(data)
+  self.pending.write_bytesview(data)
   let out = Buffer()
   for ;; {
     let whole = self.pending.to_bytes()
@@ -437,7 +437,7 @@ pub fn Session::feed(self : Session, data : Bytes) -> Bytes {
     }
     let rest = whole[next:].to_owned()
     self.pending.reset()
-    self.pending.write_bytes(rest)
+    self.pending.write_bytesview(rest)
     if envelope.is_end_stream() {
       self.ended = true
       match self.bidi {
@@ -594,7 +594,7 @@ fn Session::write_reply(self : Session, out : Buffer, reply : Bytes) -> Unit {
     }
   }
   let (payload, flags) = maybe_compress(self.headers, encoded, b'\x00')
-  out.write_bytes(encode_envelope(payload, flags~))
+  out.write_bytesview(encode_envelope(payload, flags~))
 }
 
 ///|
@@ -738,7 +738,7 @@ fn Session::finish_streaming(self : Session) -> Response {
     None => ()
   }
   if !self.closed {
-    body.write_bytes(self.end_marker())
+    body.write_bytesview(self.end_marker())
   }
   let head = self.head()
   { status: head.status, headers: head.headers, body: body.to_bytes(), }
@@ -786,7 +786,7 @@ fn Session::end_marker(self : Session) -> Bytes {
 ///|
 /// Close the call into `out`: the end marker, and nothing after it.
 fn Session::write_end(self : Session, out : Buffer) -> Unit {
-  out.write_bytes(self.end_marker())
+  out.write_bytesview(self.end_marker())
 }
 
 ///|

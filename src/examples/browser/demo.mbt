@@ -334,10 +334,10 @@ pub fn demo_run(kind : String) -> String {
   })
   server.register_client_streaming("/demo.Sum/Add", (_ctx, msgs) => {
     let buf = Buffer()
-    buf.write_bytes(b"got")
+    buf.write_bytesview(b"got")
     for m in msgs {
       buf.write_byte(b'/')
-      buf.write_bytes(m)
+      buf.write_bytesview(m)
     }
     buf.to_bytes()
   })

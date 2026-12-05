@@ -48,7 +48,7 @@ pub fn encode_health_request(service : Bytes) -> Bytes {
   if service.length() > 0 {
     buf.write_byte(b'\x0a') // field 1, wire type 2 (length-delimited)
     @leb128.write(buf, service.length().to_uint64())
-    buf.write_bytes(service)
+    buf.write_bytesview(service)
   }
   buf.to_bytes()
 }

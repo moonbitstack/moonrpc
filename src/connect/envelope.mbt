@@ -97,7 +97,7 @@ pub fn encode_envelope(payload : Bytes, flags~ : Byte = b'\x00') -> Bytes {
   let buf = Buffer()
   buf.write_byte(flags)
   @fixed.write_u32(buf, payload.length().reinterpret_as_uint())
-  buf.write_bytes(payload)
+  buf.write_bytesview(payload)
   buf.to_bytes()
 }
 

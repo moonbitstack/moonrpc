@@ -151,7 +151,7 @@ test "thrift header: a call answered over the header protocol reads back whole" 
     ping_message(writer)
     let reply = processor.process(writer, header.output())
     let answer = @buffer.Buffer()
-    answer.write_bytes(reply)
+    answer.write_bytesview(reply)
     let reader : &Protocol = header
     reader.reset(reply)
     let (name, kind, seqid) = reader.read_message_begin()

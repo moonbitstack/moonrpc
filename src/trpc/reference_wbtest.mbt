@@ -167,8 +167,8 @@ test "reference: every request frame is the one tRPC-Python writes" {
     let (name, request, body, want) = case
     let header = request.encode()
     let payload = @buffer.Buffer()
-    payload.write_bytes(header)
-    payload.write_bytes(body)
+    payload.write_bytesview(header)
+    payload.write_bytesview(body)
     let frame = Frame::new(
       Unary,
       request.request_id.reinterpret_as_int().to_int64(),
