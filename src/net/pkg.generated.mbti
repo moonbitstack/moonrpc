@@ -1,0 +1,322 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrpc/net"
+
+import {
+  "moonbitlang/async",
+  "moonbitlang/async/aqueue",
+  "moonbitlang/async/cond_var",
+  "moonbitlang/async/socket",
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/ref",
+  "moonbitstack/mooncred/x509",
+  "moonbitstack/moonhttp/header",
+  "moonbitstack/moonhttp/hpack",
+  "moonbitstack/moonhttp/http1",
+  "moonbitstack/moonnet/tcp",
+  "moonbitstack/moonrpc/balance",
+  "moonbitstack/moonrpc/client",
+  "moonbitstack/moonrpc/connect",
+  "moonbitstack/moonrpc/proto",
+  "moonbitstack/moonrpc/server",
+  "moonbitstack/moonrpc/service",
+  "moonbitstack/moonrpc/stream",
+  "moonbitstack/moonrpc/thrift",
+  "moonbitstack/moonrpc/trpc",
+  "moonbitstack/moonrpc/trpcio",
+  "moonbitstack/moonrpc/wire",
+  "moonbitstack/moontls/tls",
+  "moonbitstack/moonzip/deflate",
+}
+
+// Values
+pub let alpn_h2 : String
+
+pub async fn bind_thrift(host? : String, port? : Int32) -> @tcp.Listener
+
+pub async fn bind_trpc(host? : String, port? : Int32) -> @tcp.Listener
+
+pub async fn bind_trpcio(host? : String, port? : Int32) -> @tcp.Listener
+
+pub fn client_tls(@x509.Roots, protocols? : Array[String]) -> @tls.Client
+
+pub let port : Int32
+
+pub async fn resolve_a(String, Int32, String, id? : Int32) -> Array[String]
+
+pub async fn[P : @thrift.Protocol] serve_thrift(host? : String, port? : Int32, @thrift.Processor, () -> P) -> Unit
+
+pub async fn[P : @thrift.Protocol] serve_thrift_on(@tcp.Listener, @thrift.Processor, () -> P) -> Unit
+
+pub async fn[P : @thrift.Protocol] serve_thrift_wire(host? : String, port? : Int32, wire~ : ThriftWire, @thrift.Processor, () -> P) -> Unit
+
+pub async fn[P : @thrift.Protocol] serve_thrift_wire_on(@tcp.Listener, wire~ : ThriftWire, @thrift.Processor, () -> P) -> Unit
+
+pub async fn serve_trpc(host? : String, port? : Int32, @trpc.Server) -> Unit
+
+pub async fn serve_trpc_on(@tcp.Listener, @trpc.Server) -> Unit
+
+pub async fn serve_trpcio(host? : String, port? : Int32, @trpcio.Server, base? : String) -> Unit
+
+pub async fn serve_trpcio_on(@tcp.Listener, @trpcio.Server, base? : String) -> Unit
+
+pub fn server_tls(Array[Bytes], @x509.PrivateKey, protocols? : Array[String]) -> @tls.Server raise
+
+pub fn trpcio_client(String, Int32, base? : String) -> @trpcio.Client
+
+// Errors
+
+// Types and methods
+pub struct BidiStream {
+  ch : MuxChannel
+  id : Int32
+  inbox : @aqueue.Queue[Unit]
+  mut pending : Array[Bytes]
+  mut offset : Int32
+}
+pub async fn BidiStream::close_send(Self) -> Unit
+pub async fn BidiStream::recv(Self) -> Bytes?
+pub fn BidiStream::reply(Self) -> @client.CallReply
+pub async fn BidiStream::send(Self, Bytes) -> Unit
+
+pub struct Channel {
+  conn : @tcp.Conn
+  engine : @client.H2Client
+  throttle : @balance.Throttle?
+  roll : () -> Double
+  outgoing : @async.Mutex
+  turn : @cond_var.Cond
+  mut reading : Bool
+  interceptors : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply]
+  config : @balance.ServiceConfig?
+}
+pub fn Channel::add_interceptor(Self, async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply) -> Unit
+pub async fn Channel::bidi(Self, String, Array[Bytes], metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
+pub async fn Channel::client_streaming(Self, String, Array[Bytes], metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
+pub fn Channel::close(Self) -> Unit
+pub async fn Channel::connect(String, Int32, throttling? : @balance.Throttling, rand? : () -> Double, tls? : @tls.Client, interceptors? : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply], encoding? : @wire.Encoding, config? : @balance.ServiceConfig, name? : String) -> Self
+pub async fn Channel::invoke(Self, String, Array[Bytes], Array[@header.Header], Int32?, @balance.Retry?) -> @client.CallReply
+pub async fn Channel::server_streaming(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
+pub fn Channel::set_stats_handler(Self, @wire.StatsHandler) -> Unit
+pub async fn Channel::stream_take(Self, String, Bytes, Int32, metadata? : Array[@header.Header], timeout_millis? : Int32, half_close? : Bool) -> Array[Bytes]
+pub async fn Channel::unary(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
+pub impl @client.Caller for Channel
+
+pub(all) struct ConnectServer {
+  engine : @connect.Server
+  mut listener : @socket.TcpServer?
+  mut tls : @tls.Server?
+  mut draining : Bool
+}
+pub fn ConnectServer::add(Self, String, @connect.Route) -> Unit
+pub fn ConnectServer::addr(Self) -> @socket.Addr?
+pub async fn ConnectServer::bind(Self, host? : String, port? : Int32, tls? : @tls.Server) -> @socket.Addr
+pub fn ConnectServer::new(schema? : @proto.Schema) -> Self
+pub async fn ConnectServer::serve(Self, host? : String, port? : Int32, tls? : @tls.Server) -> Unit
+
+pub(all) struct GrpcServer {
+  handlers : Map[String, @stream.Handler]
+  live : Map[Int32, Live]
+  mut listener : @tcp.Listener?
+  mut draining : Bool
+  mut next_conn : Int32
+  mut encoding : @wire.Encoding
+  interceptors : Array[(@server.CallInfo, @stream.RpcContext, Array[Bytes], (Array[Bytes]) -> Array[Bytes]) -> Array[Bytes]]
+  mut max_recv : Int32
+  mut max_send : Int32
+  mut keepalive : @wire.ServerKeepalive?
+  mut stats : @wire.StatsHandler?
+}
+pub fn GrpcServer::add_interceptor(Self, (@server.CallInfo, @stream.RpcContext, Array[Bytes], (Array[Bytes]) -> Array[Bytes]) -> Array[Bytes]) -> Unit
+pub fn GrpcServer::addr(Self) -> @socket.Addr?
+pub async fn GrpcServer::bind(Self, host? : String, port? : Int32, tls? : @tls.Server) -> @socket.Addr
+pub async fn GrpcServer::graceful_stop(Self, grace? : Int32) -> Unit
+pub fn GrpcServer::new() -> Self
+pub fn GrpcServer::register(Self, String, (Bytes) -> Bytes) -> Unit
+pub fn GrpcServer::register_bidi(Self, String, (@stream.RpcContext) -> @stream.BidiHandler) -> Unit
+pub fn GrpcServer::register_client_streaming(Self, String, (@stream.RpcContext, Array[Bytes]) -> Bytes) -> Unit
+pub fn GrpcServer::register_handler(Self, String, @stream.Handler) -> Unit
+pub fn GrpcServer::register_health(Self, @service.HealthService) -> Unit
+pub fn GrpcServer::register_reflection(Self, @service.ReflectionService) -> Unit
+pub fn GrpcServer::register_server_streaming(Self, String, (@stream.RpcContext, Bytes) -> Array[Bytes]) -> Unit
+pub fn GrpcServer::register_unary(Self, String, (@stream.RpcContext, Bytes) -> Bytes) -> Unit
+pub async fn GrpcServer::serve(Self, host? : String, port? : Int32, tls? : @tls.Server) -> Unit
+pub fn GrpcServer::set_encoding(Self, @wire.Encoding) -> Unit
+pub fn GrpcServer::set_keepalive(Self, @wire.ServerKeepalive) -> Unit
+pub fn GrpcServer::set_max_message_size(Self, recv? : Int32, send? : Int32) -> Unit
+pub fn GrpcServer::set_stats_handler(Self, @wire.StatsHandler) -> Unit
+pub impl @stream.Registrar for GrpcServer
+
+pub(all) struct Http1StreamTransport {
+  host : String
+  port : Int32
+  tls : @tls.Client?
+  conn : @ref.Ref[@tcp.Conn?]
+  http : @ref.Ref[@http1.Conn?]
+  status : @ref.Ref[Int32]
+  fields : @ref.Ref[Array[@header.Header]]
+  cancelled : @ref.Ref[Bool]
+  reply_end : @ref.Ref[Bool]
+  closed : @ref.Ref[Bool]
+}
+pub async fn Http1StreamTransport::cancel(Self) -> Unit
+pub async fn Http1StreamTransport::close(Self) -> Unit
+pub async fn Http1StreamTransport::end(Self) -> Unit
+pub fn Http1StreamTransport::head(Self) -> (Int32, Array[@header.Header])
+pub fn Http1StreamTransport::new(String, Int32) -> Self
+pub async fn Http1StreamTransport::open(Self, String, @connect.Content, Array[@header.Header]) -> Unit
+pub async fn Http1StreamTransport::read(Self) -> Bytes?
+pub fn Http1StreamTransport::secure(String, Int32, @tls.Client) -> Self
+pub async fn Http1StreamTransport::send(Self, Bytes) -> Unit
+pub impl @connect.StreamTransport for Http1StreamTransport
+
+pub(all) struct Http1Transport {
+  host : String
+  port : Int32
+  use_get : Bool
+  tls : @tls.Client?
+}
+pub fn Http1Transport::get(String, Int32) -> Self
+pub fn Http1Transport::new(String, Int32) -> Self
+pub async fn Http1Transport::post(Self, String, @connect.Content, Bytes, Array[@header.Header]) -> (Int32, Array[@header.Header], Bytes)
+pub fn Http1Transport::secure(String, Int32, use_get? : Bool, @tls.Client) -> Self
+pub impl @connect.Transport for Http1Transport
+
+pub(all) struct Http2StreamTransport {
+  host : String
+  port : Int32
+  tls : @tls.Client?
+  conn : @ref.Ref[@tcp.Conn?]
+  encoder : @ref.Ref[@hpack.Encoder?]
+  decoder : @ref.Ref[@hpack.Decoder?]
+  window : @ref.Ref[Int32]
+  status : @ref.Ref[Int32]
+  fields : @ref.Ref[Array[@header.Header]]
+  cancelled : @ref.Ref[Bool]
+  reply_end : @ref.Ref[Bool]
+  closed : @ref.Ref[Bool]
+}
+pub async fn Http2StreamTransport::cancel(Self) -> Unit
+pub async fn Http2StreamTransport::close(Self) -> Unit
+pub async fn Http2StreamTransport::end(Self) -> Unit
+pub fn Http2StreamTransport::head(Self) -> (Int32, Array[@header.Header])
+pub fn Http2StreamTransport::new(String, Int32) -> Self
+pub async fn Http2StreamTransport::open(Self, String, @connect.Content, Array[@header.Header]) -> Unit
+pub async fn Http2StreamTransport::read(Self) -> Bytes?
+pub fn Http2StreamTransport::secure(String, Int32, @tls.Client) -> Self
+pub async fn Http2StreamTransport::send(Self, Bytes) -> Unit
+pub impl @connect.StreamTransport for Http2StreamTransport
+
+pub(all) struct Http2Transport {
+  host : String
+  port : Int32
+  use_get : Bool
+  tls : @tls.Client?
+}
+pub fn Http2Transport::get(String, Int32) -> Self
+pub fn Http2Transport::new(String, Int32) -> Self
+pub async fn Http2Transport::post(Self, String, @connect.Content, Bytes, Array[@header.Header]) -> (Int32, Array[@header.Header], Bytes)
+pub fn Http2Transport::secure(String, Int32, use_get? : Bool, @tls.Client) -> Self
+pub impl @connect.Transport for Http2Transport
+
+type Live
+
+pub struct ManagedChannel {
+  pool : @balance.ConnectionPool
+  targets : Array[(String, Int32)]
+  channels : Map[String, Channel]
+  throttle : @balance.Throttle?
+  roll : () -> Double
+  tls : @tls.Client?
+  interceptors : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply]
+  encoding : @wire.Encoding?
+  reconnect : @balance.Reconnect
+  resolve : (() -> Array[(String, Int32)])?
+  mut stats : @wire.StatsHandler?
+  config : @balance.ServiceConfig?
+}
+pub fn ManagedChannel::add_interceptor(Self, async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply) -> Unit
+pub async fn ManagedChannel::bidi(Self, String, Array[Bytes], metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
+pub async fn ManagedChannel::client_streaming(Self, String, Array[Bytes], metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
+pub fn ManagedChannel::close(Self) -> Unit
+pub async fn ManagedChannel::connect(Array[(String, Int32)], policy? : @balance.LbPolicy, throttling? : @balance.Throttling, rand? : () -> Double, tls? : @tls.Client, interceptors? : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply], encoding? : @wire.Encoding, backoff? : @balance.Backoff, resolve? : () -> Array[(String, Int32)], config? : @balance.ServiceConfig, name? : String) -> Self
+pub async fn ManagedChannel::dns_connect(String, Int32, String, Int32, policy? : @balance.LbPolicy, id? : Int32, throttling? : @balance.Throttling, rand? : () -> Double, tls? : @tls.Client, interceptors? : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply], encoding? : @wire.Encoding) -> Self
+pub async fn ManagedChannel::invoke(Self, String, Array[Bytes], Array[@header.Header], Int32?, @balance.Retry?) -> @client.CallReply
+pub fn ManagedChannel::ready_addresses(Self) -> Array[String]
+pub async fn ManagedChannel::server_streaming(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
+pub fn ManagedChannel::set_stats_handler(Self, @wire.StatsHandler) -> Unit
+pub async fn ManagedChannel::unary(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
+pub async fn ManagedChannel::unary_hedged(Self, String, Bytes, hedging? : @balance.Hedging, metadata? : Array[@header.Header], timeout_millis? : Int32) -> @client.CallReply
+pub impl @client.Caller for ManagedChannel
+
+pub struct MuxChannel {
+  conn : @tcp.Conn
+  engine : @client.H2Client
+  write_lock : @async.Mutex
+  inboxes : Map[Int32, @aqueue.Queue[Unit]]
+  mut keepalive : @wire.Keepalive?
+  mut gone : Bool
+  mut reader : @async.Task[Unit]?
+  interceptors : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply]
+}
+pub fn MuxChannel::add_interceptor(Self, async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply) -> Unit
+pub fn MuxChannel::close(Self) -> Unit
+pub async fn MuxChannel::connect(String, Int32, tls? : @tls.Client, interceptors? : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply], encoding? : @wire.Encoding, name? : String) -> Self
+pub async fn MuxChannel::invoke(Self, String, Array[Bytes], Array[@header.Header], Int32?, @balance.Retry?) -> @client.CallReply
+pub fn MuxChannel::open_bidi(Self, String, metadata? : Array[@header.Header]) -> BidiStream
+pub async fn MuxChannel::read_pump(Self) -> Unit
+pub async fn MuxChannel::run_keepalive(Self, keepalive_time~ : Int64, keepalive_timeout~ : Int64) -> Unit
+pub async fn MuxChannel::unary(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32) -> @client.CallReply
+pub impl @client.Caller for MuxChannel
+
+pub struct ThriftClient {
+  conn : @tcp.Conn
+  proto : &@thrift.Protocol
+  host : String
+  wire : ThriftWire
+  zlib_out : ZlibOut?
+  zlib_in : ZlibIn?
+  pending : @buffer.Buffer
+  ready : Array[Bytes]
+}
+pub fn ThriftClient::close(Self) -> Unit
+pub async fn ThriftClient::connect(String, Int32, &@thrift.Protocol, wire? : ThriftWire) -> Self
+pub async fn ThriftClient::exchange(Self, Bytes) -> Bytes raise @thrift.ThriftError
+pub async fn ThriftClient::round_trip(Self, Bytes) -> Bytes raise @thrift.ThriftError
+pub async fn ThriftClient::send(Self, Bytes) -> Unit raise @thrift.ThriftError
+pub impl @thrift.Transport for ThriftClient
+
+pub(all) enum ThriftWire {
+  Framed
+  Buffered
+  Zlib
+  Http
+}
+
+pub struct TrpcChannel {
+  conn : @tcp.Conn
+}
+pub fn TrpcChannel::close(Self) -> Unit
+pub async fn TrpcChannel::connect(String, Int32, tls? : @tls.Client) -> Self
+pub async fn TrpcChannel::read(Self) -> @trpc.Frame raise @trpc.TrpcError
+pub async fn TrpcChannel::write(Self, Bytes) -> Unit raise @trpc.TrpcError
+pub impl @trpc.Link for TrpcChannel
+
+pub struct ZlibIn {
+  reader : @deflate.Reader
+  pending : @buffer.Buffer
+  header : @buffer.Buffer
+  mut started : Bool
+}
+pub fn ZlibIn::feed(Self, Bytes) -> Array[Bytes] raise @thrift.ThriftError
+pub fn ZlibIn::new() -> Self
+
+pub struct ZlibOut {
+  inner : @deflate.Writer
+  mut header : Bytes
+}
+pub fn ZlibOut::new() -> Self
+pub fn ZlibOut::write(Self, Bytes) -> Bytes raise @thrift.ThriftError
+
+// Type aliases
+
+// Traits

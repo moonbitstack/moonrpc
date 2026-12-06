@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrpc/cmd/thriftcrosstest"
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+type Insanity
+
+type MultiFailure
+
+#derive(Eq)
+type Xception
+
+#derive(Eq)
+type Xception2
+
+#derive(Eq)
+type Xtruct
+
+#derive(Eq)
+type Xtruct2
+
+// Type aliases
+
+// Traits

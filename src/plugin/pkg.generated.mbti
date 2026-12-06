@@ -1,0 +1,64 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrpc/plugin"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub let handshake_config : HandshakeConfig
+
+pub fn split_host_port(StringView) -> (String, Int32) raise Refused
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  InvalidHandshake(String)
+  UnsupportedCoreVersion(Int32)
+  UnsupportedAppVersion(Int32)
+  EmptyPool
+  NoHealthyWorker
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct Handshake {
+  core_version : Int32
+  app_version : Int32
+  network : String
+  addr : String
+  protocol : Protocol
+  server_cert : String?
+}
+pub fn Handshake::encode(Self) -> String
+pub fn Handshake::parse(StringView, config? : HandshakeConfig) -> Self raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HandshakeConfig {
+  protocol_version : Int32
+  magic_cookie_key : String
+  magic_cookie_value : String
+  app_protocol_version : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Protocol {
+  Grpc
+  NetRpc
+}
+pub fn Protocol::code(Self) -> String
+pub fn Protocol::of(StringView) -> Self raise Refused
+
+pub struct WorkerSelector {
+  addrs : Array[String]
+  healthy : Array[Bool]
+  mut cursor : Int32
+}
+pub fn WorkerSelector::len(Self) -> Int32
+pub fn WorkerSelector::new(Array[String]) -> Self raise Refused
+pub fn WorkerSelector::next(Self) -> (Int32, String) raise Refused
+pub fn WorkerSelector::set_healthy(Self, Int32, Bool) -> Unit
+
+// Type aliases
+
+// Traits

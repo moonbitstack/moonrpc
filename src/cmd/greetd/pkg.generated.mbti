@@ -1,0 +1,71 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrpc/cmd/greetd"
+
+import {
+  "moonbitstack/moonhttp/header",
+  "moonbitstack/moonrpc/balance",
+  "moonbitstack/moonrpc/client",
+  "moonbitstack/moonrpc/proto",
+  "moonbitstack/moonrpc/stream",
+}
+
+// Values
+pub fn descriptor() -> @proto.FileDescriptor
+
+// Errors
+
+// Types and methods
+pub struct Batch {
+  values : Array[Int32]
+}
+pub impl @proto.Message for Batch
+
+pub struct Greeter {
+}
+pub fn[R : @stream.Registrar] Greeter::register(Self, R) -> Unit
+
+pub struct GreeterClient[C] {
+  channel : C
+}
+pub async fn[C : @client.Caller] GreeterClient::batch_echo(Self[C], Batch, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry) -> Batch
+pub async fn[C : @client.Caller] GreeterClient::count_to(Self[C], Upto, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry) -> Array[Number]
+pub async fn[C : @client.Caller] GreeterClient::echo(Self[C], Array[Number], metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry) -> Array[Number]
+pub fn[C] GreeterClient::new(C) -> Self[C]
+pub async fn[C : @client.Caller] GreeterClient::say_hello(Self[C], HelloRequest, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry) -> HelloReply
+pub async fn[C : @client.Caller] GreeterClient::sum(Self[C], Array[Number], metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry) -> Number
+
+pub struct HelloReply {
+  message : String
+  mood : Mood
+  total : Int64
+  echo_headers : Array[String]
+  deadline_ms : Int64
+}
+pub impl @proto.Message for HelloReply
+
+pub struct HelloRequest {
+  name : String
+  mood : Mood
+  extras : Map[String, Int64]
+}
+pub impl @proto.Message for HelloRequest
+
+pub enum Mood {
+  Calm
+  Glad
+}
+pub impl @proto.Enum for Mood
+
+pub struct Number {
+  value : Int32
+}
+pub impl @proto.Message for Number
+
+pub struct Upto {
+  n : Int32
+}
+pub impl @proto.Message for Upto
+
+// Type aliases
+
+// Traits

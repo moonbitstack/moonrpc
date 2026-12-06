@@ -1,0 +1,10 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonasgi",
+  "moonbitstack/moonasgi/http" @asgi_http,
+  "moonbitstack/moonasgi/spec" @asgi_spec,
+  "moonbitstack/moonhttp/header",
+  "moonbitstack/moonrpc/connect",
+  "moonbitstack/moonrpc/stream",
+  "moonbitstack/moonrpc/wire",
+}

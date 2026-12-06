@@ -1,0 +1,26 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonrpc/asgi"
+
+import {
+  "moonbitstack/moonasgi/http",
+  "moonbitstack/moonasgi/spec",
+  "moonbitstack/moonrpc/connect",
+  "moonbitstack/moonrpc/stream",
+}
+
+// Values
+pub fn connect_handler(@connect.Server) -> (@http.Request) -> @http.Response
+
+pub fn connect_to_asgi(@connect.Server) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+
+pub fn grpc_handler(Map[String, @stream.Handler]) -> (@http.Request) -> @http.Response
+
+pub fn grpc_to_asgi(Map[String, @stream.Handler]) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
