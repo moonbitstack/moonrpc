@@ -4,6 +4,7 @@
 import {
   "moonbitlang/core/buffer",
   "moonbitstack/moonjson",
+  "moonbitstack/moonurl",
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/stream",

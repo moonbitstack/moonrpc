@@ -4,6 +4,7 @@ package "moonbitstack/moonrpc/wire"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonhttp/header",
+  "moonbitstack/moonward",
 }
 
 // Values
@@ -39,9 +40,11 @@ pub fn split_messages(Bytes) -> Array[Bytes]
 pub(all) suberror StatusError {
   StatusError(Status, String)
 }
+pub fn StatusError::error_class(Self) -> @moonward.ErrorClass
 pub fn StatusError::output(Self, &Logger) -> Unit
 pub fn StatusError::to_string(Self) -> String
 pub impl Show for StatusError
+pub impl @moonward.ErrorClassified for StatusError
 
 // Types and methods
 pub(all) enum ConnStats {
@@ -141,6 +144,7 @@ pub(all) enum Status {
 }
 pub fn Status::code(Self) -> Int32
 pub fn Status::equal(Self, Self) -> Bool
+pub fn Status::error_class(Self) -> @moonward.ErrorClass
 pub fn Status::from_h2_error(Int32) -> Self
 pub fn Status::from_http(Int32) -> Self
 pub fn Status::from_name(String) -> Self?

@@ -44,36 +44,7 @@ pub fn is_get_target(target : String) -> Bool {
 /// Read a percent-encoded octet. The base64url value never needs it, but a peer is allowed to
 /// escape any query value and a reader that ignored `%XX` would hand the wrong bytes on.
 fn percent_decode(text : String) -> String {
-  let bytes = @utf8.encode(text)
-  let out = Buffer()
-  let mut at = 0
-  while at < bytes.length() {
-    if bytes[at] == b'%' && at + 2 < bytes.length() {
-      let hi = hex_digit(bytes[at + 1].to_int())
-      let lo = hex_digit(bytes[at + 2].to_int())
-      if hi >= 0 && lo >= 0 {
-        out.write_byte((hi * 16 + lo).to_byte())
-        at = at + 3
-        continue
-      }
-    }
-    out.write_byte(bytes[at])
-    at = at + 1
-  }
-  @utf8.decode_lossy(out.to_bytes())
-}
-
-///|
-fn hex_digit(value : Int32) -> Int32 {
-  if value >= 0x30 && value <= 0x39 {
-    value - 0x30
-  } else if value >= 0x61 && value <= 0x66 {
-    value - 0x61 + 10
-  } else if value >= 0x41 && value <= 0x46 {
-    value - 0x41 + 10
-  } else {
-    -1
-  }
+  @moonurl.unescape_text(text[:])
 }
 
 ///|

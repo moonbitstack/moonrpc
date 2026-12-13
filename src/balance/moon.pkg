@@ -6,8 +6,7 @@ import {
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moondate",
   "moonbitstack/moonward",
+  "moonbitstack/moondns",
   "moonbitstack/moonhttp/header",
-  "moonbitstack/moonvar/fixed",
-  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/json",
 }
