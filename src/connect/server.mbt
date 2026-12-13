@@ -113,6 +113,7 @@ fn context_of(
     resp_trailers: [],
     status_fail: None,
     error_details: [],
+    di_scope: None,
   }
 }
 

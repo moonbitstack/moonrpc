@@ -16,3 +16,8 @@ import {
 import {
   "moonbitstack/moonhttp/http2",
 } for "wbtest"
+
+import {
+  "moonbitstack/moondi",
+  "moonbitstack/moontest",
+} for "test"

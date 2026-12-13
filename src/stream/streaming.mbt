@@ -23,6 +23,7 @@ pub(all) struct RpcContext {
   // Serialized `google.protobuf.Any` details attached to a non-OK status; the server
   // packs them into a `google.rpc.Status` and emits it as `grpc-status-details-bin`.
   error_details : Array[Bytes]
+  mut di_scope : @moondi.Scope?
 }
 
 ///|
@@ -37,6 +38,34 @@ pub fn RpcContext::empty() -> RpcContext {
     resp_trailers: [],
     status_fail: None,
     error_details: [],
+    di_scope: None,
+  }
+}
+
+///|
+pub fn RpcContext::with_scope(
+  self : RpcContext,
+  scope : @moondi.Scope,
+) -> RpcContext {
+  self.di_scope = Some(scope)
+  self
+}
+
+///|
+pub fn RpcContext::di_scope(self : RpcContext) -> @moondi.Scope? {
+  self.di_scope
+}
+
+///|
+#callsite(autofill(loc))
+pub fn[T] RpcContext::resolve(
+  self : RpcContext,
+  key : @moondi.Key[T],
+  loc~ : SourceLoc,
+) -> T raise {
+  match self.di_scope {
+    Some(s) => s.get(key, loc~)
+    None => fail("RpcContext has no @moondi.Scope bound at \{loc}")
   }
 }
 

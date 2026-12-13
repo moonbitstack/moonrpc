@@ -285,6 +285,7 @@ fn Session::answer_unary(self : Session, frame : Frame) -> Bytes {
     resp_trailers: [],
     status_fail: None,
     error_details: [],
+    di_scope: None,
   }
   let (reply, ret, message) = match self.server.handler(ctx.path) {
     None => (None, ret_server_nofunc, "no method is registered at " + ctx.path)
@@ -366,6 +367,7 @@ fn Session::open(self : Session, frame : Frame) -> Array[Bytes] {
     resp_trailers: [],
     status_fail: None,
     error_details: [],
+    di_scope: None,
   }
   match self.server.handler(path) {
     None =>

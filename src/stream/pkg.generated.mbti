@@ -3,6 +3,7 @@ package "moonbitstack/moonrpc/stream"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moondi",
   "moonbitstack/moonhttp/header",
 }
 
@@ -53,13 +54,18 @@ pub(all) struct RpcContext {
   resp_trailers : Array[@header.Header]
   mut status_fail : (Int32, String)?
   error_details : Array[Bytes]
+  mut di_scope : @moondi.Scope?
 }
 pub fn RpcContext::add_error_detail(Self, Bytes) -> Unit
 pub fn RpcContext::add_header(Self, Bytes, Bytes) -> Unit
 pub fn RpcContext::add_trailer(Self, Bytes, Bytes) -> Unit
+pub fn RpcContext::di_scope(Self) -> @moondi.Scope?
 pub fn RpcContext::empty() -> Self
 pub fn RpcContext::fail(Self, Int32, String) -> Unit
 pub fn RpcContext::metadata_get(Self, Bytes) -> Bytes?
+#callsite(autofill(loc))
+pub fn[T] RpcContext::resolve(Self, @moondi.Key[T], loc~ : SourceLoc) -> T raise
+pub fn RpcContext::with_scope(Self, @moondi.Scope) -> Self
 
 pub(all) struct Stream {
   id : Int32

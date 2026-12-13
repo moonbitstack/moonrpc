@@ -1338,6 +1338,7 @@ fn H2Server::complete_headers(
     resp_trailers: [],
     status_fail: None,
     error_details: [],
+    di_scope: None,
   }
   match self.stats {
     Some(h) => {
