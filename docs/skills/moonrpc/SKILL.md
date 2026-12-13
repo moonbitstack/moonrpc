@@ -267,3 +267,8 @@ async fn call_trpcio(port : Int32) -> Unit raise {
 - A tRPC client decides unary or streaming from the path: `Client::declare_streams` with a
   generated `descriptor()` is what teaches it which methods are streaming, and a path it was
   not told about is sent as a unary call.
+
+
+## Formal invariants & testing
+
+`moonbitstack/moonrpc/laws` verifies gRPC status code bounds (`clamp_grpc_code`), retryable code predicates (`is_retryable_code`), and deadline budget clamping (`remaining_deadline_ms`) with `moon prove src/laws`. Wire RPC handlers with `@moondi` (`src/examples/34-di-context`) and test with `@moontest`.

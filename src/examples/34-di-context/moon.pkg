@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moondi",
+  "moonbitstack/moonrpc",
+}
+
+pkgtype(kind: "executable")

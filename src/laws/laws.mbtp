@@ -1,0 +1,3 @@
+predicate valid_grpc_code(code : Int) {
+  code >= 0 && code <= 16
+}
