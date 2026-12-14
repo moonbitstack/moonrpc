@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrpc"
 
-version = "0.22.8"
+version = "0.22.9"
 
 readme = "README.md"
 
@@ -70,18 +70,18 @@ import {
   "moonbitstack/moonhttp@0.16.3",
   "moonbitstack/moonurl@0.3.2",
   "moonbitstack/moonvar@0.3.3",
-  "moonbitstack/moondate@0.2.2",
+  "moonbitstack/moondate@0.2.3",
   "moonbitstack/moonward@0.3.3",
   "moonbitstack/moonast@0.3.3",
   "moonbitlang/parser@0.4.9",
   "moonbitstack/moonnet@0.4.0",
-  "moonbitstack/moontls@0.10.5",
+  "moonbitstack/moontls@0.10.6",
   "moonbitstack/mooncred@0.9.0",
   "moonbitstack/mooncrypt@0.5.3",
   "moonbitstack/moonseed@0.2.2",
-  "moonbitstack/moonasgi@0.13.2",
-  "moonbitstack/moondi@0.0.2",
-  "moonbitstack/moontest@0.0.2",
+  "moonbitstack/moonasgi@0.13.3",
+  "moonbitstack/moondi@0.0.3",
+  "moonbitstack/moontest@0.0.3",
 }
 
 source = "src"
