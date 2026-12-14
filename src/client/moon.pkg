@@ -9,6 +9,7 @@ import {
   "moonbitstack/moonurl",
   "moonbitstack/moonhttp/http2",
   "moonbitstack/moonhttp/header",
+  "moonbitstack/moonlog",
   "moonbitlang/core/buffer",
   "moonbitlang/core/encoding/utf8",
 }

@@ -6,6 +6,7 @@ import {
   "moonbitstack/moonhttp/header",
   "moonbitstack/moonhttp/hpack",
   "moonbitstack/moonhttp/http2",
+  "moonbitstack/moonlog",
   "moonbitstack/moonrpc/balance",
   "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/wire",
@@ -15,6 +16,8 @@ import {
 pub fn encode_grpc_timeout(Int32) -> Bytes
 
 pub fn intercepted(Array[async (Invocation, async (Invocation) -> CallReply) -> CallReply], async (Invocation) -> CallReply) -> async (Invocation) -> CallReply
+
+pub fn log_interceptor(@moonlog.Logger) -> async (Invocation, async (Invocation) -> CallReply) -> CallReply
 
 pub fn percent_decode(Bytes) -> String
 

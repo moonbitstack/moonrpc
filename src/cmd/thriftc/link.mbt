@@ -34,48 +34,70 @@ fn split_dot(name : String) -> (String, String)? {
 
 ///|
 fn dir_of(path : String) -> String {
-  let mut cut = -1
-  for i in 0..<path.length() {
-    if path.get_char(i) is Some(c) && (c == '/' || c == '\\') {
-      cut = i
-    }
+  let parsed = Some(@globpath.FsPath::parse(path, flavor=@globpath.Windows)) catch {
+    _ => None
   }
-  if cut < 0 {
+  guard parsed is Some(p) && p.parent() is Some(parent) else { return "" }
+  let s = parent.to_posix_string()
+  if s == "." {
     ""
   } else {
-    path[0:cut].to_owned()
+    s
   }
 }
 
 ///|
 fn basename(path : String) -> String {
-  let dir = dir_of(path)
-  if dir == "" {
-    path
-  } else {
-    path[dir.length() + 1:path.length()].to_owned()
+  let parsed = Some(@globpath.FsPath::parse(path, flavor=@globpath.Windows)) catch {
+    _ => None
+  }
+  match parsed {
+    Some(p) => {
+      let b = p.basename()
+      if b == "" {
+        path
+      } else {
+        b
+      }
+    }
+    None => path
   }
 }
 
 ///|
 /// `shared.thrift` → `shared`, the prefix its types take.
 fn include_prefix(path : String) -> String {
-  let name = basename(path)
-  match name.has_suffix(".thrift") {
-    true => name[0:name.length() - 7].to_owned()
-    false => name
+  let parsed = Some(@globpath.FsPath::parse(path, flavor=@globpath.Windows)) catch {
+    _ => None
+  }
+  match parsed {
+    Some(p) => if p.ext() == "thrift" { p.stem() } else { p.basename() }
+    None => basename(path)
   }
 }
 
 ///|
 fn join(dir : String, path : String) -> String {
-  let absolute = path.has_prefix("/") ||
-    path.has_prefix("\\") ||
-    (path.length() > 1 && path.get_char(1) is Some(':'))
-  if dir == "" || absolute {
-    path
-  } else {
-    dir + "/" + path
+  if dir == "" {
+    return path
+  }
+  let parsed = Some(@globpath.FsPath::parse(path, flavor=@globpath.Windows)) catch {
+    _ => None
+  }
+  match parsed {
+    Some(rel) => {
+      if rel.is_abs() {
+        return path
+      }
+      let base = Some(@globpath.FsPath::parse(dir, flavor=@globpath.Windows)) catch {
+        _ => None
+      }
+      match base {
+        Some(b) => b.join(rel).to_posix_string()
+        None => dir + "/" + path
+      }
+    }
+    None => dir + "/" + path
   }
 }
 

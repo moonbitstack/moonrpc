@@ -5,12 +5,15 @@ import {
   "moonbitlang/core/buffer",
   "moonbitstack/moonhttp/hpack",
   "moonbitstack/moonhttp/http2",
+  "moonbitstack/moonlog",
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonrpc/wire",
 }
 
 // Values
 pub let default_max_streams : Int32
+
+pub fn log_interceptor(@moonlog.Logger) -> (CallInfo, @stream.RpcContext, Array[Bytes], (Array[Bytes]) -> Array[Bytes]) -> Array[Bytes]
 
 pub let settings_ack_timeout : Int64
 

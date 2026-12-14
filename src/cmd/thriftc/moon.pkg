@@ -9,4 +9,5 @@ import {
   "moonbitlang/async/fs",
   "moonbitlang/core/env",
   "moonbitlang/core/string",
+  "moonbitstack/moonglob/path" @globpath,
 }
