@@ -132,8 +132,12 @@ pub using @server {
 
 ///|
 pub using @service {
+  trait Codec,
+  type CodecRegistry,
   type Counters,
   type ChannelNode,
+  type JsonCodec,
+  type ProtoCodec,
   type ServerNode,
   type Registry,
   type HealthService,
@@ -141,6 +145,8 @@ pub using @service {
   type ReflectionResponse,
   type ReflectionService,
   type ServingStatus,
+  json_codec,
+  proto_codec,
   decode_health_request,
   decode_health_response,
   decode_reflection_request,

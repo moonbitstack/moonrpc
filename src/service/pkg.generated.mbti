@@ -33,6 +33,10 @@ pub let health_check_path : String
 
 pub let health_watch_path : String
 
+pub let json_codec : JsonCodec
+
+pub let proto_codec : ProtoCodec
+
 pub let reflection_v1_path : String
 
 pub let reflection_v1alpha_path : String
@@ -54,6 +58,14 @@ pub(all) struct ChannelNode {
   sockets : Array[Int32]
 }
 
+pub struct CodecRegistry {
+  codecs : Map[String, &Codec]
+}
+pub fn CodecRegistry::lookup(Self, String) -> &Codec?
+pub fn CodecRegistry::names(Self) -> Array[String]
+pub fn CodecRegistry::new() -> Self
+pub fn CodecRegistry::register(Self, &Codec) -> Unit
+
 pub(all) struct Counters {
   mut started : Int64
   mut succeeded : Int64
@@ -70,6 +82,14 @@ pub fn HealthService::handlers(Self) -> Array[(String, @stream.Handler)]
 pub fn HealthService::install(Self, @server.H2Server) -> Unit
 pub fn HealthService::new() -> Self
 pub fn HealthService::set_status(Self, String, ServingStatus) -> Unit
+
+pub(all) struct JsonCodec {
+}
+pub impl Codec for JsonCodec
+
+pub(all) struct ProtoCodec {
+}
+pub impl Codec for ProtoCodec
 
 #derive(Eq)
 pub(all) enum ReflectionRequest {
@@ -171,3 +191,9 @@ pub(all) struct SubchannelNode {
 // Type aliases
 
 // Traits
+pub(open) trait Codec {
+  fn name(Self) -> String
+  fn content_subtype(Self) -> String
+  fn encode(Self, Bytes) -> Bytes raise
+  fn decode(Self, BytesView) -> Bytes raise
+}

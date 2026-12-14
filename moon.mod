@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrpc"
 
-version = "0.22.9"
+version = "0.22.10"
 
 readme = "README.md"
 
@@ -79,9 +79,9 @@ import {
   "moonbitstack/mooncred@0.9.0",
   "moonbitstack/mooncrypt@0.5.3",
   "moonbitstack/moonseed@0.2.2",
-  "moonbitstack/moonasgi@0.13.3",
-  "moonbitstack/moondi@0.0.3",
-  "moonbitstack/moontest@0.0.3",
+  "moonbitstack/moonasgi@0.13.4",
+  "moonbitstack/moondi@0.0.4",
+  "moonbitstack/moontest@0.0.4",
 }
 
 source = "src"

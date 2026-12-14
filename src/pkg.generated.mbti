@@ -78,6 +78,8 @@ pub let hedging : @balance.Hedging
 
 pub fn is_binary_metadata(Bytes) -> Bool
 
+pub let json_codec : @service.JsonCodec
+
 pub let limit : Int32
 
 pub let max_header_list_size : Int32
@@ -95,6 +97,8 @@ pub fn negotiated(@wire.Encoding, BytesView) -> @wire.Encoding
 pub fn parse_grpc_timeout(Bytes) -> Int32?
 
 pub fn percent_decode(Bytes) -> String
+
+pub let proto_codec : @service.ProtoCodec
 
 pub let reflection_v1_path : String
 
@@ -149,6 +153,8 @@ pub using @channelz {type ChannelzService}
 
 pub using @client {type ClientCall}
 
+pub using @service {type CodecRegistry}
+
 pub using @wire {type ConnStats}
 
 pub using @balance {type ConnectionPool}
@@ -189,6 +195,8 @@ pub using @balance {type Hedging}
 
 pub using @client {type Invocation}
 
+pub using @service {type JsonCodec}
+
 pub using @wire {type Keepalive}
 
 pub using @balance {type LbPolicy}
@@ -208,6 +216,8 @@ pub using @proto {type PbError}
 pub using @proto {type PbReader}
 
 pub using @proto {type PbWriter}
+
+pub using @service {type ProtoCodec}
 
 pub using @balance {type Pushback}
 
@@ -270,6 +280,8 @@ pub type UnaryInterceptor = (@stream.RpcContext, Bytes, (@stream.RpcContext, Byt
 pub using @proto {type WireType}
 
 pub using @client {trait Caller}
+
+pub using @service {trait Codec}
 
 pub using @proto {trait Enum}
 
