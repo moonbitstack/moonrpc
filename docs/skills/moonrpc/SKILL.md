@@ -271,4 +271,10 @@ async fn call_trpcio(port : Int32) -> Unit raise {
 
 ## Formal invariants & testing
 
-`moonbitstack/moonrpc/laws` verifies gRPC status code bounds (`clamp_grpc_code`), retryable code predicates (`is_retryable_code`), and deadline budget clamping (`remaining_deadline_ms`) with `moon prove src/laws`. Wire RPC handlers with `@moondi` (`src/examples/34-di-context`) and test with `@moontest`.
+`moonbitstack/moonrpc/laws` verifies gRPC status code bounds (`clamp_grpc_code`), retryable code predicates (`is_retryable_code`), and deadline budget clamping (`remaining_deadline_ms`) with `moon prove src/laws`. Wire RPC handlers with `@moondi` (`src/examples/34-di-context`), attach `@server.log_interceptor(logger)` / `@client.log_interceptor(logger)` with `@moonlog.Logger` (`src/examples/35-log-interceptor`), and test with `@moontest`.
+
+```moonbit
+fn rpc_log_interceptors(logger : @moonlog.Logger) -> (@server.Interceptor, @client.Interceptor) {
+  (@server.log_interceptor(logger), @client.log_interceptor(logger))
+}
+```

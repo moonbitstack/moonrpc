@@ -1,0 +1,8 @@
+import {
+  "moonbitstack/moonlog",
+  "moonbitstack/moonrpc/client",
+  "moonbitstack/moonrpc/server",
+  "moonbitstack/moonrpc/stream",
+}
+
+pkgtype(kind: "executable")

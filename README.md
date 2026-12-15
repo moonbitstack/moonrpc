@@ -389,6 +389,14 @@ fn authorize() -> @client.Interceptor {
 
 `CallInfo` carries the path and which of the two sides streams, so an interceptor that only wants unary calls reads it and passes the rest through — which is what `add_unary_interceptor` and `add_stream_interceptor` do. The client chain wraps a call once, outside the retry loop: a retry is one invocation to an interceptor, and `Invocation` holds the path, every request message, the metadata, the deadline and the retry policy.
 
+Both `@server.log_interceptor(logger)` and `@client.log_interceptor(logger)` emit structured `@moonlog.Logger` entries (`info` for `OK`, `warn` for client/status rejections, `error` for server failures; see `src/examples/35-log-interceptor`):
+
+```moonbit
+fn attach_logging(logger : @moonlog.Logger) -> (@server.Interceptor, @client.Interceptor) {
+  (@server.log_interceptor(logger), @client.log_interceptor(logger))
+}
+```
+
 ## TLS
 
 HTTP/2 over TLS is chosen by ALPN, so both ends offer `h2` and check what the handshake settled on before a frame is exchanged. `client_tls` and `server_tls` build the two configurations with `h2` alone:
