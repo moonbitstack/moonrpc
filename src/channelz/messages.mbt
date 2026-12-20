@@ -306,13 +306,13 @@ fn Socket::to_bytes(self : Socket) -> Bytes {
 }
 
 ///|
-/// An `Address` with a `tcpip_address`: the host as four octets when it is a dotted
-/// quad, and the port. A host that is not an IPv4 literal keeps an empty address and
-/// the port, which is what a name-resolved target looks like.
+/// An `Address` with a `tcpip_address`: the host as four IPv4 octets or sixteen IPv6
+/// bytes when it is a literal address, and the port. A host that is not an IP literal
+/// keeps an empty address and the port, which is what a name-resolved target looks like.
 fn address_to_bytes(address : String) -> Bytes {
   let (host, port) = split_host_port(address)
   let tcp = @proto.PbWriter::new()
-  match ipv4(host) {
+  match parse_ip_bytes(host) {
     Some(ip) => tcp.bytes_(1, ip)
     None => ()
   }
@@ -342,39 +342,14 @@ fn split_host_port(address : String) -> (String, Int32) {
 }
 
 ///|
-fn ipv4(host : String) -> Bytes? {
-  let out = @buffer.Buffer()
-  let mut value = 0
-  let mut digits = 0
-  for ch in host {
-    if ch == '.' {
-      if digits == 0 || value > 255 {
-        return None
-      }
-      out.write_byte(value.to_byte())
-      value = 0
-      digits = 0
-    } else {
-      let d = ch.to_int() - '0'.to_int()
-      if d < 0 || d > 9 {
-        return None
-      }
-      value = value * 10 + d
-      digits = digits + 1
-      if value > 255 {
-        return None
-      }
-    }
-  }
-  if digits == 0 || value > 255 {
-    return None
-  }
-  out.write_byte(value.to_byte())
-  if out.length() == 4 {
-    Some(out.to_bytes())
+fn parse_ip_bytes(host : String) -> Bytes? {
+  let trimmed = if host.has_prefix("[") && host.has_suffix("]") {
+    host.exact_view(start=1, end=host.length() - 1)
   } else {
-    None
+    host[:]
   }
+  let addr = @moonip.Addr::parse(trimmed) catch { _ => return None }
+  Some(addr.encode())
 }
 
 // -- requests ---------------------------------------------------------------

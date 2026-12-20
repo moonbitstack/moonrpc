@@ -84,6 +84,7 @@ import {
   "moonbitstack/moontest@0.1.1",
   "moonbitstack/moonglob@0.1.0",
   "moonbitstack/moonlog@0.5.2",
+  "moonbitstack/moonip@0.2.3",
 }
 
 source = "src"

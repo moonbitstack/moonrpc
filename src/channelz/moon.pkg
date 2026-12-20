@@ -5,7 +5,7 @@ import {
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonrpc/service",
   "moonbitstack/moonrpc/wire",
-  "moonbitlang/core/buffer",
+  "moonbitstack/moonip",
   "moonbitlang/core/string",
 }
 
