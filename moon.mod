@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrpc"
 
-version = "0.22.12"
+version = "0.22.13"
 
 readme = "README.md"
 
