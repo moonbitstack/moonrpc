@@ -59,6 +59,7 @@ test "stream lifecycle: illegal transitions raise (RFC 7540 §5.1)" {
     false
   } catch {
     InvalidTransition(_) => true
+    BadTimeout(_) => false
   }
   assert_eq(idle_data, true)
   // Receiving DATA after the remote already half-closed is STREAM_CLOSED.
@@ -70,6 +71,7 @@ test "stream lifecycle: illegal transitions raise (RFC 7540 §5.1)" {
     false
   } catch {
     InvalidTransition(_) => true
+    BadTimeout(_) => false
   }
   assert_eq(after_close, true)
   // Anything on a closed stream (except nothing here) raises.
@@ -78,6 +80,7 @@ test "stream lifecycle: illegal transitions raise (RFC 7540 §5.1)" {
     false
   } catch {
     InvalidTransition(_) => true
+    BadTimeout(_) => false
   }
   assert_eq(on_closed, true)
 }

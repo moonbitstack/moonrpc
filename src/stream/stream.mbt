@@ -45,23 +45,25 @@ pub(all) enum StreamEvent {
 }
 
 ///|
-/// An illegal stream transition (RFC 7540 §5.1): a frame not permitted in the
-/// current state (typically a `STREAM_CLOSED` or `PROTOCOL_ERROR` condition).
+/// An illegal stream transition (RFC 7540 §5.1) or a malformed `grpc-timeout`
+/// header value.
 #derive(Eq)
-pub suberror StreamError {
+pub suberror Refused {
   InvalidTransition(String)
+  BadTimeout(String)
 }
 
 ///|
-/// Prints which transition was refused.
-pub impl Show for StreamError with fn output(self, logger) {
+/// Prints why the stream operation was refused.
+pub impl Show for Refused with fn output(self, logger) {
   match self {
     InvalidTransition(m) => logger.write_string("InvalidTransition(" + m + ")")
+    BadTimeout(m) => logger.write_string("BadTimeout(" + m + ")")
   }
 }
 
 ///|
-fn bad(from : StreamState, dir : String, ev : StreamEvent) -> StreamError {
+fn bad(from : StreamState, dir : String, ev : StreamEvent) -> Refused {
   let name = match ev {
     Headers(..) => "HEADERS"
     Data(..) => "DATA"
@@ -79,7 +81,7 @@ fn bad(from : StreamState, dir : String, ev : StreamEvent) -> StreamError {
 pub fn StreamState::on_send(
   self : StreamState,
   ev : StreamEvent,
-) -> StreamState raise StreamError {
+) -> StreamState raise Refused {
   match (self, ev) {
     (Idle, Headers(end_stream~)) =>
       if end_stream {
@@ -122,7 +124,7 @@ pub fn StreamState::on_send(
 pub fn StreamState::on_recv(
   self : StreamState,
   ev : StreamEvent,
-) -> StreamState raise StreamError {
+) -> StreamState raise Refused {
   match (self, ev) {
     (Idle, Headers(end_stream~)) =>
       if end_stream {
@@ -178,7 +180,7 @@ pub fn Stream::new(id : Int32) -> Stream {
 pub fn Stream::send(
   self : Stream,
   ev : StreamEvent,
-) -> StreamState raise StreamError {
+) -> StreamState raise Refused {
   self.state = self.state.on_send(ev)
   self.state
 }
@@ -188,7 +190,7 @@ pub fn Stream::send(
 pub fn Stream::recv(
   self : Stream,
   ev : StreamEvent,
-) -> StreamState raise StreamError {
+) -> StreamState raise Refused {
   self.state = self.state.on_recv(ev)
   self.state
 }
@@ -220,10 +222,10 @@ pub fn stream_id_valid_for_initiator(id : Int32, by_client~ : Bool) -> Bool {
 }
 
 ///|
-pub extend StreamError with Eq::{not_equal, equal}
+pub extend Refused with Eq::{not_equal, equal}
 
 ///|
-pub extend StreamError with Show::{to_string, output}
+pub extend Refused with Show::{to_string, output}
 
 ///|
 pub extend StreamEvent with Eq::{not_equal, equal}

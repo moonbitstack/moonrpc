@@ -179,7 +179,7 @@ pub(all) struct Request {
   mut content_encoding : UInt32
   mut attachment_size : UInt32
 }
-pub fn Request::decode(Bytes) -> Self raise @proto.PbError
+pub fn Request::decode(Bytes) -> Self raise @proto.Refused
 pub fn Request::encode(Self) -> Bytes
 pub fn Request::new(version? : UInt32, caller? : String, callee? : String, func? : String, request_id? : UInt32, timeout? : UInt32, call_type? : UInt32, content_type? : UInt32, content_encoding? : UInt32, message_type? : UInt32, trans_info? : Map[String, Bytes]) -> Self
 pub fn Request::path(Self) -> String
@@ -197,7 +197,7 @@ pub(all) struct Response {
   mut content_encoding : UInt32
   mut attachment_size : UInt32
 }
-pub fn Response::decode(Bytes) -> Self raise @proto.PbError
+pub fn Response::decode(Bytes) -> Self raise @proto.Refused
 pub fn Response::encode(Self) -> Bytes
 pub fn Response::new(request_id? : UInt32, ret? : Int32, func_ret? : Int32, call_type? : UInt32, content_type? : UInt32, content_encoding? : UInt32, version? : UInt32) -> Self
 pub fn Response::to(Request) -> Self
@@ -230,14 +230,14 @@ pub(all) struct StreamCloseMeta {
   mut trans_info : Map[String, Bytes]
   mut func_ret : Int32
 }
-pub fn StreamCloseMeta::decode(Bytes) -> Self raise @proto.PbError
+pub fn StreamCloseMeta::decode(Bytes) -> Self raise @proto.Refused
 pub fn StreamCloseMeta::encode(Self) -> Bytes
 pub fn StreamCloseMeta::new(close_type? : Int32, ret? : Int32, message? : String, func_ret? : Int32, trans_info? : Map[String, Bytes]) -> Self
 
 pub(all) struct StreamFeedbackMeta {
   mut window_increment : UInt32
 }
-pub fn StreamFeedbackMeta::decode(Bytes) -> Self raise @proto.PbError
+pub fn StreamFeedbackMeta::decode(Bytes) -> Self raise @proto.Refused
 pub fn StreamFeedbackMeta::encode(Self) -> Bytes
 pub fn StreamFeedbackMeta::new(window_increment? : UInt32) -> Self
 
@@ -248,7 +248,7 @@ pub(all) struct StreamInitMeta {
   mut content_type : UInt32
   mut content_encoding : UInt32
 }
-pub fn StreamInitMeta::decode(Bytes) -> Self raise @proto.PbError
+pub fn StreamInitMeta::decode(Bytes) -> Self raise @proto.Refused
 pub fn StreamInitMeta::encode(Self) -> Bytes
 pub fn StreamInitMeta::new(request_meta? : StreamInitRequestMeta, response_meta? : StreamInitResponseMeta, window? : UInt32, content_type? : UInt32, content_encoding? : UInt32) -> Self
 
@@ -259,7 +259,7 @@ pub(all) struct StreamInitRequestMeta {
   mut message_type : UInt32
   mut trans_info : Map[String, Bytes]
 }
-pub fn StreamInitRequestMeta::decode(Bytes) -> Self raise @proto.PbError
+pub fn StreamInitRequestMeta::decode(Bytes) -> Self raise @proto.Refused
 pub fn StreamInitRequestMeta::encode(Self) -> Bytes
 pub fn StreamInitRequestMeta::new(caller? : String, callee? : String, func? : String, trans_info? : Map[String, Bytes]) -> Self
 pub fn StreamInitRequestMeta::path(Self) -> String
@@ -268,7 +268,7 @@ pub(all) struct StreamInitResponseMeta {
   mut ret : Int32
   mut error_msg : Bytes
 }
-pub fn StreamInitResponseMeta::decode(Bytes) -> Self raise @proto.PbError
+pub fn StreamInitResponseMeta::decode(Bytes) -> Self raise @proto.Refused
 pub fn StreamInitResponseMeta::encode(Self) -> Bytes
 pub fn StreamInitResponseMeta::new(ret? : Int32, error_msg? : String) -> Self
 

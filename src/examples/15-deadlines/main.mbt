@@ -75,9 +75,11 @@ fn ascii(bs : Bytes) -> String {
 
 ///|
 fn show_parse(v : Bytes) -> Unit {
-  let out = match @moonrpc.parse_grpc_timeout(v) {
-    Some(ms) => "\{ms} ms"
-    None => "malformed"
+  let out = try {
+    let ms = @moonrpc.parse_grpc_timeout(v)
+    "\{ms} ms"
+  } catch {
+    _ => "malformed"
   }
   println("  parse_grpc_timeout(\{ascii(v)}) = \{out}")
 }

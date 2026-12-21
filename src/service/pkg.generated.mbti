@@ -19,9 +19,9 @@ pub fn decode_health_request(Bytes) -> Bytes
 
 pub fn decode_health_response(Bytes) -> ServingStatus
 
-pub fn decode_reflection_request(Bytes) -> ReflectionRequest raise @proto.PbError
+pub fn decode_reflection_request(Bytes) -> ReflectionRequest raise @proto.Refused
 
-pub fn decode_reflection_response(Bytes) -> ReflectionResponse raise @proto.PbError
+pub fn decode_reflection_response(Bytes) -> ReflectionResponse raise @proto.Refused
 
 pub fn encode_health_request(Bytes) -> Bytes
 

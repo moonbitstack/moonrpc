@@ -4,7 +4,7 @@
 /// methods to travel as a request or a reply.
 pub(open) trait Message {
   fn encode(Self) -> Bytes
-  fn decode(Bytes) -> Self raise PbError
+  fn decode(Bytes) -> Self raise Refused
 }
 
 ///|

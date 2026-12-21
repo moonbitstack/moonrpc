@@ -40,7 +40,7 @@ pub(all) enum ReflectionRequest {
 /// `host` (field 1) is accepted and ignored; an unset oneof reads as `Unsupported`.
 pub fn decode_reflection_request(
   body : Bytes,
-) -> ReflectionRequest raise @proto.PbError {
+) -> ReflectionRequest raise @proto.Refused {
   let r = @proto.PbReader::new(body)
   let mut out = Unsupported
   while !r.eof() {
@@ -185,7 +185,7 @@ fn encode_extension_numbers_response(
 /// half an in-process reflection client (and the tests) needs to read an answer.
 pub fn decode_reflection_response(
   body : Bytes,
-) -> ReflectionResponse raise @proto.PbError {
+) -> ReflectionResponse raise @proto.Refused {
   let r = @proto.PbReader::new(body)
   let mut out = ReflectionError(2, "empty response")
   while !r.eof() {

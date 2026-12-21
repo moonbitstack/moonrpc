@@ -138,7 +138,7 @@ pub fn StreamCloseMeta::new(
 fn read_map(
   reader : @proto.PbReader,
   trans_info : Map[String, Bytes],
-) -> Unit raise @proto.PbError {
+) -> Unit raise @proto.Refused {
   let entry = reader.read_bytes()
   let inner = @proto.PbReader::new(entry)
   let mut key = ""
@@ -198,7 +198,7 @@ pub fn StreamInitRequestMeta::encode(self : StreamInitRequestMeta) -> Bytes {
 ///|
 pub fn StreamInitRequestMeta::decode(
   body : Bytes,
-) -> StreamInitRequestMeta raise @proto.PbError {
+) -> StreamInitRequestMeta raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let meta = StreamInitRequestMeta::new()
   while !reader.eof() {
@@ -230,7 +230,7 @@ pub fn StreamInitResponseMeta::encode(self : StreamInitResponseMeta) -> Bytes {
 ///|
 pub fn StreamInitResponseMeta::decode(
   body : Bytes,
-) -> StreamInitResponseMeta raise @proto.PbError {
+) -> StreamInitResponseMeta raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let meta = StreamInitResponseMeta::new()
   while !reader.eof() {
@@ -267,7 +267,7 @@ pub fn StreamInitMeta::encode(self : StreamInitMeta) -> Bytes {
 ///|
 pub fn StreamInitMeta::decode(
   body : Bytes,
-) -> StreamInitMeta raise @proto.PbError {
+) -> StreamInitMeta raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let meta = StreamInitMeta::new()
   while !reader.eof() {
@@ -298,7 +298,7 @@ pub fn StreamFeedbackMeta::encode(self : StreamFeedbackMeta) -> Bytes {
 ///|
 pub fn StreamFeedbackMeta::decode(
   body : Bytes,
-) -> StreamFeedbackMeta raise @proto.PbError {
+) -> StreamFeedbackMeta raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let meta = StreamFeedbackMeta::new()
   while !reader.eof() {
@@ -336,7 +336,7 @@ pub fn StreamCloseMeta::encode(self : StreamCloseMeta) -> Bytes {
 ///|
 pub fn StreamCloseMeta::decode(
   body : Bytes,
-) -> StreamCloseMeta raise @proto.PbError {
+) -> StreamCloseMeta raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let meta = StreamCloseMeta::new()
   while !reader.eof() {

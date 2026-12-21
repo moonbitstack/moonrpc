@@ -14,7 +14,7 @@
 /// every file given, not against the ones already read.
 pub fn compile_proto(
   sources : Array[(String, String)],
-) -> Array[FileDescriptor] raise PbError {
+) -> Array[FileDescriptor] raise Refused {
   let parsed = []
   for source in sources {
     let proto = @mpparser.parse(source.0, source.1) catch {
@@ -285,6 +285,6 @@ fn proto_parent(name : String) -> String {
 /// A schema compiled from `.proto` source.
 pub fn Schema::compile(
   sources : Array[(String, String)],
-) -> Schema raise PbError {
+) -> Schema raise Refused {
   Schema::of(compile_proto(sources))
 }

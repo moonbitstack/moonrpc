@@ -12,7 +12,7 @@
 
 ///|
 /// The request of `SayHello`: one string field.
-fn read_name(body : Bytes) -> String raise @proto.PbError {
+fn read_name(body : Bytes) -> String raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let mut name = ""
   while !reader.eof() {
@@ -27,7 +27,7 @@ fn read_name(body : Bytes) -> String raise @proto.PbError {
 
 ///|
 /// The one number `Count` counts to.
-fn read_n(body : Bytes) -> Int32 raise @proto.PbError {
+fn read_n(body : Bytes) -> Int32 raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let mut n = 0
   while !reader.eof() {
@@ -104,7 +104,7 @@ fn number(value : Int32) -> Bytes {
 
 ///|
 /// The two messages a reply carries, read back.
-fn reply_text(body : Bytes) -> (String, String) raise @proto.PbError {
+fn reply_text(body : Bytes) -> (String, String) raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let mut text = ""
   let mut metadata = ""

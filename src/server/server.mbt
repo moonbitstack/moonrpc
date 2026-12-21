@@ -1006,7 +1006,8 @@ fn recv_event(
   ev : @stream.StreamEvent,
 ) -> @stream.StreamState raise @h2.Fault {
   s.state.on_recv(ev) catch {
-    InvalidTransition(m) => raise transition_fault(s.id, s.state, m)
+    InvalidTransition(m) | BadTimeout(m) =>
+      raise transition_fault(s.id, s.state, m)
   }
 }
 
@@ -1018,7 +1019,7 @@ fn send_event(
   ev : @stream.StreamEvent,
 ) -> @stream.StreamState raise @h2.Fault {
   s.state.on_send(ev) catch {
-    InvalidTransition(m) =>
+    InvalidTransition(m) | BadTimeout(m) =>
       raise @h2.ConnFault(code=@http2.error_internal_error, why=m)
   }
 }
@@ -1314,7 +1315,7 @@ fn H2Server::complete_headers(
     }
   }
   let deadline = match header_value(headers, b"grpc-timeout") {
-    Some(v) => @stream.parse_grpc_timeout(v)
+    Some(v) => Some(@stream.parse_grpc_timeout(v)) catch { _ => None }
     None => None
   }
   s.deadline_at = match deadline {

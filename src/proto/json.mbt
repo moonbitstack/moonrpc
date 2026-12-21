@@ -138,7 +138,7 @@ fn wire_of(type_ : FieldType) -> WireType {
 
 ///|
 /// Read one value of `type_` at the reader's cursor.
-fn read_raw(reader : PbReader, type_ : FieldType) -> Raw raise PbError {
+fn read_raw(reader : PbReader, type_ : FieldType) -> Raw raise Refused {
   match type_ {
     TypeBool => RBool(reader.read_bool())
     TypeInt32 => RInt(reader.read_int32().to_int64())
@@ -165,7 +165,7 @@ fn read_raw(reader : PbReader, type_ : FieldType) -> Raw raise PbError {
 fn read_fields(
   desc : MessageDescriptor,
   bytes : Bytes,
-) -> Map[Int32, Array[Raw]] raise PbError {
+) -> Map[Int32, Array[Raw]] raise Refused {
   let out : Map[Int32, Array[Raw]] = Map([])
   let reader = PbReader::new(bytes)
   while !reader.eof() {
@@ -221,7 +221,7 @@ pub fn Schema::to_json(
   self : Schema,
   name : String,
   bytes : Bytes,
-) -> Json raise PbError {
+) -> Json raise Refused {
   match self.messages.get(name) {
     None => raise BadWireType(0)
     Some(desc) => self.message_json(name, desc, bytes)
@@ -234,7 +234,7 @@ fn Schema::message_json(
   name : String,
   desc : MessageDescriptor,
   bytes : Bytes,
-) -> Json raise PbError {
+) -> Json raise Refused {
   match self.well_known_json(name, desc, bytes) {
     Some(value) => value
     None => {
@@ -281,7 +281,7 @@ fn Schema::map_json(
   self : Schema,
   field : FieldDescriptor,
   raws : Array[Raw],
-) -> Json raise PbError {
+) -> Json raise Refused {
   let members : Map[String, Json] = Map([])
   let entry = match self.messages.get(field.type_name) {
     Some(e) => e
@@ -373,7 +373,7 @@ fn Schema::value_json(
   self : Schema,
   field : FieldDescriptor,
   raw : Raw,
-) -> Json raise PbError {
+) -> Json raise Refused {
   match field.type_ {
     TypeBool =>
       match raw {
@@ -488,7 +488,7 @@ fn Schema::well_known_json(
   name : String,
   desc : MessageDescriptor,
   bytes : Bytes,
-) -> Json? raise PbError {
+) -> Json? raise Refused {
   if name == ".google.protobuf.Timestamp" {
     return Some(timestamp_json(read_fields(desc, bytes)))
   }
@@ -587,7 +587,7 @@ fn wrapper_json(type_ : FieldType, fields : Map[Int32, Array[Raw]]) -> Json {
 }
 
 ///|
-fn Schema::struct_json(self : Schema, raw : Raw) -> Json raise PbError {
+fn Schema::struct_json(self : Schema, raw : Raw) -> Json raise Refused {
   match raw {
     RBlob(bytes) => {
       // `Struct` is a message whose field 1 is a `map<string, Value>`; the map's entry
@@ -632,7 +632,7 @@ fn Schema::wrapped_value_json(
   self : Schema,
   desc : MessageDescriptor,
   bytes : Bytes,
-) -> Json raise PbError {
+) -> Json raise Refused {
   let fields = read_fields(desc, bytes)
   for one in [6, 5, 4, 3, 2, 1] {
     match fields.get(one) {
@@ -704,7 +704,7 @@ fn Schema::wrapped_value_json(
 
 ///|
 /// A `ListValue`'s members, each a `Value`.
-fn Schema::list_json(self : Schema, raws : Array[Raw]) -> Json raise PbError {
+fn Schema::list_json(self : Schema, raws : Array[Raw]) -> Json raise Refused {
   let items = []
   for raw in raws {
     for one in flatten(raw) {
@@ -726,7 +726,7 @@ fn Schema::any_json(
   self : Schema,
   desc : MessageDescriptor,
   bytes : Bytes,
-) -> Json raise PbError {
+) -> Json raise Refused {
   let fields = read_fields(desc, bytes)
   let mut url = ""
   let mut value = b""
@@ -955,7 +955,7 @@ pub fn Schema::to_bytes(
   self : Schema,
   name : String,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   match self.messages.get(name) {
     None => raise BadWireType(0)
     Some(desc) => self.message_bytes(name, desc, value)
@@ -968,7 +968,7 @@ fn Schema::message_bytes(
   name : String,
   desc : MessageDescriptor,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   match self.well_known_bytes(name, desc, value) {
     Some(bytes) => bytes
     None => {
@@ -1010,7 +1010,7 @@ fn Schema::write_field(
   writer : PbWriter,
   field : FieldDescriptor,
   value : Json,
-) -> Unit raise PbError {
+) -> Unit raise Refused {
   if is_map(self, field) {
     match value {
       Object(members) =>
@@ -1062,7 +1062,7 @@ fn Schema::write_one(
   writer : PbWriter,
   field : FieldDescriptor,
   value : Json,
-) -> Unit raise PbError {
+) -> Unit raise Refused {
   self.write_singular(writer, field, value)
 }
 
@@ -1072,7 +1072,7 @@ fn Schema::write_singular(
   writer : PbWriter,
   field : FieldDescriptor,
   value : Json,
-) -> Unit raise PbError {
+) -> Unit raise Refused {
   let number = field.number
   match field.type_ {
     TypeBool =>
@@ -1294,7 +1294,7 @@ fn Schema::well_known_bytes(
   name : String,
   desc : MessageDescriptor,
   value : Json,
-) -> Bytes? raise PbError {
+) -> Bytes? raise Refused {
   if name == ".google.protobuf.Timestamp" {
     return Some(timestamp_bytes(desc, value))
   }
@@ -1330,7 +1330,7 @@ fn wrapper_bytes(
   desc : MessageDescriptor,
   type_ : FieldType,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   let writer = PbWriter::new()
   match field_of(desc, 1) {
     Some(f) =>
@@ -1388,7 +1388,7 @@ fn wrapper_bytes(
 fn timestamp_bytes(
   desc : MessageDescriptor,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   let writer = PbWriter::new()
   match value {
     String(text) =>
@@ -1413,7 +1413,7 @@ fn timestamp_bytes(
 fn duration_bytes(
   desc : MessageDescriptor,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   let writer = PbWriter::new()
   match value {
     String(text) => {
@@ -1515,7 +1515,7 @@ fn Schema::struct_bytes(
   self : Schema,
   desc : MessageDescriptor,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   let writer = PbWriter::new()
   match value {
     Object(members) =>
@@ -1542,7 +1542,7 @@ fn Schema::value_bytes(
   self : Schema,
   desc : MessageDescriptor,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   let writer = PbWriter::new()
   match value {
     Null => writer.enum_(1, 0)
@@ -1576,7 +1576,7 @@ fn Schema::list_bytes(
   self : Schema,
   desc : MessageDescriptor,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   let writer = PbWriter::new()
   match value {
     Array(items) =>
@@ -1599,7 +1599,7 @@ fn Schema::any_bytes(
   self : Schema,
   desc : MessageDescriptor,
   value : Json,
-) -> Bytes raise PbError {
+) -> Bytes raise Refused {
   let writer = PbWriter::new()
   match value {
     Object(members) => {

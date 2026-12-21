@@ -30,7 +30,7 @@ fn read_text(body : Bytes) -> String {
   let reader = @proto.PbReader::new(body)
   let mut text = ""
   while !reader.eof() {
-    let outcome : Result[(Int32, @proto.WireType), @proto.PbError] = Ok(
+    let outcome : Result[(Int32, @proto.WireType), @proto.Refused] = Ok(
       reader.read_tag(),
     ) catch {
       e => Err(e)

@@ -135,7 +135,7 @@ async fn write_delimited(message : Bytes) -> Unit {
 
 ///|
 /// Decode one `ClientCompatRequest`.
-fn Case::decode(bytes : Bytes) -> Case raise @proto.PbError {
+fn Case::decode(bytes : Bytes) -> Case raise @proto.Refused {
   let reader = @proto.PbReader::new(bytes)
   let c : Case = {
     name: "",
@@ -198,7 +198,7 @@ fn Case::decode(bytes : Bytes) -> Case raise @proto.PbError {
 
 ///|
 /// A `Header`: a name and the values it carried, in order.
-fn read_header(bytes : Bytes) -> (String, Array[String]) raise @proto.PbError {
+fn read_header(bytes : Bytes) -> (String, Array[String]) raise @proto.Refused {
   let reader = @proto.PbReader::new(bytes)
   let mut name = ""
   let values : Array[String] = []
@@ -215,7 +215,7 @@ fn read_header(bytes : Bytes) -> (String, Array[String]) raise @proto.PbError {
 
 ///|
 /// A `google.protobuf.Any`: the type's URL and the message's own bytes.
-fn read_any(bytes : Bytes) -> (String, Bytes) raise @proto.PbError {
+fn read_any(bytes : Bytes) -> (String, Bytes) raise @proto.Refused {
   let reader = @proto.PbReader::new(bytes)
   let mut url = ""
   let mut value = b""
@@ -232,7 +232,7 @@ fn read_any(bytes : Bytes) -> (String, Bytes) raise @proto.PbError {
 
 ///|
 /// `ClientCompatRequest.Cancel`: which of the three ways, as a kind this driver switches on.
-fn read_cancel(bytes : Bytes) -> (Int32, Int32, Int32) raise @proto.PbError {
+fn read_cancel(bytes : Bytes) -> (Int32, Int32, Int32) raise @proto.Refused {
   let reader = @proto.PbReader::new(bytes)
   let mut kind = 0
   let mut millis = 0

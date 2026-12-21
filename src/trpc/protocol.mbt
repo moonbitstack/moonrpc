@@ -211,7 +211,7 @@ fn write_trans_info(
 fn read_trans_info(
   reader : @proto.PbReader,
   trans_info : Map[String, Bytes],
-) -> Unit raise @proto.PbError {
+) -> Unit raise @proto.Refused {
   let entry = reader.read_bytes()
   let inner = @proto.PbReader::new(entry)
   let mut key = ""
@@ -271,7 +271,7 @@ pub fn Request::encode(self : Request) -> Bytes {
 ///|
 /// Read a `RequestProtocol`. A field this library does not know is skipped, which is what
 /// keeps a peer that added one usable.
-pub fn Request::decode(body : Bytes) -> Request raise @proto.PbError {
+pub fn Request::decode(body : Bytes) -> Request raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let request = Request::new()
   while !reader.eof() {
@@ -334,7 +334,7 @@ pub fn Response::encode(self : Response) -> Bytes {
 }
 
 ///|
-pub fn Response::decode(body : Bytes) -> Response raise @proto.PbError {
+pub fn Response::decode(body : Bytes) -> Response raise @proto.Refused {
   let reader = @proto.PbReader::new(body)
   let response = Response::new()
   while !reader.eof() {

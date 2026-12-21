@@ -61,7 +61,7 @@ pub fn WireType::of(n : Int32) -> WireType? {
 /// field, `BadWireType` for a group or unknown wire type, `Overflow` for a varint
 /// longer than ten octets, and `BadUtf8` for an invalid string field.
 #derive(Eq)
-pub suberror PbError {
+pub suberror Refused {
   Truncated
   BadWireType(Int32)
   Overflow
@@ -72,7 +72,7 @@ pub suberror PbError {
 
 ///|
 /// Prints the field and offset the decode failed on.
-pub impl Show for PbError with fn output(self, logger) {
+pub impl Show for Refused with fn output(self, logger) {
   match self {
     Truncated => logger.write_string("Truncated")
     BadWireType(n) => logger.write_string("BadWireType(" + n.to_string() + ")")
@@ -276,7 +276,7 @@ pub fn PbReader::eof(self : PbReader) -> Bool {
 ///|
 /// Read a base-128 varint. Raises `Overflow` past ten octets and `Truncated` if the
 /// buffer ends mid-varint.
-pub fn PbReader::read_varint(self : PbReader) -> UInt64 raise PbError {
+pub fn PbReader::read_varint(self : PbReader) -> UInt64 raise Refused {
   let (value, used) = @leb128.decode(self.data[:], at=self.pos) catch {
     @leb128.Exceeded(..) => raise Overflow
     @leb128.Truncated(_) => raise Truncated
@@ -288,7 +288,7 @@ pub fn PbReader::read_varint(self : PbReader) -> UInt64 raise PbError {
 ///|
 /// Read a field tag, returning `(field_number, wire_type)`. Raises `BadWireType`
 /// for a group or unknown wire type.
-pub fn PbReader::read_tag(self : PbReader) -> (Int32, WireType) raise PbError {
+pub fn PbReader::read_tag(self : PbReader) -> (Int32, WireType) raise Refused {
   let tag = self.read_varint().to_int()
   let field = tag >> 3
   match WireType::of(tag & 0x7) {
@@ -299,7 +299,7 @@ pub fn PbReader::read_tag(self : PbReader) -> (Int32, WireType) raise PbError {
 
 ///|
 /// Read a little-endian 32-bit fixed value.
-pub fn PbReader::read_fixed32(self : PbReader) -> UInt32 raise PbError {
+pub fn PbReader::read_fixed32(self : PbReader) -> UInt32 raise Refused {
   guard @fixed.read_u32(self.data[:], at=self.pos, order=Little) is Some(v) else {
     raise Truncated
   }
@@ -309,7 +309,7 @@ pub fn PbReader::read_fixed32(self : PbReader) -> UInt32 raise PbError {
 
 ///|
 /// Read a little-endian 64-bit fixed value.
-pub fn PbReader::read_fixed64(self : PbReader) -> UInt64 raise PbError {
+pub fn PbReader::read_fixed64(self : PbReader) -> UInt64 raise Refused {
   guard @fixed.read_u64(self.data[:], at=self.pos, order=Little) is Some(v) else {
     raise Truncated
   }
@@ -319,19 +319,19 @@ pub fn PbReader::read_fixed64(self : PbReader) -> UInt64 raise PbError {
 
 ///|
 /// Read a `double`: a `fixed64` holding its IEEE 754 bits.
-pub fn PbReader::read_double(self : PbReader) -> Double raise PbError {
+pub fn PbReader::read_double(self : PbReader) -> Double raise Refused {
   self.read_fixed64().reinterpret_as_double()
 }
 
 ///|
 /// Read a `float`: a `fixed32` holding its IEEE 754 bits.
-pub fn PbReader::read_float(self : PbReader) -> Float raise PbError {
+pub fn PbReader::read_float(self : PbReader) -> Float raise Refused {
   Float::reinterpret_from_uint(self.read_fixed32())
 }
 
 ///|
 /// Read a length-delimited body's raw bytes.
-pub fn PbReader::read_len_delim(self : PbReader) -> Bytes raise PbError {
+pub fn PbReader::read_len_delim(self : PbReader) -> Bytes raise Refused {
   let len = self.read_varint().to_int()
   // Compare against the bytes remaining rather than `pos + len`, which wraps negative
   // for a length near Int.MAX and would slip past the guard into an OOB slice.
@@ -345,57 +345,57 @@ pub fn PbReader::read_len_delim(self : PbReader) -> Bytes raise PbError {
 
 ///|
 /// Read an `int32` field body (the low 32 bits of the varint).
-pub fn PbReader::read_int32(self : PbReader) -> Int32 raise PbError {
+pub fn PbReader::read_int32(self : PbReader) -> Int32 raise Refused {
   self.read_varint().to_int()
 }
 
 ///|
 /// Read an `int64` field body.
-pub fn PbReader::read_int64(self : PbReader) -> Int64 raise PbError {
+pub fn PbReader::read_int64(self : PbReader) -> Int64 raise Refused {
   self.read_varint().reinterpret_as_int64()
 }
 
 ///|
 /// Read a `uint32` field body.
-pub fn PbReader::read_uint32(self : PbReader) -> UInt32 raise PbError {
+pub fn PbReader::read_uint32(self : PbReader) -> UInt32 raise Refused {
   self.read_varint().to_uint()
 }
 
 ///|
 /// Read a `uint64` field body.
-pub fn PbReader::read_uint64(self : PbReader) -> UInt64 raise PbError {
+pub fn PbReader::read_uint64(self : PbReader) -> UInt64 raise Refused {
   self.read_varint()
 }
 
 ///|
 /// Read a `sint32` field body (zigzag-decoded).
-pub fn PbReader::read_sint32(self : PbReader) -> Int32 raise PbError {
+pub fn PbReader::read_sint32(self : PbReader) -> Int32 raise Refused {
   let u = self.read_varint()
   @leb128.unzigzag(u).to_int()
 }
 
 ///|
 /// Read a `sint64` field body (zigzag-decoded).
-pub fn PbReader::read_sint64(self : PbReader) -> Int64 raise PbError {
+pub fn PbReader::read_sint64(self : PbReader) -> Int64 raise Refused {
   let u = self.read_varint()
   @leb128.unzigzag(u)
 }
 
 ///|
 /// Read a `bool` field body.
-pub fn PbReader::read_bool(self : PbReader) -> Bool raise PbError {
+pub fn PbReader::read_bool(self : PbReader) -> Bool raise Refused {
   self.read_varint() != 0
 }
 
 ///|
 /// Read a `bytes` field body.
-pub fn PbReader::read_bytes(self : PbReader) -> Bytes raise PbError {
+pub fn PbReader::read_bytes(self : PbReader) -> Bytes raise Refused {
   self.read_len_delim()
 }
 
 ///|
 /// Read a `string` field body, decoding UTF-8. Raises `BadUtf8` on invalid bytes.
-pub fn PbReader::read_string(self : PbReader) -> String raise PbError {
+pub fn PbReader::read_string(self : PbReader) -> String raise Refused {
   let body = self.read_len_delim()
   @utf8.decode(body) catch {
     _ => raise BadUtf8
@@ -405,7 +405,7 @@ pub fn PbReader::read_string(self : PbReader) -> String raise PbError {
 ///|
 /// Discard the body of a field whose number the decoder does not recognise, given
 /// its wire type — the mechanism behind protobuf's forward compatibility.
-pub fn PbReader::skip(self : PbReader, wire : WireType) -> Unit raise PbError {
+pub fn PbReader::skip(self : PbReader, wire : WireType) -> Unit raise Refused {
   match wire {
     Varint => {
       let _ = self.read_varint()
@@ -457,7 +457,7 @@ pub fn PbWriter::packed_int32(
 /// submessage) as `(key, value)`. Call once the tag for the map field has been read.
 pub fn PbReader::read_map_string_string(
   self : PbReader,
-) -> (String, String) raise PbError {
+) -> (String, String) raise Refused {
   let r = PbReader::new(self.read_len_delim())
   let mut k = ""
   let mut v = ""
@@ -477,7 +477,7 @@ pub fn PbReader::read_map_string_string(
 /// back-to-back int32 varints.
 pub fn PbReader::read_packed_int32(
   self : PbReader,
-) -> Array[Int32] raise PbError {
+) -> Array[Int32] raise Refused {
   let r = PbReader::new(self.read_len_delim())
   let out : Array[Int32] = []
   while !r.eof() {
@@ -487,10 +487,10 @@ pub fn PbReader::read_packed_int32(
 }
 
 ///|
-pub extend PbError with Eq::{not_equal, equal}
+pub extend Refused with Eq::{not_equal, equal}
 
 ///|
-pub extend PbError with Show::{to_string, output}
+pub extend Refused with Show::{to_string, output}
 
 ///|
 pub extend WireType with Eq::{not_equal, equal}

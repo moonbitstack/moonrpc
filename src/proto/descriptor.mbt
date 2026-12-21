@@ -189,7 +189,7 @@ pub fn FieldDescriptor::encode(self : FieldDescriptor) -> Bytes {
 
 ///|
 /// Decode a `FieldDescriptorProto`.
-pub fn FieldDescriptor::decode(body : Bytes) -> FieldDescriptor raise PbError {
+pub fn FieldDescriptor::decode(body : Bytes) -> FieldDescriptor raise Refused {
   let r = PbReader::new(body)
   let mut name = ""
   let mut number = 0
@@ -234,7 +234,7 @@ pub fn EnumValueDescriptor::encode(self : EnumValueDescriptor) -> Bytes {
 /// Decode an `EnumValueDescriptorProto`.
 pub fn EnumValueDescriptor::decode(
   body : Bytes,
-) -> EnumValueDescriptor raise PbError {
+) -> EnumValueDescriptor raise Refused {
   let r = PbReader::new(body)
   let mut name = ""
   let mut number = 0
@@ -269,7 +269,7 @@ pub fn EnumDescriptor::encode(self : EnumDescriptor) -> Bytes {
 
 ///|
 /// Decode an `EnumDescriptorProto`.
-pub fn EnumDescriptor::decode(body : Bytes) -> EnumDescriptor raise PbError {
+pub fn EnumDescriptor::decode(body : Bytes) -> EnumDescriptor raise Refused {
   let r = PbReader::new(body)
   let mut name = ""
   let values = []
@@ -341,7 +341,7 @@ pub fn MessageDescriptor::encode(self : MessageDescriptor) -> Bytes {
 /// Decode a `DescriptorProto`.
 pub fn MessageDescriptor::decode(
   body : Bytes,
-) -> MessageDescriptor raise PbError {
+) -> MessageDescriptor raise Refused {
   let r = PbReader::new(body)
   let mut name = ""
   let fields = []
@@ -412,7 +412,7 @@ pub fn MethodDescriptor::encode(self : MethodDescriptor) -> Bytes {
 
 ///|
 /// Decode a `MethodDescriptorProto`.
-pub fn MethodDescriptor::decode(body : Bytes) -> MethodDescriptor raise PbError {
+pub fn MethodDescriptor::decode(body : Bytes) -> MethodDescriptor raise Refused {
   let r = PbReader::new(body)
   let mut name = ""
   let mut input_type = ""
@@ -455,7 +455,7 @@ pub fn ServiceDescriptor::encode(self : ServiceDescriptor) -> Bytes {
 /// Decode a `ServiceDescriptorProto`.
 pub fn ServiceDescriptor::decode(
   body : Bytes,
-) -> ServiceDescriptor raise PbError {
+) -> ServiceDescriptor raise Refused {
   let r = PbReader::new(body)
   let mut name = ""
   let methods : Array[MethodDescriptor] = []
@@ -525,7 +525,7 @@ pub fn FileDescriptor::encode(self : FileDescriptor) -> Bytes {
 
 ///|
 /// Decode a `FileDescriptorProto`.
-pub fn FileDescriptor::decode(body : Bytes) -> FileDescriptor raise PbError {
+pub fn FileDescriptor::decode(body : Bytes) -> FileDescriptor raise Refused {
   let r = PbReader::new(body)
   let mut name = ""
   let mut package_ = ""
@@ -747,7 +747,7 @@ pub fn encode_file_descriptor_set(files : Array[FileDescriptor]) -> Bytes {
 /// Decode a `FileDescriptorSet` into its files.
 pub fn decode_file_descriptor_set(
   body : Bytes,
-) -> Array[FileDescriptor] raise PbError {
+) -> Array[FileDescriptor] raise Refused {
   let r = PbReader::new(body)
   let files : Array[FileDescriptor] = []
   while !r.eof() {

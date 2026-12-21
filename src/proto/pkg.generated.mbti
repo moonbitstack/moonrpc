@@ -9,9 +9,9 @@ import {
 }
 
 // Values
-pub fn compile_proto(Array[(String, String)]) -> Array[FileDescriptor] raise PbError
+pub fn compile_proto(Array[(String, String)]) -> Array[FileDescriptor] raise Refused
 
-pub fn decode_file_descriptor_set(Bytes) -> Array[FileDescriptor] raise PbError
+pub fn decode_file_descriptor_set(Bytes) -> Array[FileDescriptor] raise Refused
 
 pub fn decode_status_details(BytesView) -> StatusDetails?
 
@@ -27,18 +27,18 @@ pub fn proto_file_of(@desc.FileDescriptorProto, Array[String], Array[String]) ->
 
 // Errors
 #derive(Eq)
-pub suberror PbError {
+pub suberror Refused {
   Truncated
   BadWireType(Int32)
   Overflow
   BadUtf8
   BadSchema(String)
 }
-pub fn PbError::equal(Self, Self) -> Bool
-pub fn PbError::not_equal(Self, Self) -> Bool
-pub fn PbError::output(Self, &Logger) -> Unit
-pub fn PbError::to_string(Self) -> String
-pub impl Show for PbError
+pub fn Refused::equal(Self, Self) -> Bool
+pub fn Refused::not_equal(Self, Self) -> Bool
+pub fn Refused::output(Self, &Logger) -> Unit
+pub fn Refused::to_string(Self) -> String
+pub impl Show for Refused
 
 // Types and methods
 #derive(Eq)
@@ -46,7 +46,7 @@ pub(all) struct EnumDescriptor {
   name : String
   values : Array[EnumValueDescriptor]
 }
-pub fn EnumDescriptor::decode(Bytes) -> Self raise PbError
+pub fn EnumDescriptor::decode(Bytes) -> Self raise Refused
 pub fn EnumDescriptor::encode(Self) -> Bytes
 pub fn EnumDescriptor::equal(Self, Self) -> Bool
 pub fn EnumDescriptor::not_equal(Self, Self) -> Bool
@@ -56,7 +56,7 @@ pub(all) struct EnumValueDescriptor {
   name : String
   number : Int32
 }
-pub fn EnumValueDescriptor::decode(Bytes) -> Self raise PbError
+pub fn EnumValueDescriptor::decode(Bytes) -> Self raise Refused
 pub fn EnumValueDescriptor::encode(Self) -> Bytes
 pub fn EnumValueDescriptor::equal(Self, Self) -> Bool
 pub fn EnumValueDescriptor::not_equal(Self, Self) -> Bool
@@ -71,7 +71,7 @@ pub(all) struct FieldDescriptor {
   oneof_index : Int32?
   proto3_optional : Bool
 }
-pub fn FieldDescriptor::decode(Bytes) -> Self raise PbError
+pub fn FieldDescriptor::decode(Bytes) -> Self raise Refused
 pub fn FieldDescriptor::encode(Self) -> Bytes
 pub fn FieldDescriptor::equal(Self, Self) -> Bool
 pub fn FieldDescriptor::new(String, Int32, FieldType, label? : FieldLabel, type_name? : String, oneof_index? : Int32, proto3_optional? : Bool) -> Self
@@ -124,7 +124,7 @@ pub(all) struct FileDescriptor {
   services : Array[ServiceDescriptor]
   syntax : String
 }
-pub fn FileDescriptor::decode(Bytes) -> Self raise PbError
+pub fn FileDescriptor::decode(Bytes) -> Self raise Refused
 pub fn FileDescriptor::encode(Self) -> Bytes
 pub fn FileDescriptor::equal(Self, Self) -> Bool
 pub fn FileDescriptor::new(String, String, dependencies? : Array[String], messages? : Array[MessageDescriptor], enums? : Array[EnumDescriptor], services? : Array[ServiceDescriptor]) -> Self
@@ -142,7 +142,7 @@ pub(all) struct MessageDescriptor {
   oneofs : Array[String]
   map_entry : Bool
 }
-pub fn MessageDescriptor::decode(Bytes) -> Self raise PbError
+pub fn MessageDescriptor::decode(Bytes) -> Self raise Refused
 pub fn MessageDescriptor::encode(Self) -> Bytes
 pub fn MessageDescriptor::equal(Self, Self) -> Bool
 pub fn MessageDescriptor::new(String, Array[FieldDescriptor], nested? : Array[Self], enums? : Array[EnumDescriptor], oneofs? : Array[String], map_entry? : Bool) -> Self
@@ -156,7 +156,7 @@ pub(all) struct MethodDescriptor {
   client_streaming : Bool
   server_streaming : Bool
 }
-pub fn MethodDescriptor::decode(Bytes) -> Self raise PbError
+pub fn MethodDescriptor::decode(Bytes) -> Self raise Refused
 pub fn MethodDescriptor::encode(Self) -> Bytes
 pub fn MethodDescriptor::equal(Self, Self) -> Bool
 pub fn MethodDescriptor::not_equal(Self, Self) -> Bool
@@ -167,25 +167,25 @@ pub struct PbReader {
 }
 pub fn PbReader::eof(Self) -> Bool
 pub fn PbReader::new(Bytes) -> Self
-pub fn PbReader::read_bool(Self) -> Bool raise PbError
-pub fn PbReader::read_bytes(Self) -> Bytes raise PbError
-pub fn PbReader::read_double(Self) -> Double raise PbError
-pub fn PbReader::read_fixed32(Self) -> UInt32 raise PbError
-pub fn PbReader::read_fixed64(Self) -> UInt64 raise PbError
-pub fn PbReader::read_float(Self) -> Float raise PbError
-pub fn PbReader::read_int32(Self) -> Int32 raise PbError
-pub fn PbReader::read_int64(Self) -> Int64 raise PbError
-pub fn PbReader::read_len_delim(Self) -> Bytes raise PbError
-pub fn PbReader::read_map_string_string(Self) -> (String, String) raise PbError
-pub fn PbReader::read_packed_int32(Self) -> Array[Int32] raise PbError
-pub fn PbReader::read_sint32(Self) -> Int32 raise PbError
-pub fn PbReader::read_sint64(Self) -> Int64 raise PbError
-pub fn PbReader::read_string(Self) -> String raise PbError
-pub fn PbReader::read_tag(Self) -> (Int32, WireType) raise PbError
-pub fn PbReader::read_uint32(Self) -> UInt32 raise PbError
-pub fn PbReader::read_uint64(Self) -> UInt64 raise PbError
-pub fn PbReader::read_varint(Self) -> UInt64 raise PbError
-pub fn PbReader::skip(Self, WireType) -> Unit raise PbError
+pub fn PbReader::read_bool(Self) -> Bool raise Refused
+pub fn PbReader::read_bytes(Self) -> Bytes raise Refused
+pub fn PbReader::read_double(Self) -> Double raise Refused
+pub fn PbReader::read_fixed32(Self) -> UInt32 raise Refused
+pub fn PbReader::read_fixed64(Self) -> UInt64 raise Refused
+pub fn PbReader::read_float(Self) -> Float raise Refused
+pub fn PbReader::read_int32(Self) -> Int32 raise Refused
+pub fn PbReader::read_int64(Self) -> Int64 raise Refused
+pub fn PbReader::read_len_delim(Self) -> Bytes raise Refused
+pub fn PbReader::read_map_string_string(Self) -> (String, String) raise Refused
+pub fn PbReader::read_packed_int32(Self) -> Array[Int32] raise Refused
+pub fn PbReader::read_sint32(Self) -> Int32 raise Refused
+pub fn PbReader::read_sint64(Self) -> Int64 raise Refused
+pub fn PbReader::read_string(Self) -> String raise Refused
+pub fn PbReader::read_tag(Self) -> (Int32, WireType) raise Refused
+pub fn PbReader::read_uint32(Self) -> UInt32 raise Refused
+pub fn PbReader::read_uint64(Self) -> UInt64 raise Refused
+pub fn PbReader::read_varint(Self) -> UInt64 raise Refused
+pub fn PbReader::skip(Self, WireType) -> Unit raise Refused
 
 pub struct PbWriter {
   buf : @buffer.Buffer
@@ -219,18 +219,18 @@ pub(all) struct Schema {
   messages : Map[String, MessageDescriptor]
   enums : Map[String, EnumDescriptor]
 }
-pub fn Schema::compile(Array[(String, String)]) -> Self raise PbError
+pub fn Schema::compile(Array[(String, String)]) -> Self raise Refused
 pub fn Schema::empty() -> Self
 pub fn Schema::of(Array[FileDescriptor]) -> Self
-pub fn Schema::to_bytes(Self, String, @json.Json) -> Bytes raise PbError
-pub fn Schema::to_json(Self, String, Bytes) -> @json.Json raise PbError
+pub fn Schema::to_bytes(Self, String, @json.Json) -> Bytes raise Refused
+pub fn Schema::to_json(Self, String, Bytes) -> @json.Json raise Refused
 
 #derive(Eq)
 pub(all) struct ServiceDescriptor {
   name : String
   methods : Array[MethodDescriptor]
 }
-pub fn ServiceDescriptor::decode(Bytes) -> Self raise PbError
+pub fn ServiceDescriptor::decode(Bytes) -> Self raise Refused
 pub fn ServiceDescriptor::encode(Self) -> Bytes
 pub fn ServiceDescriptor::equal(Self, Self) -> Bool
 pub fn ServiceDescriptor::not_equal(Self, Self) -> Bool
@@ -270,5 +270,5 @@ pub(open) trait Enum {
 
 pub(open) trait Message {
   fn encode(Self) -> Bytes
-  fn decode(Bytes) -> Self raise PbError
+  fn decode(Bytes) -> Self raise Refused
 }

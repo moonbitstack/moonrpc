@@ -167,21 +167,21 @@ pub(all) enum Handler {
 ///|
 /// Parse a `grpc-timeout` value (RFC: up to 8 ASCII digits then a unit —
 /// `H`/`M`/`S`/`m`/`u`/`n`) to whole milliseconds, flooring sub-millisecond units.
-/// `None` for a malformed value.
-pub fn parse_grpc_timeout(v : Bytes) -> Int32? {
+/// Raises `Refused::BadTimeout` for a malformed value.
+pub fn parse_grpc_timeout(v : Bytes) -> Int32 raise Refused {
   if v.length() < 2 {
-    return None
+    raise BadTimeout("grpc-timeout too short")
   }
   // RFC: at most 8 ASCII digits before the unit. More than that is malformed, not a
   // huge deadline — rejecting it also keeps the value inside the 64-bit accumulator.
   if v.length() - 1 > 8 {
-    return None
+    raise BadTimeout("grpc-timeout has more than 8 digits")
   }
   let mut n : Int64 = 0
   for i = 0; i < v.length() - 1; i = i + 1 {
     let c = v[i].to_int()
     if c < 0x30 || c > 0x39 {
-      return None
+      raise BadTimeout("grpc-timeout contains non-digit")
     }
     n = n * 10 + (c - 0x30).to_int64()
   }
@@ -192,9 +192,13 @@ pub fn parse_grpc_timeout(v : Bytes) -> Int32? {
     b'm' => n
     b'u' => n / 1000
     b'n' => n / 1000000
-    _ => return None
+    _ => raise BadTimeout("grpc-timeout has unknown unit")
   }
   // Clamp to a representable millisecond deadline: an 8-digit hour value exceeds a
   // 32-bit Int, so saturate rather than wrap to a negative (past) deadline.
-  Some(if millis > 0x7FFFFFFFL { 0x7FFFFFFF } else { millis.to_int() })
+  if millis > 0x7FFFFFFFL {
+    0x7FFFFFFF
+  } else {
+    millis.to_int()
+  }
 }

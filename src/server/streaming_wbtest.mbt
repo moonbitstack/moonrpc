@@ -304,18 +304,50 @@ test "metadata and grpc-timeout deadline are surfaced to the handler" {
 
 ///|
 test "grpc-timeout parses every unit to milliseconds" {
-  assert_eq(@stream.parse_grpc_timeout(b"1H") == Some(3600000), true)
-  assert_eq(@stream.parse_grpc_timeout(b"5M") == Some(300000), true)
-  assert_eq(@stream.parse_grpc_timeout(b"3S") == Some(3000), true)
-  assert_eq(@stream.parse_grpc_timeout(b"250m") == Some(250), true)
-  assert_eq(@stream.parse_grpc_timeout(b"5000u") == Some(5), true)
-  assert_eq(@stream.parse_grpc_timeout(b"2000000n") == Some(2), true)
-  assert_eq(@stream.parse_grpc_timeout(b"") == None, true)
-  assert_eq(@stream.parse_grpc_timeout(b"9X") == None, true)
-  assert_eq(@stream.parse_grpc_timeout(b"aS") == None, true)
+  assert_eq(@stream.parse_grpc_timeout(b"1H"), 3600000)
+  assert_eq(@stream.parse_grpc_timeout(b"5M"), 300000)
+  assert_eq(@stream.parse_grpc_timeout(b"3S"), 3000)
+  assert_eq(@stream.parse_grpc_timeout(b"250m"), 250)
+  assert_eq(@stream.parse_grpc_timeout(b"5000u"), 5)
+  assert_eq(@stream.parse_grpc_timeout(b"2000000n"), 2)
+  assert_true(
+    try {
+      ignore(@stream.parse_grpc_timeout(b""))
+      false
+    } catch {
+      @stream.BadTimeout(_) => true
+      _ => false
+    },
+  )
+  assert_true(
+    try {
+      ignore(@stream.parse_grpc_timeout(b"9X"))
+      false
+    } catch {
+      @stream.BadTimeout(_) => true
+      _ => false
+    },
+  )
+  assert_true(
+    try {
+      ignore(@stream.parse_grpc_timeout(b"aS"))
+      false
+    } catch {
+      @stream.BadTimeout(_) => true
+      _ => false
+    },
+  )
   // More than 8 digits is malformed (RFC), not a giant deadline.
-  assert_eq(@stream.parse_grpc_timeout(b"999999999S") == None, true)
+  assert_true(
+    try {
+      ignore(@stream.parse_grpc_timeout(b"999999999S"))
+      false
+    } catch {
+      @stream.BadTimeout(_) => true
+      _ => false
+    },
+  )
   // An 8-digit hour value overflows a 32-bit millisecond count; it saturates at
   // Int.MAX rather than wrapping to a negative (already-past) deadline.
-  assert_eq(@stream.parse_grpc_timeout(b"99999999H") == Some(2147483647), true)
+  assert_eq(@stream.parse_grpc_timeout(b"99999999H"), 2147483647)
 }

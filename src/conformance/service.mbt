@@ -16,7 +16,7 @@ pub struct Service {
 /// Compile the definitions the service is specified by. The `.proto` sources are the ones in
 /// `idl/`, generated into `idl.mbt`; compiling them means the JSON codec and the handlers agree
 /// on a field number because both come from the same file.
-pub fn Service::new() -> Service raise @proto.PbError {
+pub fn Service::new() -> Service raise @proto.Refused {
   { schema: @proto.Schema::compile(sources()), }
 }
 

@@ -48,7 +48,7 @@ pub(all) struct HeaderEntry {
 pub struct Service {
   schema : @proto.Schema
 }
-pub fn Service::new() -> Self raise @proto.PbError
+pub fn Service::new() -> Self raise @proto.Refused
 pub fn Service::routes(Self) -> Array[(String, @connect.Route)]
 pub fn Service::schema(Self) -> @proto.Schema
 
