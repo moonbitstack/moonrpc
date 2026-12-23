@@ -33,3 +33,19 @@ pub fn remaining_deadline_ms(
     total_ms - elapsed_ms
   }
 }
+
+///|
+pub fn valid_code_preserved(
+  code : Int32,
+) -> Int32 where {
+  proof_require: code >= 0 && code <= 16,
+  proof_ensure: r => r == code,
+} {
+  if code < 0 {
+    2
+  } else if code > 16 {
+    2
+  } else {
+    code
+  }
+}

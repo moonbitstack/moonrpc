@@ -8,6 +8,8 @@ pub fn is_retryable_code(Int32) -> Bool
 
 pub fn remaining_deadline_ms(Int32, Int32) -> Int32
 
+pub fn valid_code_preserved(Int32) -> Int32
+
 // Errors
 
 // Types and methods

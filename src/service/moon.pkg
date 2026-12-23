@@ -6,4 +6,10 @@ import {
   "moonbitstack/moonrpc/server",
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moonvar/leb128",
+  "moonbitstack/moonproto/reflect" @mpreflect,
+  "moonbitstack/moonproto/proto" @mpproto,
 }
+
+import {
+  "moonbitstack/moonproto/dynamic" @mpdyn,
+} for "wbtest"

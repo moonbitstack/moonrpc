@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrpc"
 
-version = "0.23.0"
+version = "0.24.0"
 
 readme = "README.md"
 
@@ -55,7 +55,8 @@ keywords = [
   "connectrpc",
   "conformance",
   "wasm",
-  "moonbit",
+  "tonic",
+  "apache-thrift",
 ]
 
 description = "gRPC for MoonBit."
@@ -79,7 +80,7 @@ import {
   "moonbitstack/mooncred@0.9.3",
   "moonbitstack/mooncrypt@0.5.5",
   "moonbitstack/moonseed@0.2.2",
-  "moonbitstack/moonasgi@0.14.2",
+  "moonbitstack/moonasgi@0.15.0",
   "moonbitstack/moondi@0.1.1",
   "moonbitstack/moontest@0.1.3",
   "moonbitstack/moonglob@0.1.1",
