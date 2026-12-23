@@ -37,30 +37,7 @@ pub using @wire {
 }
 
 ///|
-pub using @proto {
-  trait Enum,
-  trait Message,
-  type EnumDescriptor,
-  type EnumValueDescriptor,
-  type FieldDescriptor,
-  type FieldLabel,
-  type FieldType,
-  type FileDescriptor,
-  type MessageDescriptor,
-  type MethodDescriptor,
-  type Refused,
-  type PbReader,
-  type PbWriter,
-  type Schema,
-  type ServiceDescriptor,
-  type StatusDetails,
-  type WireType,
-  decode_file_descriptor_set,
-  decode_status_details,
-  detail_body,
-  detail_type_url,
-  encode_file_descriptor_set,
-}
+pub using @connect {type Schema}
 
 ///|
 pub using @stream {
@@ -114,6 +91,10 @@ pub using @client {
   type ClientCall,
   type H2Client,
   type Invocation,
+  type StatusDetails,
+  decode_status_details,
+  detail_body,
+  detail_type_url,
   encode_grpc_timeout,
   percent_decode,
 }

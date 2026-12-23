@@ -7,12 +7,12 @@
 pub(open) trait Codec {
   fn name(Self) -> String
   fn content_subtype(Self) -> String
-  fn encode(Self, Bytes) -> Bytes raise
-  fn decode(Self, BytesView) -> Bytes raise
+  fn encode(Self, &@mpreflect.Message) -> Bytes raise
+  fn decode(Self, BytesView, &@mpreflect.Message) -> Unit raise
 }
 
 ///|
-/// Default protobuf pass-through codec (`application/grpc+proto`).
+/// Default protobuf binary codec (`application/grpc+proto`).
 pub(all) struct ProtoCodec {}
 
 ///|
@@ -29,17 +29,17 @@ pub impl Codec for ProtoCodec with fn content_subtype(_self) {
 }
 
 ///|
-pub impl Codec for ProtoCodec with fn encode(_self, payload) {
-  payload
+pub impl Codec for ProtoCodec with fn encode(_self, msg) {
+  @mpproto.encode(msg)
 }
 
 ///|
-pub impl Codec for ProtoCodec with fn decode(_self, payload) {
-  payload.to_owned()
+pub impl Codec for ProtoCodec with fn decode(_self, payload, msg) {
+  @mpproto.decode(payload, msg)
 }
 
 ///|
-/// JSON pass-through codec (`application/grpc+json`).
+/// Protobuf canonical JSON codec (`application/grpc+json`).
 pub(all) struct JsonCodec {}
 
 ///|
@@ -56,13 +56,14 @@ pub impl Codec for JsonCodec with fn content_subtype(_self) {
 }
 
 ///|
-pub impl Codec for JsonCodec with fn encode(_self, payload) {
-  payload
+pub impl Codec for JsonCodec with fn encode(_self, msg) {
+  @utf8.encode(@mpjson.encode(msg))
 }
 
 ///|
-pub impl Codec for JsonCodec with fn decode(_self, payload) {
-  payload.to_owned()
+pub impl Codec for JsonCodec with fn decode(_self, payload, msg) {
+  let text = @utf8.decode(payload)
+  @mpjson.decode(text[:], msg)
 }
 
 ///|
@@ -88,7 +89,8 @@ pub fn CodecRegistry::register(self : CodecRegistry, codec : &Codec) -> Unit {
 }
 
 ///|
-/// Look up a codec by name or `application/grpc+<subtype>` content-type.
+/// Look up a codec by name or `application/grpc+<subtype>` /
+/// `application/connect+<subtype>` content-type.
 pub fn CodecRegistry::lookup(
   self : CodecRegistry,
   name_or_content_type : String,

@@ -77,7 +77,7 @@ fn main {
 /// The three things the server half needs from a `ServerCompatRequest`: whether to use TLS,
 /// and the PEM certificate and key the suite provided for it.
 fn read_server_request(bytes : Bytes) -> (Bool, String, String) raise {
-  let reader = @proto.PbReader::new(bytes)
+  let reader = @pb.Reader::new(bytes)
   let mut use_tls = false
   let mut cert = ""
   let mut key = ""
@@ -87,7 +87,7 @@ fn read_server_request(bytes : Bytes) -> (Bool, String, String) raise {
       4 => use_tls = reader.read_varint().to_int() != 0
       7 => {
         let creds = reader.read_len_delim() catch { _ => b"" }
-        let inner = @proto.PbReader::new(creds)
+        let inner = @pb.Reader::new(creds)
         while !inner.eof() {
           let (part, part_wire) = inner.read_tag() catch { _ => break }
           match part {
@@ -117,7 +117,7 @@ fn read_server_request(bytes : Bytes) -> (Bool, String, String) raise {
 /// Tell the suite where to connect: a `ServerCompatResponse` with `host` in field 1 and `port`
 /// in field 2, behind the fixed-width length the suite's reader takes.
 async fn announce(port : Int32, cert_pem : String) -> Unit {
-  let body = @proto.PbWriter::new()
+  let body = @pb.Writer::new()
   body.string_(1, "127.0.0.1")
   body.uint32(2, port.reinterpret_as_uint())
   if cert_pem.length() > 0 {

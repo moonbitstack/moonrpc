@@ -14,13 +14,15 @@ impl Codec for XorCodec with fn content_subtype(_self) {
 }
 
 ///|
-impl Codec for XorCodec with fn encode(self, payload) {
+impl Codec for XorCodec with fn encode(self, msg) {
+  let payload = @mpproto.encode(msg)
   Bytes::makei(payload.length(), i => payload[i] ^ self.mask)
 }
 
 ///|
-impl Codec for XorCodec with fn decode(self, payload) {
-  Bytes::makei(payload.length(), i => payload[i] ^ self.mask)
+impl Codec for XorCodec with fn decode(self, payload, msg) {
+  let raw = Bytes::makei(payload.length(), i => payload[i] ^ self.mask)
+  @mpproto.decode(raw[:], msg)
 }
 
 ///|
@@ -36,9 +38,10 @@ test "CodecRegistry provides built-in proto/json and custom Codec roundtrip" {
     Some(c) => c
     None => fail("expected xor codec")
   }
-  let raw = b"hello-rpc"
-  let enc = found.encode(raw)
-  assert_not_eq(enc, raw)
-  let dec = found.decode(enc[:])
-  assert_eq(dec, raw)
+  let req = @gen.HealthCheckRequest::new()
+  req.set_service("demo.Svc")
+  let enc = found.encode(req)
+  let dec = @gen.HealthCheckRequest::new()
+  found.decode(enc[:], dec)
+  assert_eq(dec.service(), "demo.Svc")
 }

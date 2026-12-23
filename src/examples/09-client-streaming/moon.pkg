@@ -1,6 +1,8 @@
 import {
+  "moonbitstack/moonproto/wire" @pbwire,
   "moonbitstack/moonrpc",
   "moonbitstack/moonhttp/http2",
+  "moonbitlang/core/buffer",
 }
 
 pkgtype(kind: "executable")

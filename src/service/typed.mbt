@@ -9,90 +9,139 @@ fn status_of(e : Error) -> (Int32, String) {
 }
 
 ///|
-/// The request, or `None` once the call has been failed with `INTERNAL` because
-/// it does not decode, as grpc-go answers an unmarshalling error.
-fn[I : @proto.Message] request(ctx : @stream.RpcContext, body : Bytes) -> I? {
-  Some(I::decode(body)) catch {
+/// Decode `body` into a fresh message using `codec`, or fail the call with
+/// `INTERNAL` as grpc-go answers an unmarshalling error.
+fn[I : @mpreflect.Message + @mpreflect.Fresh] decode_req(
+  ctx : @stream.RpcContext,
+  template : I,
+  body : Bytes,
+  codec : &Codec,
+) -> I? {
+  let input = @mpreflect.Fresh::fresh(template)
+  codec.decode(body[:], input) catch {
     e => {
       ctx.fail(
         @wire.Status::Internal.code(),
         "grpc: error unmarshalling request: \{e}",
       )
+      return None
+    }
+  }
+  Some(input)
+}
+
+///|
+/// Encode a reply message using `codec`, failing the call on error.
+fn[O : @mpreflect.Message] encode_resp(
+  ctx : @stream.RpcContext,
+  output : O,
+  codec : &Codec,
+) -> Bytes? {
+  Some(codec.encode(output)) catch {
+    e => {
+      let (code, message) = status_of(e)
+      ctx.fail(code, message)
       None
     }
   }
 }
 
 ///|
-/// A unary handler over message types: the request decoded, the reply encoded,
-/// an error raised by `f` answered with its status.
-pub fn[I : @proto.Message, O : @proto.Message] unary(
+/// A unary handler over `moonproto/reflect` messages.
+pub fn[I : @mpreflect.Message + @mpreflect.Fresh, O : @mpreflect.Message] unary(
+  template : I,
   f : (@stream.RpcContext, I) -> O raise,
+  codec~ : &Codec = proto_codec,
 ) -> @stream.Handler {
   Unary((ctx, body) => {
-    guard request(ctx, body) is Some(input) else { return b"" }
-    O::encode(f(ctx, input)) catch {
+    guard decode_req(ctx, template, body, codec) is Some(input) else {
+      return b""
+    }
+    let output = f(ctx, input) catch {
       e => {
         let (code, message) = status_of(e)
         ctx.fail(code, message)
-        b""
+        return b""
       }
+    }
+    match encode_resp(ctx, output, codec) {
+      Some(bytes) => bytes
+      None => b""
     }
   })
 }
 
 ///|
-/// A server-streaming handler over message types: each reply encoded in turn.
-pub fn[I : @proto.Message, O : @proto.Message] server_streaming(
+/// A server-streaming handler over `moonproto/reflect` messages.
+pub fn[I : @mpreflect.Message + @mpreflect.Fresh, O : @mpreflect.Message] server_streaming(
+  template : I,
   f : (@stream.RpcContext, I) -> Array[O] raise,
+  codec~ : &Codec = proto_codec,
 ) -> @stream.Handler {
   ServerStreaming((ctx, body) => {
-    guard request(ctx, body) is Some(input) else { return [] }
-    f(ctx, input).map(O::encode) catch {
+    guard decode_req(ctx, template, body, codec) is Some(input) else {
+      return []
+    }
+    let outputs = f(ctx, input) catch {
       e => {
         let (code, message) = status_of(e)
         ctx.fail(code, message)
-        []
+        return []
       }
     }
+    let out : Array[Bytes] = []
+    for item in outputs {
+      guard encode_resp(ctx, item, codec) is Some(bytes) else { return [] }
+      out.push(bytes)
+    }
+    out
   })
 }
 
 ///|
-/// A client-streaming handler over message types: every request decoded, one
-/// reply encoded.
-pub fn[I : @proto.Message, O : @proto.Message] client_streaming(
+/// A client-streaming handler over `moonproto/reflect` messages.
+pub fn[I : @mpreflect.Message + @mpreflect.Fresh, O : @mpreflect.Message] client_streaming(
+  template : I,
   f : (@stream.RpcContext, Array[I]) -> O raise,
+  codec~ : &Codec = proto_codec,
 ) -> @stream.Handler {
   ClientStreaming((ctx, bodies) => {
-    let inputs = []
+    let inputs : Array[I] = []
     for body in bodies {
-      guard request(ctx, body) is Some(input) else { return b"" }
+      guard decode_req(ctx, template, body, codec) is Some(input) else {
+        return b""
+      }
       inputs.push(input)
     }
-    O::encode(f(ctx, inputs)) catch {
+    let output = f(ctx, inputs) catch {
       e => {
         let (code, message) = status_of(e)
         ctx.fail(code, message)
-        b""
+        return b""
       }
+    }
+    match encode_resp(ctx, output, codec) {
+      Some(bytes) => bytes
+      None => b""
     }
   })
 }
 
 ///|
-/// A bidirectional-streaming handler over message types that answers once the
-/// client half-closes: every request decoded, the replies encoded in order.
-pub fn[I : @proto.Message, O : @proto.Message] bidi(
+/// A bidirectional-streaming handler over `moonproto/reflect` messages that
+/// answers once the client half-closes.
+pub fn[I : @mpreflect.Message + @mpreflect.Fresh, O : @mpreflect.Message] bidi(
+  template : I,
   f : (@stream.RpcContext, Array[I]) -> Array[O] raise,
+  codec~ : &Codec = proto_codec,
 ) -> @stream.Handler {
   Bidi(ctx => {
-    let inputs = []
+    let inputs : Array[I] = []
     let mut broken = false
     {
       on_message: body => {
         if !broken {
-          match request(ctx, body) {
+          match decode_req(ctx, template, body, codec) {
             Some(input) => inputs.push(input)
             None => broken = true
           }
@@ -103,25 +152,32 @@ pub fn[I : @proto.Message, O : @proto.Message] bidi(
         if broken {
           return []
         }
-        f(ctx, inputs).map(O::encode) catch {
+        let outputs = f(ctx, inputs) catch {
           e => {
             let (code, message) = status_of(e)
             ctx.fail(code, message)
-            []
+            return []
           }
         }
+        let out : Array[Bytes] = []
+        for item in outputs {
+          guard encode_resp(ctx, item, codec) is Some(bytes) else { return [] }
+          out.push(bytes)
+        }
+        out
       },
     }
   })
 }
 
 ///|
-/// A bidirectional-streaming handler over message types that answers as each
-/// request arrives: `f` gives the replies to one request, sent at once, and
-/// `end` the replies to send when the client half-closes.
-pub fn[I : @proto.Message, O : @proto.Message] bidi_each(
+/// A bidirectional-streaming handler over `moonproto/reflect` messages that
+/// answers as each request arrives.
+pub fn[I : @mpreflect.Message + @mpreflect.Fresh, O : @mpreflect.Message] bidi_each(
+  template : I,
   f : (@stream.RpcContext, I) -> Array[O] raise,
   end? : (@stream.RpcContext) -> Array[O] raise,
+  codec~ : &Codec = proto_codec,
 ) -> @stream.Handler {
   Bidi(ctx => {
     let mut broken = false
@@ -129,21 +185,32 @@ pub fn[I : @proto.Message, O : @proto.Message] bidi_each(
       if broken {
         return []
       }
-      replies().map(O::encode) catch {
+      let outputs = replies() catch {
         e => {
           broken = true
           let (code, message) = status_of(e)
           ctx.fail(code, message)
-          []
+          return []
         }
       }
+      let out : Array[Bytes] = []
+      for item in outputs {
+        match encode_resp(ctx, item, codec) {
+          Some(bytes) => out.push(bytes)
+          None => {
+            broken = true
+            return []
+          }
+        }
+      }
+      out
     }
     {
       on_message: body => {
         if broken {
           return []
         }
-        match request(ctx, body) {
+        match decode_req(ctx, template, body, codec) {
           Some(input) => answer(() => f(ctx, input))
           None => {
             broken = true

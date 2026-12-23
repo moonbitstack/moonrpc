@@ -3,13 +3,13 @@
 
 ///|
 test "client details: a grpc-status-details-bin trailer decodes to its status" {
-  let any = @proto.PbWriter::new()
-  any.string_(1, "type.googleapis.com/greet.Badge")
-  any.bytes_(2, b"\x0a\x06denied")
-  let packed = @proto.PbWriter::new()
-  packed.int32(1, 7)
-  packed.string_(2, "no token")
-  packed.message_(3, any.to_bytes())
+  let any = @protobuf.Any::new()
+  any.set_type_url("type.googleapis.com/greet.Badge")
+  any.set_value(b"\x0a\x06denied")
+  let packed = @gen.Status::new()
+  packed.set_code(7)
+  packed.set_message_field("no token")
+  packed.details.push(any)
   let reply : CallReply = {
     status: b"200",
     grpc_status: 7,
@@ -17,7 +17,9 @@ test "client details: a grpc-status-details-bin trailer decodes to its status" {
     headers: [],
     messages: [],
     // The value as `CallReply` holds it: the reader has already undone the `-bin` base64.
-    trailers: [{ name: b"grpc-status-details-bin", value: packed.to_bytes(), }],
+    trailers: [
+      { name: b"grpc-status-details-bin", value: @mpproto.encode(packed), },
+    ],
     committed: true,
     unprocessed: false,
   }
@@ -26,13 +28,10 @@ test "client details: a grpc-status-details-bin trailer decodes to its status" {
   assert_eq(details.message, "no token")
   assert_eq(details.details.length(), 1)
   assert_eq(
-    @proto.detail_type_url(details.details[0][:]).unwrap(),
+    detail_type_url(details.details[0][:]).unwrap(),
     "type.googleapis.com/greet.Badge",
   )
-  assert_eq(
-    @proto.detail_body(details.details[0][:]).unwrap(),
-    b"\x0a\x06denied",
-  )
+  assert_eq(detail_body(details.details[0][:]).unwrap(), b"\x0a\x06denied")
 }
 
 ///|

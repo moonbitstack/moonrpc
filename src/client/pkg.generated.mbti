@@ -1,18 +1,25 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/client"
 
 import {
   "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
   "moonbitstack/moonhttp/header",
   "moonbitstack/moonhttp/hpack",
   "moonbitstack/moonhttp/http2",
   "moonbitstack/moonlog",
+  "moonbitstack/moonproto/reflect",
   "moonbitstack/moonrpc/balance",
-  "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/wire",
 }
 
 // Values
+pub fn decode_status_details(BytesView) -> StatusDetails?
+
+pub fn detail_body(BytesView) -> Bytes?
+
+pub fn detail_type_url(BytesView) -> String?
+
 pub fn encode_grpc_timeout(Int32) -> Bytes
 
 pub fn intercepted(Array[async (Invocation, async (Invocation) -> CallReply) -> CallReply], async (Invocation) -> CallReply) -> async (Invocation) -> CallReply
@@ -38,11 +45,11 @@ pub(all) struct CallReply {
   committed : Bool
   unprocessed : Bool
 }
-pub fn CallReply::details(Self) -> @proto.StatusDetails?
+pub fn CallReply::details(Self) -> StatusDetails?
 pub fn CallReply::ok(Self) -> Array[Bytes] raise @wire.StatusError
 pub fn CallReply::one(Self) -> Bytes raise @wire.StatusError
-pub fn[T : @proto.Message] CallReply::replies(Self) -> Array[T] raise @wire.StatusError
-pub fn[T : @proto.Message] CallReply::reply(Self) -> T raise @wire.StatusError
+pub fn[T : @reflect.Message + @reflect.Fresh] CallReply::replies(Self, T) -> Array[T] raise @wire.StatusError
+pub fn[T : @reflect.Message + @reflect.Fresh] CallReply::reply(Self, T) -> T raise @wire.StatusError
 
 pub(all) struct ClientCall {
   id : Int32
@@ -124,6 +131,16 @@ pub(all) struct Invocation {
   retry : @balance.Retry?
   wait_for_ready : Bool
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct StatusDetails {
+  code : Int32
+  message : String
+  details : Array[Bytes]
+}
+pub fn StatusDetails::equal(Self, Self) -> Bool
+pub fn StatusDetails::not_equal(Self, Self) -> Bool
+pub fn StatusDetails::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 pub type Interceptor = async (Invocation, async (Invocation) -> CallReply) -> CallReply

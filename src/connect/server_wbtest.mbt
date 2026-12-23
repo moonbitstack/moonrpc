@@ -15,24 +15,27 @@ fn echo_server() -> Server {
 ///|
 /// A schema with one request and one reply message: `SayRequest { text = 1 }` and
 /// `SayReply { text = 1 }`.
-fn say_schema() -> @proto.Schema {
-  let request = @proto.MessageDescriptor::new("SayRequest", [
-    @proto.FieldDescriptor::new("text", 1, @proto.FieldType::TypeString),
-  ])
-  let reply = @proto.MessageDescriptor::new("SayReply", [
-    @proto.FieldDescriptor::new("text", 1, @proto.FieldType::TypeString),
-  ])
-  @proto.Schema::of([
-    @proto.FileDescriptor::new("test.proto", "test", messages=[request, reply]),
-  ])
+fn say_schema() -> Schema {
+  Schema::compile([
+    (
+      "test.proto", "syntax = \"proto3\";\npackage test;\nmessage SayRequest { string text = 1; }\nmessage SayReply { string text = 1; }\n",
+    ),
+  ]) catch {
+    _ => abort("say_schema compile failed")
+  }
 }
 
 ///|
 /// The wire bytes of a `SayRequest` carrying `text`.
 fn say_request(text : String) -> Bytes {
-  let w = @proto.PbWriter::new()
-  w.string_(1, text)
-  w.to_bytes()
+  let msg = @mpdyn.Message::new(
+    say_schema().files.find_message_by_name("test.SayRequest").unwrap(),
+  )
+  let field = msg.descriptor().field_by_number(1).unwrap()
+  msg.set(field, @mpreflect.Value::String(text))
+  @mpproto.encode(msg) catch {
+    _ => b""
+  }
 }
 
 ///|

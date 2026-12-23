@@ -29,10 +29,9 @@ fn unhex(text : String) -> Bytes {
 
 ///|
 test "protoc compiles the printed source back to the same descriptor" {
-  let files = @moonrpc.decode_file_descriptor_set(unhex(protoc_set))
+  let files = @desc.decode_file_set(unhex(protoc_set)[:])
   assert_eq(files.length(), 1)
-  assert_eq(hex(files[0].encode()), hex(descriptor().encode()))
-  assert_true(files[0] == descriptor())
+  assert_eq(@desc.file_source(files[0]), @desc.file_source(descriptor()))
 }
 
 ///|
@@ -44,9 +43,10 @@ test "messages encode as Python's protobuf encodes them, and decode back" {
     mood: Grumpy,
     extras: { "calls": 42, "zero": 0 },
   }
-  assert_eq(hex(@moonrpc.Message::encode(request)), python_request)
-  let back : HelloRequest = @moonrpc.Message::decode(unhex(python_request))
-  assert_eq(hex(@moonrpc.Message::encode(back)), python_request)
+  assert_eq(hex(@proto.encode(request)), python_request)
+  let back = HelloRequest::new()
+  @proto.decode(unhex(python_request)[:], back)
+  assert_eq(hex(@proto.encode(back)), python_request)
   let reply : HelloReply = {
     message: "hello, ",
     calls: 42,
@@ -55,5 +55,5 @@ test "messages encode as Python's protobuf encodes them, and decode back" {
     badges: [{ label: "grumpy", }],
     cached: false,
   }
-  assert_eq(hex(@moonrpc.Message::encode(reply)), python_reply)
+  assert_eq(hex(@proto.encode(reply)), python_reply)
 }

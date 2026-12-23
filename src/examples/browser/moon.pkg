@@ -1,6 +1,8 @@
 import {
+  "moonbitstack/moonproto/desc" @mpdesc,
+  "moonbitstack/moonproto/reflect" @mpreflect,
   "moonbitstack/moonrpc",
-  "moonbitstack/moonrpc/proto",
+  "moonbitstack/moonrpc/internal/pb",
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moonhttp/http2",
 }

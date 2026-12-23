@@ -1,6 +1,7 @@
 import {
-  "moonbitstack/moonrpc",
+  "moonbitstack/moonproto/wire",
   "moonbitstack/moonbase/base16",
+  "moonbitlang/core/buffer",
 }
 
 pkgtype(kind: "executable")

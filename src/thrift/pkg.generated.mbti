@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/thrift"
 
 import {
@@ -270,9 +270,7 @@ pub(all) struct HeaderFrame {
   payload : Bytes
 }
 
-pub struct Json {
-  // private fields
-}
+type Json
 pub fn Json::consumed(Self) -> Int32
 pub fn Json::new(Bytes) -> Self
 pub fn Json::output(Self) -> Bytes

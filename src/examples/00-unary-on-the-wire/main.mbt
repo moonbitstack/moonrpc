@@ -19,9 +19,10 @@ fn ascii(s : String) -> Bytes {
 ///|
 /// A `HelloRequest { name = 1 }` in the proto3 binary format.
 fn hello_request(name : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, name)
-  w.to_bytes()
+  let buf = @buffer.Buffer()
+  @pbwire.append_tag(buf, 1, LengthDelimited)
+  @pbwire.append_string(buf, name[:])
+  buf.to_bytes()
 }
 
 ///|
@@ -83,10 +84,18 @@ fn main {
         }
         Data(data~, ..) => {
           let (compressed, payload) = @moonrpc.decode_message(data).unwrap()
-          let r = @moonrpc.PbReader::new(payload)
-          let (field, _) = r.read_tag()
+          let (field, _, next) = @pbwire.consume_tag(
+            payload[:],
+            at=0,
+            limit=payload.length(),
+          )
+          let (name, _) = @pbwire.consume_string(
+            payload[:],
+            at=next,
+            limit=payload.length(),
+          )
           println(
-            "  message: compressed=\{compressed}, field \{field} = \{r.read_string()}",
+            "  message: compressed=\{compressed}, field \{field} = \{name}",
           )
         }
         _ => ()

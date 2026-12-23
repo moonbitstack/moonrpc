@@ -92,13 +92,14 @@ async fn serve_connect(server : @net.ConnectServer) -> Unit raise {
 
 The codec is derived from the structs, not from the file, so a `.proto` that exists already is
 transcribed once and the two are kept in step. A field's tag is where it stands in the struct,
-from 1, unless it says `#rpc.field(number="...")`; `T?` is `optional T`, `Array[T]` is
+from 1, unless it says `#proto.field(number="...")`; `T?` is `optional T`, `Array[T]` is
 `repeated T`, `Map[K, V]` is `map<K, V>`. An enum's values are numbered by their MoonBit tags
 and named after the enum and themselves, so `Quiet` is `LEVEL_QUIET`, and a number the enum
 does not know reads as its first value.
 
+<!-- nocheck -->
 ```moonbit
-#rpc.enum
+#proto.enum(pkg="demo")
 pub enum Level { Unspecified = 0; Quiet = 1; Loud = 5 }
 
 // message Reading {
@@ -107,21 +108,23 @@ pub enum Level { Unspecified = 0; Quiet = 1; Loud = 5 }
 //   optional string note = 5;
 //   Level level = 6;
 // }
-#rpc.message
+#proto.message(pkg="demo")
 pub struct Reading {
-  path : String
-  #rpc.field(number="4")
+  mut path : String
+  #proto.field(number="4")
   keys : Array[String]
-  note : String?
-  level : Level
+  mut note : String?
+  mut level : Level
 }
 ```
 
-`cmd/rpc` compiles those declarations into the codec of each message, `Reading::register(server)`,
-`descriptor()` and a client; wire it in as a `dev_build` rule in the package's `moon.pkg`. The
-file's own descriptor is a run-time value as well, so the transcription is checkable: compile
-the `.proto` and compare its `FileDescriptor` with `descriptor()`, and compare the octets the
-codec writes with the ones `Schema::to_bytes` writes from the same JSON.
+`moonproto/cmd/proto` compiles `#proto.*` declarations into each message's `@reflect.Message`
+codec and file descriptor (`.proto.g.mbt`), and `moonrpc/cmd/rpc` compiles `#rpc.service` /
+`#rpc.method` declarations into `register(server)`, `descriptor()` and a client (`.g.mbt`);
+wire both in as `dev_build` rules in the package's `moon.pkg`. The file's own descriptor is a
+run-time value as well, so the transcription is checkable: compile the `.proto` and compare its
+`FileDescriptor` with `descriptor()`, and compare the octets the codec writes with the ones
+`Schema::to_bytes` writes from the same JSON.
 
 ## Compile a .proto instead of building descriptors by hand
 
@@ -173,9 +176,7 @@ one `DATA` per request and `CLOSE`, then returns every reply until the far end c
 async fn stream_over_trpc(port : Int32) -> Unit raise {
   let channel = @net.TrpcChannel::connect("127.0.0.1", port)
   let client = @trpc.Client::new(channel)
-  let request = @proto.PbWriter::new()
-  request.int32(1, 3)
-  let replies = client.stream("/greet.Greeter/Count", [request.to_bytes()])
+  let replies = client.stream("/greet.Greeter/Count", [b"\x08\x03"])
   println(replies.length().to_string())
   channel.close()
 }

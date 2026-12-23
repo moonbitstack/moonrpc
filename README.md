@@ -14,15 +14,16 @@
 
 `moonrpc` is gRPC over HTTP/2, not gRPC-Web. HTTP/2 framing (RFC 9113) and HPACK (RFC 7541) come from moonhttp; this module is everything gRPC puts on top: all four call kinds, metadata, deadlines, status and rich errors, flow control, TLS with ALPN, message compression, interceptors on both ends, concurrent dispatch on one connection, health checking, server reflection, retries, hedging, backoff and load balancing, a stats observable and a channelz registry, and service-config driven retries with WaitForReady. Beside it sit four more protocol stacks: Thrift (framed, buffered, zlib, HTTP and header transports; binary, compact and JSON protocols; a processor, a client and an IDL compiler), trpc.group's tRPC (all four call kinds, interoperating with tRPC-Go and tRPC-Python), tRPC for TypeScript (JSON over HTTP with its batching envelope, interoperating with `@trpc/client` and `@trpc/server`), and Connect over HTTP/1.1 and HTTP/2 (the same four call kinds in protobuf or JSON, driven by the official conformance suite from both sides). The client and server engines are pure functions over frames and run on every backend; only the socket drivers in `net` are native.
 
+<!-- nocheck -->
 ```moonbit
-#rpc.message
+#proto.message(pkg="greet")
 pub struct HelloRequest {
-  name : String
+  mut name : String
 }
 
-#rpc.message
+#proto.message(pkg="greet")
 pub struct HelloReply {
-  message : String
+  mut message : String
 }
 
 #rpc.service(name="greet.Greeter")
@@ -56,31 +57,34 @@ and a test that names a port is a test that collides with another one.
 
 ## Annotations
 
-`#rpc` annotations write the protobuf codec of each message, the registration of
-each service, and the file descriptor reflection serves:
+`#proto` annotations (from `moonbitstack/moonproto/cmd/proto`) generate each message's
+`@reflect.Message` / `@reflect.Fresh` codec and file descriptor; `#rpc` annotations
+(from `moonrpc/cmd/rpc`) generate each service's `register(server)`, typed client, and
+combined `descriptor()` for reflection:
 
+<!-- nocheck -->
 ```moonbit
-#rpc.enum
+#proto.enum(pkg="greet")
 pub enum Mood { Calm = 0; Glad = 1; Grumpy = 5 }   // MOOD_CALM, MOOD_GLAD, MOOD_GRUMPY
 
-#rpc.message
+#proto.message(pkg="greet")
 pub struct Profile {
-  name : String               // 1
-  #rpc.field(number="4")
-  tags : Array[String]        // 4
-  nickname : String?          // 5, proto3 optional
-  mood : Mood                 // 6
-  extras : Map[String, Int64] // 7, map<string, int64>
+  mut name : String               // 1
+  #proto.field(number="4")
+  tags : Array[String]            // 4
+  mut nickname : String?          // 5, proto3 optional
+  mut mood : Mood                 // 6
+  extras : Map[String, Int64]     // 7, map<string, int64>
 }
 
-#rpc.message(name="HelloReply.Badge")   // nested: .greet.HelloReply.Badge
-pub struct Badge { label : String }
+#proto.message(name="HelloReply.Badge", pkg="greet")   // nested: .greet.HelloReply.Badge
+pub struct Badge { mut label : String }
 
-#rpc.message
-pub struct Upto { n : Int }
+#proto.message(pkg="greet")
+pub struct Upto { mut n : Int }
 
-#rpc.message
-pub struct Number { value : Int }
+#proto.message(pkg="greet")
+pub struct Number { mut value : Int }
 
 #rpc.method
 fn Greeter::count_to(_self : Greeter, req : Upto) -> Array[Number] {
@@ -107,8 +111,21 @@ fn wire_greeter(server : @net.GrpcServer) -> Unit {
 
 // The descriptor is what reflection serves, and it can be printed back as a .proto.
 fn print_descriptor() -> Unit raise {
-  let file = @moonrpc.FileDescriptor::new("greet.proto", "greet")
-  println(file.source())
+  let file = @desc.build_file({
+    name: "greet.proto",
+    package_name: "greet",
+    syntax: "proto3",
+    message_type: [],
+    enum_type: [],
+    service: [],
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @desc.features_auto,
+    options: [],
+  })
+  println(@desc.file_source(file))
 }
 
 // A generated client takes a channel and returns typed replies:
@@ -118,7 +135,7 @@ fn print_descriptor() -> Unit raise {
 
 Fields are numbered in declaration order from 1; `number=` sets one, written as a
 string because the attribute grammar has no integers, and the count carries on
-from it. `#rpc.skip` leaves a field out. A method's name is the function's in
+from it. `#proto.skip` leaves a field out. A method's name is the function's in
 PascalCase, `name=` overriding it; returning an array streams the replies, taking
 one receives a client stream, both is a bidirectional stream answered once the
 client half-closes, and a parameter of type `RpcContext` receives the call's
@@ -127,10 +144,10 @@ error with `UNKNOWN`, and a request that does not decode with `INTERNAL`, as
 grpc-go does. A dotted `name=` nests a message or an enum inside another message
 of the same file.
 
-An enum without payloads takes `#rpc.enum`. Its values are numbered by MoonBit's
-own tags (`Glad = 1`), or by `#rpc.value(number="N")`, or one past the previous,
+An enum without payloads takes `#proto.enum`. Its values are numbered by MoonBit's
+own tags (`Glad = 1`), or by `#proto.value(number="N")`, or one past the previous,
 the first being 0 as proto3 requires; each is named after the enum and itself in
-upper snake case, `#rpc.value(name="...")` overriding it, as Google's style
+upper snake case, `#proto.value(name="...")` overriding it, as Google's style
 guide and buf's `ENUM_VALUE_PREFIX` ask. A number the enum does not know reads as
 its first value, or into a constructor holding one `Int` when there is one, as
 Java's and Swift's `UNRECOGNIZED` keep it.
@@ -145,7 +162,7 @@ Each service also gets a client, `GreeterClient[C]` over any `Caller`: one
 | `String`, `Bytes`, `Bool` | `string`, `bytes`, `bool` |
 | `Int`, `Int64`, `UInt`, `UInt64` | `int32`, `int64`, `uint32`, `uint64` |
 | `Double`, `Float` | `double`, `float` |
-| a `#rpc.message`, a `#rpc.enum` | that message, that enum |
+| a `#proto.message`, a `#proto.enum` | that message, that enum |
 | `Array[T]` | `repeated T`, packed for the integers, `bool` and enums |
 | `T?` | `optional T` |
 | `Map[K, V]` | `map<K, V>`, `K` a string, an integer or a `bool` |
@@ -154,17 +171,19 @@ Each service also gets a client, `GreeterClient[C]` over any `Caller`: one
 service and descriptor against the same ones written by hand, byte for byte, and
 against protoc and Python's protobuf runtime (`scripts/gen_protoc_vectors.py`).
 
-Wire the generator into the build once. In `moon.mod`:
+Wire both generators into the build once. In `moon.mod`:
 
 ```
-rule(name: "rpc", command: "moonx moonbitstack/moonrpc/cmd/rpc@0.22.12 -C \"$mod_dir\" \"$input\" -o \"$output\"")
+rule(name: "proto", command: "moonx moonbitstack/moonproto/cmd/proto@0.4.1 -C \"$mod_dir\" \"$input\" -o \"$output\"")
+rule(name: "rpc", command: "moonx moonbitstack/moonrpc/cmd/rpc@0.25.0 -C \"$mod_dir\" \"$input\" -o \"$output\"")
 ```
 
 and in the `moon.pkg` of the package holding the declarations:
 
 ```
+dev_build(rule: "proto", input: "service.mbt", output: "service.proto.g.mbt")
 dev_build(rule: "rpc", input: "service.mbt", output: "service.g.mbt")
-formatter(ignore: [ "service.g.mbt" ])
+formatter(ignore: [ "service.proto.g.mbt", "service.g.mbt" ])
 ```
 
 ## From a `.proto` file
@@ -194,26 +213,28 @@ message Notice {
 }
 ```
 
+<!-- nocheck -->
 ```moonbit
-#rpc.enum
+#proto.enum(pkg="notice.v1")
 pub enum Level { Unspecified = 0; Quiet = 1; Loud = 5 }
 
-#rpc.message
+#proto.message(pkg="notice.v1")
 pub struct Notice {
-  title : String
-  #rpc.field(number="4")
+  mut title : String
+  #proto.field(number="4")
   tags : Array[String]
-  body : String?               // optional string
-  level : Level                // Level level
-  counts : Map[String, Int64]  // map<string, int64>
+  mut body : String?               // optional string
+  mut level : Level                // Level level
+  counts : Map[String, Int64]      // map<string, int64>
 }
 ```
 
-From those declarations `cmd/rpc` writes the codec of each message, the service's
-`register(server)`, a typed client and the `descriptor()` reflection serves, into a `.g.mbt`
-beside them; the shape is in the [guide](docs/guide.html), section 13. `oneof`, `import` and
-custom options are not expressible as annotations yet, and [Not yet](#not-yet) says what that
-leaves to hand-written descriptors.
+From those declarations `moonproto/cmd/proto` writes each message's codec and descriptor into
+`.proto.g.mbt`, and `moonrpc/cmd/rpc` writes the service's `register(server)`, a typed client
+and the combined `descriptor()` reflection serves into `.g.mbt` beside them; the shape is in
+the [guide](docs/guide.html), section 13. `oneof`, `import` and custom options are not
+expressible as annotations yet, and [Not yet](#not-yet) says what that leaves to hand-written
+descriptors.
 
 The rules that decide the transcription:
 
@@ -221,12 +242,12 @@ The rules that decide the transcription:
   `notice.proto` — since the name is what reflection reports and what an `import` in another
   file writes. The package is the part of the service's `name` before the service.
 - Fields are numbered in declaration order from 1, so only a field that skips a number carries
-  `#rpc.field(number=...)`; moving a field in the struct moves its tag.
+  `#proto.field(number=...)`; moving a field in the struct moves its tag.
 - Enum values are numbered by their MoonBit tags and named after the enum and themselves:
   `Quiet` is `LEVEL_QUIET`. A value the enum does not know reads as its first.
 - `T?` is `optional T`, `Array[T]` is `repeated T`, `Map[K, V]` is `map<K, V>`, and a field
   holding another message names that MoonBit type.
-- A message nested in another is `#rpc.message(name="Reply.Badge")` — `.notice.v1.Reply.Badge`
+- A message nested in another is `#proto.message(name="Reply.Badge")` — `.notice.v1.Reply.Badge`
   on the wire — and a service is a struct whose `#rpc.method`s are the RPCs, each named in
   PascalCase. Returning an array is `stream` on the reply, taking one is `stream` on the
   request, both is a bidirectional stream.
@@ -295,22 +316,23 @@ Each layer is its own subpackage, so a program links the layers it uses and no o
 |  Package  | What it holds | Depends on |
 |:--:|:--|:--|
 | `moonrpc/wire` | message framing, `Status`, `Method`, metadata rules, keepalive, HTTP/2 defaults | moonhttp, moonvar, moonbase |
-| `moonrpc/proto` | `PbWriter`／`PbReader`, `Message`, the descriptor model and its codec | moonvar |
+| `moonrpc/gen` | generated `grpc.health.v1`, `grpc.reflection.v1`, and `google.rpc.Status` messages (from `proto/*.proto` via `moonproto`) | moonproto |
 | `moonrpc/stream` | the stream state machine, `RpcContext`, the four handler kinds, `Registrar` | moonhttp |
 | `moonrpc/balance` | retry, hedging and throttling after gRPC A6, the service config, connectivity states, balancers, DNS, the channel pool | `wire`, moonhttp, moonward, moondate, moonvar, json |
-| `moonrpc/client` | `H2Client`, `CallReply` | `wire`, moonhttp, moonzip |
-| `moonrpc/server` | `H2Server`, interceptors | `wire`, `proto`, `stream`, moonhttp, moonzip, moonbase |
-| `moonrpc/service` | health checking, server reflection, a channelz registry, and `unary`／`server_streaming`／`client_streaming` over message types | `server`, `stream`, `proto`, `wire`, moonvar |
-| `moonrpc/channelz` | the canonical `grpc.channelz.v1.Channelz` descriptor and its seven RPCs | `service`, `stream`, `proto`, `wire` |
+| `moonrpc/client` | `H2Client`, `CallReply`, `StatusDetails` | `wire`, `gen`, moonhttp, moonproto, moonzip |
+| `moonrpc/server` | `H2Server`, interceptors | `wire`, `gen`, `stream`, moonhttp, moonproto, moonzip, moonbase |
+| `moonrpc/service` | health checking, server reflection, a channelz registry, and `unary`／`server_streaming`／`client_streaming` over `@reflect.Message` | `server`, `stream`, `gen`, `wire`, moonproto |
+| `moonrpc/channelz` | the canonical `grpc.channelz.v1.Channelz` descriptor and its seven RPCs | `service`, `stream`, `wire`, moonproto |
 | `moonrpc/thrift` | the `Protocol` contract, TBinaryProtocol and TCompactProtocol, TFramedTransport, the processor and the client, independent of gRPC | core |
-| `moonrpc/trpc` | the tRPC frame and its two unary headers, the four streaming frames, a server over `Registrar` and a client over a byte link | `stream`, `client`, `proto`, `wire` |
-| `moonrpc/connect` | the Connect protocol: content types, the streaming envelope, the error body, and the dispatch that turns a request into a response | `wire`, `proto`, `stream`, moonhttp, moonjson, moonzip |
+| `moonrpc/trpc` | the tRPC frame and its two unary headers, the four streaming frames, a server over `Registrar` and a client over a byte link | `stream`, `client`, `wire`, moonproto |
+| `moonrpc/connect` | the Connect protocol: content types, the streaming envelope, the error body, `Schema`, and the dispatch that turns a request into a response | `wire`, `stream`, moonhttp, moonjson, moonproto, moonzip |
 | `moonrpc/trpcio` | tRPC for TypeScript: the JSON body, the batching envelope, a procedure table and a client, independent of gRPC | moonjson |
-| `moonrpc/cmd/rpc` | the generator behind the `#rpc` annotations | moonast |
+| `moonrpc/cmd/rpc` | the generator behind `#rpc.service` and `#rpc.method` (messages live in `moonproto/cmd/proto`) | moonast |
 | `moonrpc/cmd/thriftc` | the `.thrift` IDL compiler: types, codecs, service registration and client | core |
 | `moonrpc/net` | `GrpcServer`, `Channel`, `MuxChannel`, `ManagedChannel` over TCP and TLS (native) | the root, moonnet, moontls, moonbitlang/async |
 
-A client links nothing of the server and a server nothing of the client; protobuf alone is `proto`.
+A client links nothing of the server and a server nothing of the client; protobuf codecs,
+descriptors, reflection, and JSON live in `moonbitstack/moonproto`.
 
 **Constructors are written without the package.** `pub using` re-exports types but not their constructors, so `@moonrpc.Serving` does not resolve. Write the bare constructor and let the expected type pick it: `health.set_status("greet.Greeter", Serving)`. Where nothing gives the type, name the subpackage: `@wire.Status::NotFound`.
 
@@ -890,12 +912,10 @@ do, so the generated `Greeter::register` fills either, and the handlers are the 
 async fn trpc_call(port : Int32) -> Unit raise {
   let channel = @net.TrpcChannel::connect("127.0.0.1", port)
   let client = @trpc.Client::new(channel, caller="trpc.app.client.service")
-  let request = @proto.PbWriter::new()
-  request.string_(1, "world")
-  // A unary call: one request frame out, one reply frame back.
+  // A unary call: one request frame out, one reply frame back (field 1 = "world").
   let reply = client.unary(
     "/trpc.test.Greeter/SayHello",
-    request.to_bytes(),
+    b"\x0a\x05world",
     metadata=[{ name: b"x-test", value: b"moonrpc" }],
     timeout_millis=5000,
   )
@@ -1170,25 +1190,28 @@ The shapes are proto3's: lowerCamelCase names, `int64` as a string, `bytes` as b
 by name, a map as an object, and the well-known types as the specification spells them — a
 `Timestamp` is an RFC 3339 string, a `Duration` ends in `s`, a wrapper is the value it wraps.
 
-`PbWriter` and `PbReader` carry the proto3 binary format: varint, zigzag, `fixed32`／`fixed64` and length-delimited fields. The base-128 varint and the zigzag fold are moonvar's, since DWARF writes the same integer; what is here is the field structure built over it.
+Protobuf binary framing, descriptors, dynamic messages, and JSON live in `moonbitstack/moonproto` (`moonproto/wire`, `moonproto/desc`, `moonproto/reflect`, `moonproto/dynamic`, `moonproto/json`).
 
+<!-- nocheck -->
 ```moonbit
+// import "moonbitstack/moonproto/wire"
 fn protobuf_bytes() -> Unit raise {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, "testing")          // field 1, a length-delimited string
-  w.int32(2, -1)                   // field 2, a varint (negative -> ten octets)
-  let r = @moonrpc.PbReader::new(w.to_bytes())
-  let (field, _wire) = r.read_tag() // (1, LengthDelim)
+  let buf = @buffer.Buffer()
+  @wire.append_tag(buf, 1, LengthDelimited)
+  @wire.append_string(buf, "testing"[:])
+  let bytes = buf.to_bytes()
+  let (field, _wire, next) = @wire.consume_tag(bytes[:], at=0, limit=bytes.length())
+  let (text, _) = @wire.consume_string(bytes[:], at=next, limit=bytes.length())
   assert_eq(field, 1)
-  assert_eq(r.read_string(), "testing")
+  assert_eq(text, "testing")
 }
 ```
 
-On top of it, a descriptor model builds and parses `FileDescriptorProto` and `FileDescriptorSet`: imports, messages with their nested messages, enums, oneofs and `map` entries, and services. `grpc.reflection.v1.ServerReflection` (with its `v1alpha` alias) answers `ListServices`, `FileContainingSymbol` (a service, a method, a message, a nested type or an enum) and `FileByFilename`, so `grpcurl` can list and describe a service. CI runs exactly that against `cmd/greetd`. `FileDescriptor::source()` prints the `.proto` a descriptor describes; protoc compiles it back to the same descriptor, which `21-annotations` checks.
+On top of it, `moonproto/desc` builds and parses `FileDescriptorProto` and `FileDescriptorSet`: imports, messages with their nested messages, enums, oneofs and `map` entries, and services. `grpc.reflection.v1.ServerReflection` (with its `v1alpha` alias) answers `ListServices`, `FileContainingSymbol` (a service, a method, a message, a nested type or an enum) and `FileByFilename`, so `grpcurl` can list and describe a service. CI runs exactly that against `cmd/greetd`. `@desc.file_source` prints the `.proto` a descriptor describes; protoc compiles it back to the same descriptor, which `21-annotations` checks.
 
 ```moonbit
-fn describe_service() -> @moonrpc.FileDescriptor {
-  let greeter : @moonrpc.ServiceDescriptor = {
+fn describe_service() -> @reflect.FileDescriptor raise {
+  let greeter : @desc.ServiceDescriptorProto = {
     name: "Greeter",
     methods: [
       {
@@ -1200,7 +1223,20 @@ fn describe_service() -> @moonrpc.FileDescriptor {
       },
     ],
   }
-  @moonrpc.FileDescriptor::new("greet.proto", "greet", services=[greeter])
+  @desc.build_file({
+    name: "greet.proto",
+    package_name: "greet",
+    syntax: "proto3",
+    message_type: [],
+    enum_type: [],
+    service: [greeter],
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @desc.features_auto,
+    options: [],
+  })
 }
 ```
 

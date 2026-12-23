@@ -135,8 +135,8 @@ async fn write_delimited(message : Bytes) -> Unit {
 
 ///|
 /// Decode one `ClientCompatRequest`.
-fn Case::decode(bytes : Bytes) -> Case raise @proto.Refused {
-  let reader = @proto.PbReader::new(bytes)
+fn Case::decode(bytes : Bytes) -> Case raise @mpwire.Refused {
+  let reader = @pb.Reader::new(bytes)
   let c : Case = {
     name: "",
     http_version: 0,
@@ -198,8 +198,8 @@ fn Case::decode(bytes : Bytes) -> Case raise @proto.Refused {
 
 ///|
 /// A `Header`: a name and the values it carried, in order.
-fn read_header(bytes : Bytes) -> (String, Array[String]) raise @proto.Refused {
-  let reader = @proto.PbReader::new(bytes)
+fn read_header(bytes : Bytes) -> (String, Array[String]) raise @mpwire.Refused {
+  let reader = @pb.Reader::new(bytes)
   let mut name = ""
   let values : Array[String] = []
   while !reader.eof() {
@@ -215,8 +215,8 @@ fn read_header(bytes : Bytes) -> (String, Array[String]) raise @proto.Refused {
 
 ///|
 /// A `google.protobuf.Any`: the type's URL and the message's own bytes.
-fn read_any(bytes : Bytes) -> (String, Bytes) raise @proto.Refused {
-  let reader = @proto.PbReader::new(bytes)
+fn read_any(bytes : Bytes) -> (String, Bytes) raise @mpwire.Refused {
+  let reader = @pb.Reader::new(bytes)
   let mut url = ""
   let mut value = b""
   while !reader.eof() {
@@ -232,8 +232,8 @@ fn read_any(bytes : Bytes) -> (String, Bytes) raise @proto.Refused {
 
 ///|
 /// `ClientCompatRequest.Cancel`: which of the three ways, as a kind this driver switches on.
-fn read_cancel(bytes : Bytes) -> (Int32, Int32, Int32) raise @proto.Refused {
-  let reader = @proto.PbReader::new(bytes)
+fn read_cancel(bytes : Bytes) -> (Int32, Int32, Int32) raise @mpwire.Refused {
+  let reader = @pb.Reader::new(bytes)
   let mut kind = 0
   let mut millis = 0
   let mut responses = 0
@@ -751,7 +751,7 @@ fn split_response(
     }
     _ => message
   }
-  let reader = @proto.PbReader::new(body)
+  let reader = @pb.Reader::new(body)
   let mut payload = b""
   let mut error = b""
   while !reader.eof() {
@@ -836,7 +836,7 @@ fn group_headers(
 ///|
 /// A `ClientCompatResponse` carrying a result.
 fn ok_response(name : String, result : Result_) -> Bytes {
-  let body = @proto.PbWriter::new()
+  let body = @pb.Writer::new()
   for (header, values) in result.headers {
     body.message_(1, header_bytes(header, values))
   }
@@ -850,7 +850,7 @@ fn ok_response(name : String, result : Result_) -> Bytes {
   for (header, values) in result.trailers {
     body.message_(4, header_bytes(header, values))
   }
-  let response = @proto.PbWriter::new()
+  let response = @pb.Writer::new()
   response.string_(1, name)
   response.message_(2, body.to_bytes())
   response.to_bytes()
@@ -859,9 +859,9 @@ fn ok_response(name : String, result : Result_) -> Bytes {
 ///|
 /// A `ClientCompatResponse` saying the driver could not run the case at all.
 fn client_error(name : String, message : String) -> Bytes {
-  let body = @proto.PbWriter::new()
+  let body = @pb.Writer::new()
   body.string_(1, message)
-  let response = @proto.PbWriter::new()
+  let response = @pb.Writer::new()
   response.string_(1, name)
   response.message_(3, body.to_bytes())
   response.to_bytes()
@@ -869,7 +869,7 @@ fn client_error(name : String, message : String) -> Bytes {
 
 ///|
 fn header_bytes(name : String, values : Array[String]) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   out.string_(1, name)
   for value in values {
     out.string_(2, value)
@@ -885,7 +885,7 @@ fn error_bytes(
   message : String,
   details~ : Array[Bytes] = [],
 ) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   out.enum_(1, code)
   if message.length() > 0 {
     out.string_(2, message)

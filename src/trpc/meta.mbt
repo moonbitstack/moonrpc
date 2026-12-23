@@ -136,11 +136,11 @@ pub fn StreamCloseMeta::new(
 
 ///|
 fn read_map(
-  reader : @proto.PbReader,
+  reader : @pb.Reader,
   trans_info : Map[String, Bytes],
-) -> Unit raise @proto.Refused {
+) -> Unit raise @mpwire.Refused {
   let entry = reader.read_bytes()
-  let inner = @proto.PbReader::new(entry)
+  let inner = @pb.Reader::new(entry)
   let mut key = ""
   let mut value : Bytes = b""
   while !inner.eof() {
@@ -156,7 +156,7 @@ fn read_map(
 
 ///|
 fn write_map(
-  out : @proto.PbWriter,
+  out : @pb.Writer,
   field : Int32,
   trans_info : Map[String, Bytes],
 ) -> Unit {
@@ -166,7 +166,7 @@ fn write_map(
   }
   keys.sort()
   for key in keys {
-    let entry = @proto.PbWriter::new()
+    let entry = @pb.Writer::new()
     entry.bytes_(1, @utf8.encode(key))
     match trans_info.get(key) {
       Some(value) => entry.bytes_(2, value)
@@ -178,7 +178,7 @@ fn write_map(
 
 ///|
 pub fn StreamInitRequestMeta::encode(self : StreamInitRequestMeta) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   if self.caller.length() > 0 {
     out.bytes_(1, self.caller)
   }
@@ -198,8 +198,8 @@ pub fn StreamInitRequestMeta::encode(self : StreamInitRequestMeta) -> Bytes {
 ///|
 pub fn StreamInitRequestMeta::decode(
   body : Bytes,
-) -> StreamInitRequestMeta raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+) -> StreamInitRequestMeta raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let meta = StreamInitRequestMeta::new()
   while !reader.eof() {
     let (field, wire) = reader.read_tag()
@@ -217,7 +217,7 @@ pub fn StreamInitRequestMeta::decode(
 
 ///|
 pub fn StreamInitResponseMeta::encode(self : StreamInitResponseMeta) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   if self.ret != 0 {
     out.int32(1, self.ret)
   }
@@ -230,8 +230,8 @@ pub fn StreamInitResponseMeta::encode(self : StreamInitResponseMeta) -> Bytes {
 ///|
 pub fn StreamInitResponseMeta::decode(
   body : Bytes,
-) -> StreamInitResponseMeta raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+) -> StreamInitResponseMeta raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let meta = StreamInitResponseMeta::new()
   while !reader.eof() {
     let (field, wire) = reader.read_tag()
@@ -246,7 +246,7 @@ pub fn StreamInitResponseMeta::decode(
 
 ///|
 pub fn StreamInitMeta::encode(self : StreamInitMeta) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   // The request meta is written even when it is empty: a server that sees an INIT frame
   // without one cannot name the method, and a peer that always writes it is what the
   // reference implementations do.
@@ -267,8 +267,8 @@ pub fn StreamInitMeta::encode(self : StreamInitMeta) -> Bytes {
 ///|
 pub fn StreamInitMeta::decode(
   body : Bytes,
-) -> StreamInitMeta raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+) -> StreamInitMeta raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let meta = StreamInitMeta::new()
   while !reader.eof() {
     let (field, wire) = reader.read_tag()
@@ -288,7 +288,7 @@ pub fn StreamInitMeta::decode(
 
 ///|
 pub fn StreamFeedbackMeta::encode(self : StreamFeedbackMeta) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   if self.window_increment != 0 {
     out.uint32(1, self.window_increment)
   }
@@ -298,8 +298,8 @@ pub fn StreamFeedbackMeta::encode(self : StreamFeedbackMeta) -> Bytes {
 ///|
 pub fn StreamFeedbackMeta::decode(
   body : Bytes,
-) -> StreamFeedbackMeta raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+) -> StreamFeedbackMeta raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let meta = StreamFeedbackMeta::new()
   while !reader.eof() {
     let (field, wire) = reader.read_tag()
@@ -313,7 +313,7 @@ pub fn StreamFeedbackMeta::decode(
 
 ///|
 pub fn StreamCloseMeta::encode(self : StreamCloseMeta) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   if self.close_type != 0 {
     out.int32(1, self.close_type)
   }
@@ -336,8 +336,8 @@ pub fn StreamCloseMeta::encode(self : StreamCloseMeta) -> Bytes {
 ///|
 pub fn StreamCloseMeta::decode(
   body : Bytes,
-) -> StreamCloseMeta raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+) -> StreamCloseMeta raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let meta = StreamCloseMeta::new()
   while !reader.eof() {
     let (field, wire) = reader.read_tag()

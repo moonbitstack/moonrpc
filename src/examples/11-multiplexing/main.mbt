@@ -59,17 +59,18 @@ fn all_done(client : @moonrpc.H2Client, ids : Array[Int32]) -> Bool {
 
 ///|
 fn text_msg(s : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, s)
-  w.to_bytes()
+  let buf = @buffer.Buffer()
+  @pbwire.append_tag(buf, 1, LengthDelimited)
+  @pbwire.append_string(buf, s[:])
+  buf.to_bytes()
 }
 
 ///|
 fn read_text(msg : Bytes) -> String {
-  let r = @moonrpc.PbReader::new(msg)
   try {
-    let _ = r.read_tag()
-    r.read_string()
+    let (_, _, next) = @pbwire.consume_tag(msg[:], at=0, limit=msg.length())
+    let (s, _) = @pbwire.consume_string(msg[:], at=next, limit=msg.length())
+    s
   } catch {
     _ => ""
   }

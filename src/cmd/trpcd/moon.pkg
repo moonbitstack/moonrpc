@@ -1,9 +1,10 @@
 // A runnable tRPC server: `SayHello` and `Count`, plus a client mode that calls them, so
 // both halves of the protocol can be checked without a second implementation.
 import {
+  "moonbitstack/moonproto/wire" @mpwire,
+  "moonbitstack/moonrpc/internal/pb",
   "moonbitstack/moonrpc/trpc",
   "moonbitstack/moonrpc/stream",
-  "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moonrpc/net",
   "moonbitlang/core/env",

@@ -1,15 +1,14 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/trpc"
 
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/set",
   "moonbitstack/moonhttp/header",
+  "moonbitstack/moonproto/reflect",
   "moonbitstack/moonrpc/balance",
   "moonbitstack/moonrpc/client",
-  "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/stream",
-  "moonbitstack/moonrpc/wire",
 }
 
 // Values
@@ -81,13 +80,13 @@ pub let ret_server_timeout : Int32
 
 pub let ret_server_validate : Int32
 
-pub fn ret_status(Int32) -> @wire.Status
+pub fn ret_status(Int32) -> @moonbitstack/moonrpc/wire.Status
 
 pub let ret_success : Int32
 
 pub let ret_unknown : Int32
 
-pub fn status_ret(@wire.Status) -> Int32
+pub fn status_ret(@moonbitstack/moonrpc/wire.Status) -> Int32
 
 pub fn trans_info_headers(Map[String, Bytes]) -> Array[@header.Header]
 
@@ -112,24 +111,22 @@ pub struct Client {
   streams : @set.Set[String]
   mut next_id : Int64
 }
-pub async fn Client::bidi(Self, String, Array[Bytes], metadata? : Array[@header.Header], content_encoding? : UInt32) -> Array[Bytes] raise @wire.StatusError
-pub async fn Client::client_stream(Self, String, Array[Bytes], metadata? : Array[@header.Header], content_encoding? : UInt32) -> Bytes raise @wire.StatusError
-pub fn Client::declare_streams(Self, @proto.FileDescriptor) -> Unit
+pub async fn Client::bidi(Self, String, Array[Bytes], metadata? : Array[@header.Header], content_encoding? : UInt32) -> Array[Bytes] raise @moonbitstack/moonrpc/wire.StatusError
+pub async fn Client::client_stream(Self, String, Array[Bytes], metadata? : Array[@header.Header], content_encoding? : UInt32) -> Bytes raise @moonbitstack/moonrpc/wire.StatusError
+pub fn Client::declare_streams(Self, @reflect.FileDescriptor) -> Unit
 pub async fn Client::invoke(Self, String, Array[Bytes], Array[@header.Header], Int32?, @balance.Retry?) -> @client.CallReply
 pub fn Client::new(&Link, caller? : String) -> Self
-pub async fn Client::open(Self, String, metadata? : Array[@header.Header], content_encoding? : UInt32) -> Exchange raise @wire.StatusError
-pub async fn Client::stream(Self, String, Array[Bytes], metadata? : Array[@header.Header], content_encoding? : UInt32) -> Array[Bytes] raise @wire.StatusError
-pub async fn Client::unary(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32, content_encoding? : UInt32) -> Bytes raise @wire.StatusError
+pub async fn Client::open(Self, String, metadata? : Array[@header.Header], content_encoding? : UInt32) -> Exchange raise @moonbitstack/moonrpc/wire.StatusError
+pub async fn Client::stream(Self, String, Array[Bytes], metadata? : Array[@header.Header], content_encoding? : UInt32) -> Array[Bytes] raise @moonbitstack/moonrpc/wire.StatusError
+pub async fn Client::unary(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32, content_encoding? : UInt32) -> Bytes raise @moonbitstack/moonrpc/wire.StatusError
 pub impl @client.Caller for Client
 
-pub struct Exchange {
-  // private fields
-}
-pub async fn Exchange::close(Self) -> Unit raise @wire.StatusError
+type Exchange
+pub async fn Exchange::close(Self) -> Unit raise @moonbitstack/moonrpc/wire.StatusError
 pub fn Exchange::ended(Self) -> Bool
-pub async fn Exchange::next(Self) -> Bytes? raise @wire.StatusError
+pub async fn Exchange::next(Self) -> Bytes? raise @moonbitstack/moonrpc/wire.StatusError
 pub fn Exchange::replies(Self) -> Array[Bytes]
-pub async fn Exchange::send(Self, Bytes) -> Unit raise @wire.StatusError
+pub async fn Exchange::send(Self, Bytes) -> Unit raise @moonbitstack/moonrpc/wire.StatusError
 pub fn Exchange::trailers(Self) -> Array[@header.Header]
 
 pub(all) struct Frame {
@@ -179,7 +176,7 @@ pub(all) struct Request {
   mut content_encoding : UInt32
   mut attachment_size : UInt32
 }
-pub fn Request::decode(Bytes) -> Self raise @proto.Refused
+pub fn Request::decode(Bytes) -> Self raise @moonbitstack/moonproto/wire.Refused
 pub fn Request::encode(Self) -> Bytes
 pub fn Request::new(version? : UInt32, caller? : String, callee? : String, func? : String, request_id? : UInt32, timeout? : UInt32, call_type? : UInt32, content_type? : UInt32, content_encoding? : UInt32, message_type? : UInt32, trans_info? : Map[String, Bytes]) -> Self
 pub fn Request::path(Self) -> String
@@ -197,7 +194,7 @@ pub(all) struct Response {
   mut content_encoding : UInt32
   mut attachment_size : UInt32
 }
-pub fn Response::decode(Bytes) -> Self raise @proto.Refused
+pub fn Response::decode(Bytes) -> Self raise @moonbitstack/moonproto/wire.Refused
 pub fn Response::encode(Self) -> Bytes
 pub fn Response::new(request_id? : UInt32, ret? : Int32, func_ret? : Int32, call_type? : UInt32, content_type? : UInt32, content_encoding? : UInt32, version? : UInt32) -> Self
 pub fn Response::to(Request) -> Self
@@ -230,14 +227,14 @@ pub(all) struct StreamCloseMeta {
   mut trans_info : Map[String, Bytes]
   mut func_ret : Int32
 }
-pub fn StreamCloseMeta::decode(Bytes) -> Self raise @proto.Refused
+pub fn StreamCloseMeta::decode(Bytes) -> Self raise @moonbitstack/moonproto/wire.Refused
 pub fn StreamCloseMeta::encode(Self) -> Bytes
 pub fn StreamCloseMeta::new(close_type? : Int32, ret? : Int32, message? : String, func_ret? : Int32, trans_info? : Map[String, Bytes]) -> Self
 
 pub(all) struct StreamFeedbackMeta {
   mut window_increment : UInt32
 }
-pub fn StreamFeedbackMeta::decode(Bytes) -> Self raise @proto.Refused
+pub fn StreamFeedbackMeta::decode(Bytes) -> Self raise @moonbitstack/moonproto/wire.Refused
 pub fn StreamFeedbackMeta::encode(Self) -> Bytes
 pub fn StreamFeedbackMeta::new(window_increment? : UInt32) -> Self
 
@@ -248,7 +245,7 @@ pub(all) struct StreamInitMeta {
   mut content_type : UInt32
   mut content_encoding : UInt32
 }
-pub fn StreamInitMeta::decode(Bytes) -> Self raise @proto.Refused
+pub fn StreamInitMeta::decode(Bytes) -> Self raise @moonbitstack/moonproto/wire.Refused
 pub fn StreamInitMeta::encode(Self) -> Bytes
 pub fn StreamInitMeta::new(request_meta? : StreamInitRequestMeta, response_meta? : StreamInitResponseMeta, window? : UInt32, content_type? : UInt32, content_encoding? : UInt32) -> Self
 
@@ -259,7 +256,7 @@ pub(all) struct StreamInitRequestMeta {
   mut message_type : UInt32
   mut trans_info : Map[String, Bytes]
 }
-pub fn StreamInitRequestMeta::decode(Bytes) -> Self raise @proto.Refused
+pub fn StreamInitRequestMeta::decode(Bytes) -> Self raise @moonbitstack/moonproto/wire.Refused
 pub fn StreamInitRequestMeta::encode(Self) -> Bytes
 pub fn StreamInitRequestMeta::new(caller? : String, callee? : String, func? : String, trans_info? : Map[String, Bytes]) -> Self
 pub fn StreamInitRequestMeta::path(Self) -> String
@@ -268,7 +265,7 @@ pub(all) struct StreamInitResponseMeta {
   mut ret : Int32
   mut error_msg : Bytes
 }
-pub fn StreamInitResponseMeta::decode(Bytes) -> Self raise @proto.Refused
+pub fn StreamInitResponseMeta::decode(Bytes) -> Self raise @moonbitstack/moonproto/wire.Refused
 pub fn StreamInitResponseMeta::encode(Self) -> Bytes
 pub fn StreamInitResponseMeta::new(ret? : Int32, error_msg? : String) -> Self
 

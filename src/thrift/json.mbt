@@ -42,24 +42,24 @@ priv struct Closer {
 
 ///|
 /// A JSON-protocol reader and writer over one message.
-pub struct Json {
-  priv mut data : Bytes
-  priv mut off : Int32
-  priv mut out : @buffer.Buffer
+struct Json {
+  mut data : Bytes
+  mut off : Int32
+  mut out : @buffer.Buffer
   // The contexts of what is being written and what is being read. They are separate because a
   // protocol object writes a reply while the request it read is still on its stack: the
   // processor reads a call and answers it without a second `reset`.
-  priv mut dump : Array[Shape]
-  priv mut parse : Array[Shape]
-  priv mut dump_closers : Array[Closer]
-  priv mut parse_closers : Array[Closer]
+  mut dump : Array[Shape]
+  mut parse : Array[Shape]
+  mut dump_closers : Array[Closer]
+  mut parse_closers : Array[Closer]
   // The `{`-objects a field opened and whose `}` is still owed, as the depth each was opened
   // at. The contract has no `write_field_end`, so the close goes out with whatever comes next:
   // the following field, or the end of the struct. The depth is what keeps a field of a nested
   // struct from closing its grandparent's field — only the object at the current depth is the
   // one the next field ends. The reading side is the same, one value behind.
-  priv mut open_fields : Array[Int32]
-  priv mut read_fields : Array[Int32]
+  mut open_fields : Array[Int32]
+  mut read_fields : Array[Int32]
 }
 
 ///|

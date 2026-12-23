@@ -842,20 +842,49 @@ async test "bidi-streaming: a real h2c call echoes each message and closes with 
 ///|
 /// The descriptor of a `greet.Greeter` service, registered with reflection so the
 /// in-process client below can discover it over the wire.
-fn greet_descriptor() -> @moonrpc.FileDescriptor {
-  @moonrpc.FileDescriptor::new(
-    "greet.proto",
-    "greet",
-    messages=[
-      @moonrpc.MessageDescriptor::new("HelloRequest", [
-        @moonrpc.FieldDescriptor::new("name", 1, TypeString),
-      ]),
+fn greet_descriptor() -> @mpreflect.FileDescriptor raise @mpdesc.Refused {
+  @mpdesc.build_file({
+    name: "greet.proto",
+    package_name: "greet",
+    syntax: "proto3",
+    message_type: [
+      {
+        name: "HelloRequest",
+        field: [
+          {
+            name: "name",
+            number: 1,
+            label: 1,
+            type_code: 9,
+            type_name: None,
+            json_name: None,
+            default_value: None,
+            oneof_index: None,
+            proto3_optional: false,
+            packed_off: false,
+            extendee: None,
+            features: @mpdesc.features_auto,
+            options: [],
+          },
+        ],
+        nested_type: [],
+        enum_type: [],
+        extension: [],
+        oneof_decl: [],
+        reserved_range: [],
+        reserved_name: [],
+        extension_range: [],
+        map_entry: false,
+        features: @mpdesc.features_auto,
+        options: [],
+      },
     ],
-    services=[
-      @moonrpc.ServiceDescriptor::{
+    enum_type: [],
+    service: [
+      {
         name: "Greeter",
         methods: [
-          @moonrpc.MethodDescriptor::{
+          {
             name: "SayHello",
             input_type: ".greet.HelloRequest",
             output_type: ".greet.HelloReply",
@@ -865,7 +894,13 @@ fn greet_descriptor() -> @moonrpc.FileDescriptor {
         ],
       },
     ],
-  )
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @mpdesc.features_auto,
+    options: [],
+  })
 }
 
 ///|
@@ -919,16 +954,18 @@ async test "reflection: a real h2c bidi call lists and describes a registered se
       _ => abort("reflection FileContainingSymbol did not return descriptors")
     }
     assert_eq(protos.length(), 1)
-    let described = @moonrpc.FileDescriptor::decode(protos[0])
+    let described = @mpdesc.build_file(@mpdesc.decode_file_proto(protos[0][:]))
     assert_eq(described.services[0].name == "Greeter", true)
-    assert_eq(described.name == "greet.proto", true)
+    assert_eq(described.path == "greet.proto", true)
 
     // MUTATION: corrupt a varint (the first field's length prefix) in the exact
     // bytes that came back over the socket -> the decode that just succeeded fails.
     let arr = protos[0].to_array()
     arr[1] = (0x7F).to_byte()
     let broke = try {
-      let _ = @moonrpc.FileDescriptor::decode(Bytes::from_array(arr))
+      let _ = @mpdesc.build_file(
+        @mpdesc.decode_file_proto(Bytes::from_array(arr)[:]),
+      )
       false
     } catch {
       _ => true

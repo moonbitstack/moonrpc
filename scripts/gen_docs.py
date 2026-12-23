@@ -14,11 +14,6 @@ SECTIONS = [
      "HTTP/2 and HTTP errors, the /Service/Method path, the metadata rules that decide "
      "which keys travel base64 encoded, keepalive pings, and the HTTP/2 defaults both "
      "engines start from."),
-    ("proto", "proto", "proto — protobuf and descriptors",
-     "The protobuf binary wire codec (PbWriter / PbReader over the four proto3 wire "
-     "types, zigzag, tag packing, unknown-field skipping, rejection of truncation and "
-     "overflow) and the descriptor model with its codec to FileDescriptorProto and "
-     "FileDescriptorSet bytes."),
     ("stream", "stream", "stream — stream lifecycle and handlers",
      "The RFC 9113 §5.1 stream state machine and identifier parity, the four call kinds "
      "(Unary / ServerStreaming / ClientStreaming / Bidi) and the per-call RpcContext: "

@@ -3,18 +3,21 @@
 // subpackage a program can import on its own.
 import {
   "moonbitstack/moonrpc/wire",
-  "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonrpc/balance",
   "moonbitstack/moonrpc/client",
   "moonbitstack/moonrpc/server",
   "moonbitstack/moonrpc/service",
   "moonbitstack/moonrpc/channelz",
+  "moonbitstack/moonrpc/connect",
   "moonbitstack/moonhttp/header",
 }
 
 import {
   "moonbitstack/moonhttp/http2",
+  "moonbitstack/moonproto/dynamic" @mpdyn,
+  "moonbitstack/moonproto/proto" @mpproto,
+  "moonbitstack/moonproto/reflect" @mpreflect,
 } for "wbtest"
 
 import {

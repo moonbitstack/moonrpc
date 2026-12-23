@@ -173,7 +173,7 @@ pub fn demo_encode_message(arg : String) -> String {
   let count = parse_int(count_s)
   let blob = from_hex(blob_h)
   let tags = split_comma(tags_c)
-  let w = @moonrpc.PbWriter::new()
+  let w = @pb.Writer::new()
   if name != "" {
     w.string_(1, name)
   }
@@ -238,42 +238,185 @@ pub fn demo_encode_message(arg : String) -> String {
 // -- in-memory engine run ---------------------------------------------------
 
 ///|
-priv struct Greet {
-  text : String
-}
-
-///|
-impl @proto.Message for Greet with fn encode(self) {
-  let w = @moonrpc.PbWriter::new()
-  if self.text != "" {
-    w.string_(1, self.text)
+let greet_desc : @mpreflect.MessageDescriptor = {
+  let f : @mpdesc.FieldDescriptorProto = {
+    name: "text",
+    number: 1,
+    label: 1,
+    type_code: 9,
+    type_name: None,
+    json_name: None,
+    default_value: None,
+    oneof_index: None,
+    proto3_optional: false,
+    packed_off: false,
+    extendee: None,
+    features: @mpdesc.features_auto,
+    options: [],
   }
-  w.to_bytes()
+  let file = @mpdesc.build_file({
+    name: "greet.proto",
+    package_name: "demo",
+    syntax: "proto3",
+    message_type: [
+      {
+        name: "Greet",
+        field: [f],
+        nested_type: [],
+        enum_type: [],
+        extension: [],
+        oneof_decl: [],
+        reserved_range: [],
+        reserved_name: [],
+        extension_range: [],
+        map_entry: false,
+        features: @mpdesc.features_auto,
+        options: [],
+      },
+    ],
+    enum_type: [],
+    service: [],
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @mpdesc.features_auto,
+    options: [],
+  }) catch {
+    _ => abort("demo greet desc failed")
+  }
+  file.messages[0]
 }
 
 ///|
-impl @proto.Message for Greet with fn decode(b) {
-  let r = @moonrpc.PbReader::new(b)
-  let mut text = ""
-  while !r.eof() {
-    match r.read_tag() {
-      (1, @proto.LengthDelim) => text = r.read_string()
-      (_, wire) => r.skip(wire)
+priv struct Greet {
+  mut text : String
+}
+
+///|
+fn Greet::new() -> Greet {
+  { text: "", }
+}
+
+///|
+priv struct GreetType {
+  marker : Unit
+}
+
+///|
+impl @mpreflect.MessageType for GreetType with fn new_message(self) {
+  ignore(self.marker)
+  Greet::new() as &@mpreflect.Message
+}
+
+///|
+impl @mpreflect.MessageType for GreetType with fn zero(_self) {
+  Greet::new() as &@mpreflect.Message
+}
+
+///|
+impl @mpreflect.MessageType for GreetType with fn descriptor(_self) {
+  greet_desc
+}
+
+///|
+impl @mpreflect.Message for Greet with fn descriptor(_self) {
+  greet_desc
+}
+
+///|
+impl @mpreflect.Message for Greet with fn message_type(_self) {
+  GreetType::{ marker: (), } as &@mpreflect.MessageType
+}
+
+///|
+impl @mpreflect.Message for Greet with fn is_valid(_self) {
+  true
+}
+
+///|
+impl @mpreflect.Message for Greet with fn range(self, visit) {
+  for field in greet_desc.fields {
+    if @mpreflect.Message::has(self, field) &&
+      !visit(field, @mpreflect.Message::get(self, field)) {
+      return
     }
   }
-  { text, }
+}
+
+///|
+impl @mpreflect.Message for Greet with fn range_extensions(_self, _visit) {
+  ()
+}
+
+///|
+impl @mpreflect.Message for Greet with fn has(self, field) {
+  field.number == 1 && self.text.length() > 0
+}
+
+///|
+impl @mpreflect.Message for Greet with fn clear(self, field) {
+  if field.number == 1 {
+    self.text = ""
+  }
+}
+
+///|
+impl @mpreflect.Message for Greet with fn get(self, field) {
+  if field.number == 1 {
+    @mpreflect.String(self.text)
+  } else {
+    @mpreflect.invalid
+  }
+}
+
+///|
+impl @mpreflect.Message for Greet with fn set(self, field, value) {
+  if field.number == 1 {
+    self.text = value.string()
+  }
+}
+
+///|
+impl @mpreflect.Message for Greet with fn mutable(self, field) {
+  @mpreflect.Message::get(self, field)
+}
+
+///|
+impl @mpreflect.Message for Greet with fn new_field(_self, field) {
+  @mpreflect.new_field_value(field)
+}
+
+///|
+impl @mpreflect.Message for Greet with fn which_oneof(_self, _oneof) {
+  None
+}
+
+///|
+impl @mpreflect.Message for Greet with fn get_unknown(_self) {
+  @mpreflect.RawFields::from_bytes(b"")
+}
+
+///|
+impl @mpreflect.Message for Greet with fn set_unknown(_self, _raw) {
+  ()
+}
+
+///|
+impl @mpreflect.Fresh for Greet with fn fresh(_self) {
+  Greet::new()
 }
 
 ///|
 fn hello_req(name : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
+  let w = @pb.Writer::new()
   w.string_(1, name)
   w.to_bytes()
 }
 
 ///|
 fn read_field1(msg : Bytes) -> String {
-  let r = @moonrpc.PbReader::new(msg)
+  let r = @pb.Reader::new(msg)
   try {
     let _ = r.read_tag()
     r.read_string()
@@ -324,11 +467,14 @@ fn frame_json(f : @http2.Frame, dir : String) -> String {
 pub fn demo_run(kind : String) -> String {
   let server = @moonrpc.H2Server::new()
   server.register("/demo.Greeter/SayHello", req => {
-    let w = @moonrpc.PbWriter::new()
+    let w = @pb.Writer::new()
     w.string_(1, "hello, " + read_field1(req))
     w.to_bytes()
   })
-  server.register_handler("/demo.Greeter/Fail", @moonrpc.unary(fail_handler))
+  server.register_handler(
+    "/demo.Greeter/Fail",
+    @moonrpc.unary(Greet::new(), fail_handler),
+  )
   server.register_server_streaming("/demo.Counter/Up", (_ctx, _req) => {
     [b"1", b"2", b"3"]
   })

@@ -38,11 +38,11 @@ pub(all) struct Route {
 /// What a Connect server needs: the methods, and the schema a JSON body is read with.
 pub struct Server {
   routes : Map[String, Route]
-  schema : @proto.Schema
+  schema : Schema
 }
 
 ///|
-pub fn Server::new(schema~ : @proto.Schema = @proto.Schema::empty()) -> Server {
+pub fn Server::new(schema~ : Schema = Schema::empty()) -> Server {
   { routes: Map([]), schema, }
 }
 
@@ -273,26 +273,26 @@ fn maybe_compress(
 
 ///|
 /// One call in progress.
-pub struct Session {
-  priv server : Server
-  priv content : Content
-  priv headers : Array[@header.Header]
-  priv ctx : @stream.RpcContext
-  priv route : Route?
+struct Session {
+  server : Server
+  content : Content
+  headers : Array[@header.Header]
+  ctx : @stream.RpcContext
+  route : Route?
   // A failure decided before a handler could run: the caller gets this and nothing else. The
   // third element is the HTTP status to answer with when the error code does not determine it.
-  priv refuse : (@wire.Status, String, Int32)?
+  refuse : (@wire.Status, String, Int32)?
   // A non-streaming body is read whole; a streaming one is cut into envelopes as it arrives.
-  priv body : Buffer
-  priv pending : Buffer
-  priv messages : Array[Bytes]
-  priv bidi : @stream.BidiHandler?
-  priv mut failure : (@wire.Status, String)?
-  priv mut ended : Bool
+  body : Buffer
+  pending : Buffer
+  messages : Array[Bytes]
+  bidi : @stream.BidiHandler?
+  mut failure : (@wire.Status, String)?
+  mut ended : Bool
   // Whether the end-stream envelope has been written. A call whose handler fails mid-stream is
   // closed there and then: the caller may still be sending, and waiting for it to stop would
   // deadlock against a caller waiting for the error.
-  priv mut closed : Bool
+  mut closed : Bool
 }
 
 ///|
@@ -796,22 +796,15 @@ fn Session::write_end(self : Session, out : Buffer) -> Unit {
 fn Session::details(self : Session) -> Array[(String, Json)] {
   let out = []
   for detail in self.ctx.error_details {
-    let reader = @proto.PbReader::new(detail)
-    let mut type_url = ""
-    let mut value = b""
-    while !reader.eof() {
-      let tag = reader.read_tag() catch { _ => break }
-      match tag {
-        (1, @proto.LengthDelim) =>
-          type_url = reader.read_string() catch { _ => "" }
-        (2, @proto.LengthDelim) =>
-          value = reader.read_bytes() catch { _ => b"" }
-        (_, wire) => reader.skip(wire) catch { _ => break }
-      }
+    let any = @protobuf.Any::new()
+    @mpproto.decode(detail[:], any) catch {
+      _ => ()
     }
     // The protocol writes an error detail's bytes in unpadded base64; a padded value is
     // rejected by a reader that follows it, which is how this was found.
-    out.push((last_segment(type_url), Json::string(unpadded(value))))
+    out.push(
+      (last_segment(any.type_url()), Json::string(unpadded(any.value()))),
+    )
   }
   out
 }

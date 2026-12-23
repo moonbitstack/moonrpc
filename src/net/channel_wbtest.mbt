@@ -317,9 +317,10 @@ async test "channel: -bin metadata base64s on the wire and round-trips as raw by
 async test "channel: a failing call carries a google.rpc.Status in grpc-status-details-bin" {
   @async.with_task_group(g => {
     let server = GrpcServer::new()
+    let any_bytes = b"\x0a\x04test\x12\x05value"
     server.register_unary("/e.E/Fail", (ctx, _req) => {
       ctx.fail(@moonrpc.Status::code(NotFound), "no such row")
-      ctx.add_error_detail(b"detail-any-bytes")
+      ctx.add_error_detail(any_bytes)
       b""
     })
     let port_18087 = server.bind(port=0).port()
@@ -343,22 +344,11 @@ async test "channel: a failing call carries a google.rpc.Status in grpc-status-d
         details = t.value
       }
     }
-    let r = @moonrpc.PbReader::new(details)
-    let mut code = 0
-    let mut msg = ""
-    let mut detail = b""
-    while !r.eof() {
-      let (field, wire) = r.read_tag()
-      match field {
-        1 => code = r.read_int32()
-        2 => msg = r.read_string()
-        3 => detail = r.read_bytes()
-        _ => r.skip(wire)
-      }
-    }
-    assert_eq(code, @moonrpc.Status::code(NotFound))
-    assert_eq(msg == "no such row", true)
-    assert_eq(detail == b"detail-any-bytes", true)
+    let status = @moonrpc.decode_status_details(details[:]).unwrap()
+    assert_eq(status.code, @moonrpc.Status::code(NotFound))
+    assert_eq(status.message, "no such row")
+    assert_eq(status.details.length(), 1)
+    assert_eq(status.details[0], any_bytes)
     chan.close()
     task.cancel()
   })

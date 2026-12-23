@@ -66,9 +66,15 @@ jobs:
 
       - name: generated annotations are fresh
         run: |
+          moon run src/cmd/genproto --target native -- --check
+          moon run .mooncakes/moonbitstack/moonproto/src/cmd/proto --target native -- -C . src/examples/21-annotations/greeter.mbt -o src/examples/21-annotations/greeter.proto.g.mbt --check
+          moon run .mooncakes/moonbitstack/moonproto/src/cmd/proto --target native -- -C . src/examples/30-proto-source/greet.mbt -o src/examples/30-proto-source/greet.proto.g.mbt --check
+          moon run .mooncakes/moonbitstack/moonproto/src/cmd/proto --target native -- -C . src/cmd/greetd/greet.mbt -o src/cmd/greetd/greet.proto.g.mbt --check
+          moon run .mooncakes/moonbitstack/moonproto/src/cmd/proto --target native -- -C . src/examples/guide/annotation/service.mbt -o src/examples/guide/annotation/service.proto.g.mbt --check
           moon run src/cmd/rpc --target native -- -C . src/examples/21-annotations/greeter.mbt -o src/examples/21-annotations/greeter.g.mbt --check
           moon run src/cmd/rpc --target native -- -C . src/examples/30-proto-source/greet.mbt -o src/examples/30-proto-source/greet.g.mbt --check
           moon run src/cmd/rpc --target native -- -C . src/cmd/greetd/greet.mbt -o src/cmd/greetd/greet.g.mbt --check
+          moon run src/cmd/rpc --target native -- -C . src/examples/guide/annotation/service.mbt -o src/examples/guide/annotation/service.g.mbt --check
           moon run src/cmd/thriftc --target native -- -C . src/examples/29-thrift-idl/greet.thrift -o src/examples/29-thrift-idl/greet.g.mbt --check
 
       - name: the guide is generated from its runnable packages
@@ -523,14 +529,14 @@ jobs:
           grep -q 'oneof address' /tmp/cz-addr.txt
           echo "== servers =="
           $G -d '{}' 127.0.0.1:12010 grpc.channelz.v1.Channelz/GetServers | tee /tmp/cz-servers.txt
-          grep -q '"server_id": "1"' /tmp/cz-servers.txt
-          grep -q '"calls_started"' /tmp/cz-servers.txt
+          grep -q '"serverId": "1"' /tmp/cz-servers.txt
+          grep -q '"callsStarted"' /tmp/cz-servers.txt
           echo "== server sockets =="
           $G -d '{"serverId":"1"}' 127.0.0.1:12010 grpc.channelz.v1.Channelz/GetServerSockets | tee /tmp/cz-sockets.txt
-          grep -q '"socket_id": "2"' /tmp/cz-sockets.txt
+          grep -q '"socketId": "2"' /tmp/cz-sockets.txt
           echo "== socket =="
           $G -d '{"socketId":"2","summary":true}' 127.0.0.1:12010 grpc.channelz.v1.Channelz/GetSocket | tee /tmp/cz-socket.txt
-          grep -q '"tcpip_address"' /tmp/cz-socket.txt
+          grep -q '"tcpipAddress"' /tmp/cz-socket.txt
           grep -q '"port": 12010' /tmp/cz-socket.txt
           echo "== top channels =="
           $G -d '{}' 127.0.0.1:12010 grpc.channelz.v1.Channelz/GetTopChannels | tee /tmp/cz-top.txt

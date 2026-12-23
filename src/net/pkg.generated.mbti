@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/net"
 
 import {
@@ -16,7 +16,6 @@ import {
   "moonbitstack/moonrpc/balance",
   "moonbitstack/moonrpc/client",
   "moonbitstack/moonrpc/connect",
-  "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/server",
   "moonbitstack/moonrpc/service",
   "moonbitstack/moonrpc/stream",
@@ -110,7 +109,7 @@ pub(all) struct ConnectServer {
 pub fn ConnectServer::add(Self, String, @connect.Route) -> Unit
 pub fn ConnectServer::addr(Self) -> @socket.Addr?
 pub async fn ConnectServer::bind(Self, host? : String, port? : Int32, tls? : @tls.Server) -> @socket.Addr
-pub fn ConnectServer::new(schema? : @proto.Schema) -> Self
+pub fn ConnectServer::new(schema? : @connect.Schema) -> Self
 pub async fn ConnectServer::serve(Self, host? : String, port? : Int32, tls? : @tls.Server) -> Unit
 
 pub(all) struct GrpcServer {

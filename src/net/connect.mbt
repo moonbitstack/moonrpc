@@ -24,7 +24,7 @@ pub(all) struct ConnectServer {
 
 ///|
 pub fn ConnectServer::new(
-  schema~ : @proto.Schema = @proto.Schema::empty(),
+  schema~ : @connect.Schema = @connect.Schema::empty(),
 ) -> ConnectServer {
   {
     engine: @connect.Server::new(schema~),

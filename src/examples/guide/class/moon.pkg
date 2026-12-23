@@ -1,7 +1,9 @@
 // The guide's class variant: a service as a struct with methods and a register.
 import {
+  "moonbitstack/moonproto/wire" @pbwire,
   "moonbitstack/moonrpc",
   "moonbitstack/moonrpc/examples/guide/harness",
+  "moonbitlang/core/buffer",
 }
 
 pkgtype(kind: "executable")

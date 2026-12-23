@@ -2,6 +2,10 @@
 // grpcurl in the clear or over TLS, and a client mode that calls it through the
 // generated client.
 import {
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
+  "moonbitstack/moonproto/known/google/protobuf",
   "moonbitstack/moonrpc",
   "moonbitstack/moonrpc/net",
   "moonbitstack/moonrpc/wire",
@@ -16,7 +20,7 @@ import {
 
 pkgtype(kind: "executable")
 
-formatter(ignore: [ "greet.g.mbt" ])
+formatter(ignore: [ "greet.proto.g.mbt", "greet.g.mbt" ])
 
 options(
   supported_targets: "+native+wasm",

@@ -1,12 +1,14 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc"
 
 import {
   "moonbitstack/moonhttp/header",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
   "moonbitstack/moonrpc/balance",
   "moonbitstack/moonrpc/channelz",
   "moonbitstack/moonrpc/client",
-  "moonbitstack/moonrpc/proto",
+  "moonbitstack/moonrpc/connect",
   "moonbitstack/moonrpc/server",
   "moonbitstack/moonrpc/service",
   "moonbitstack/moonrpc/stream",
@@ -18,15 +20,13 @@ pub let accept_encodings : String
 
 pub let backoff : @balance.Backoff
 
-pub fn[I : @proto.Message, O : @proto.Message] bidi((@stream.RpcContext, Array[I]) -> Array[O] raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] bidi(I, (@stream.RpcContext, Array[I]) -> Array[O] raise, codec? : &@service.Codec) -> @stream.Handler
 
-pub fn[I : @proto.Message, O : @proto.Message] bidi_each((@stream.RpcContext, I) -> Array[O] raise, end? : (@stream.RpcContext) -> Array[O] raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] bidi_each(I, (@stream.RpcContext, I) -> Array[O] raise, end? : (@stream.RpcContext) -> Array[O] raise, codec? : &@service.Codec) -> @stream.Handler
 
 pub let channel_path : String
 
-pub fn[I : @proto.Message, O : @proto.Message] client_streaming((@stream.RpcContext, Array[I]) -> O raise) -> @stream.Handler
-
-pub fn decode_file_descriptor_set(Bytes) -> Array[@proto.FileDescriptor] raise @proto.Refused
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] client_streaming(I, (@stream.RpcContext, Array[I]) -> O raise, codec? : &@service.Codec) -> @stream.Handler
 
 pub fn decode_health_request(Bytes) -> Bytes
 
@@ -38,7 +38,7 @@ pub fn decode_reflection_request(Bytes) -> @service.ReflectionRequest raise @pro
 
 pub fn decode_reflection_response(Bytes) -> @service.ReflectionResponse raise @proto.Refused
 
-pub fn decode_status_details(BytesView) -> @proto.StatusDetails?
+pub fn decode_status_details(BytesView) -> @client.StatusDetails?
 
 pub let default_max_frame_size : Int32
 
@@ -57,8 +57,6 @@ pub fn dns_encode_query(Int32, String, Int32) -> Bytes
 pub let dns_type_a : Int32
 
 pub let dns_type_aaaa : Int32
-
-pub fn encode_file_descriptor_set(Array[@proto.FileDescriptor]) -> Bytes
 
 pub fn encode_grpc_timeout(Int32) -> Bytes
 
@@ -110,7 +108,7 @@ pub let server_path : String
 
 pub let server_sockets_path : String
 
-pub fn[I : @proto.Message, O : @proto.Message] server_streaming((@stream.RpcContext, I) -> Array[O] raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] server_streaming(I, (@stream.RpcContext, I) -> Array[O] raise, codec? : &@service.Codec) -> @stream.Handler
 
 pub let servers_path : String
 
@@ -128,7 +126,7 @@ pub let subchannel_path : String
 
 pub let top_channels_path : String
 
-pub fn[I : @proto.Message, O : @proto.Message] unary((@stream.RpcContext, I) -> O raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] unary(I, (@stream.RpcContext, I) -> O raise, codec? : &@service.Codec) -> @stream.Handler
 
 // Errors
 
@@ -169,18 +167,6 @@ pub using @balance {type DnsResponse}
 
 pub using @wire {type Encoding}
 
-pub using @proto {type EnumDescriptor}
-
-pub using @proto {type EnumValueDescriptor}
-
-pub using @proto {type FieldDescriptor}
-
-pub using @proto {type FieldLabel}
-
-pub using @proto {type FieldType}
-
-pub using @proto {type FileDescriptor}
-
 pub using @client {type H2Client}
 
 pub using @server {type H2Server}
@@ -203,17 +189,9 @@ pub using @balance {type LbPolicy}
 
 pub using @balance {type LoadBalancer}
 
-pub using @proto {type MessageDescriptor}
-
 pub using @wire {type Method}
 
 pub using @balance {type MethodConfig}
-
-pub using @proto {type MethodDescriptor}
-
-pub using @proto {type PbReader}
-
-pub using @proto {type PbWriter}
 
 pub using @service {type ProtoCodec}
 
@@ -227,8 +205,6 @@ pub using @service {type ReflectionResponse}
 
 pub using @service {type ReflectionService}
 
-pub using @proto {type Refused}
-
 pub using @service {type Registry}
 
 pub using @stream {type Responder}
@@ -239,13 +215,11 @@ pub using @stream {type RpcContext}
 
 pub using @wire {type RpcStats}
 
-pub using @proto {type Schema}
+pub using @connect {type Schema}
 
 pub using @service {type ServerNode}
 
 pub using @balance {type ServiceConfig}
-
-pub using @proto {type ServiceDescriptor}
 
 pub using @service {type ServingStatus}
 
@@ -255,7 +229,7 @@ pub using @wire {type StatsHandler}
 
 pub using @wire {type Status}
 
-pub using @proto {type StatusDetails}
+pub using @client {type StatusDetails}
 
 pub using @wire {type StatusError}
 
@@ -275,15 +249,9 @@ pub using @balance {type Throttling}
 
 pub type UnaryInterceptor = (@stream.RpcContext, Bytes, (@stream.RpcContext, Bytes) -> Bytes) -> Bytes
 
-pub using @proto {type WireType}
-
 pub using @client {trait Caller}
 
 pub using @service {trait Codec}
-
-pub using @proto {trait Enum}
-
-pub using @proto {trait Message}
 
 pub using @stream {trait Registrar}
 

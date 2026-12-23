@@ -2,7 +2,9 @@
 // four streaming frames, and the dispatch that answers one. Pure — the socket lives in
 // `net`.
 import {
-  "moonbitstack/moonrpc/proto",
+  "moonbitstack/moonproto/reflect" @mpreflect,
+  "moonbitstack/moonproto/wire" @mpwire,
+  "moonbitstack/moonrpc/internal/pb",
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonrpc/client",

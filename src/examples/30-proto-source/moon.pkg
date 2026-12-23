@@ -5,8 +5,13 @@
 //
 //     moon run src/examples/30-proto-source
 import {
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/parser",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
   "moonbitstack/moonrpc",
-  "moonbitstack/moonrpc/proto",
+  "moonbitstack/moonrpc/connect",
+  "moonbitstack/moonrpc/wire",
   "moonbitstack/moonjson",
   "moonbitstack/moonbase/base16",
   "moonbitstack/moonhttp/http2",
@@ -15,7 +20,7 @@ import {
 
 pkgtype(kind: "executable")
 
-formatter(ignore: [ "greet.g.mbt" ])
+formatter(ignore: [ "greet.proto.g.mbt", "greet.g.mbt" ])
 
 import {
   "moonbitlang/async",

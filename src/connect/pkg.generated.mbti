@@ -1,11 +1,12 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/connect"
 
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
   "moonbitstack/moonhttp/header",
-  "moonbitstack/moonrpc/proto",
+  "moonbitstack/moonproto/parser",
+  "moonbitstack/moonproto/reflect",
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonrpc/wire",
 }
@@ -145,18 +146,25 @@ pub(all) struct Route {
   handler : @stream.Handler
 }
 
+pub struct Schema {
+  files : @reflect.Files
+}
+pub fn Schema::compile(Array[(String, String)]) -> Self raise @parser.Refused
+pub fn Schema::empty() -> Self
+pub fn Schema::of(Array[@reflect.FileDescriptor]) -> Self
+pub fn Schema::to_bytes(Self, String, @json.Json) -> Bytes raise
+pub fn Schema::to_json(Self, String, Bytes) -> @json.Json raise
+
 pub struct Server {
   routes : Map[String, Route]
-  schema : @proto.Schema
+  schema : Schema
 }
 pub fn Server::add(Self, String, Route) -> Unit
-pub fn Server::new(schema? : @proto.Schema) -> Self
+pub fn Server::new(schema? : Schema) -> Self
 pub fn Server::serve(Self, Request) -> Response
 pub fn Server::start(Self, String, Array[@header.Header]) -> Session
 
-pub struct Session {
-  // private fields
-}
+type Session
 pub fn Session::closed(Self) -> Bool
 pub fn Session::feed(Self, Bytes) -> Bytes
 pub fn Session::finish(Self) -> Response

@@ -2,36 +2,19 @@
 /// Run the same greeter registered as functions on the server.
 ///
 ///     moon run src/examples/guide/functional
-fn encode_request(name : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, name)
-  w.to_bytes()
+fn encode_text(text : String) -> Bytes {
+  let buf = @buffer.Buffer()
+  @pbwire.append_tag(buf, 1, LengthDelimited)
+  @pbwire.append_string(buf, text[:])
+  buf.to_bytes()
 }
 
 ///|
-fn decode_name(msg : Bytes) -> String {
+fn decode_text(msg : Bytes) -> String {
   try {
-    let r = @moonrpc.PbReader::new(msg)
-    let _ = r.read_tag()
-    r.read_string()
-  } catch {
-    _ => ""
-  }
-}
-
-///|
-fn encode_reply(message : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, message)
-  w.to_bytes()
-}
-
-///|
-fn decode_reply(msg : Bytes) -> String {
-  try {
-    let r = @moonrpc.PbReader::new(msg)
-    let _ = r.read_tag()
-    r.read_string()
+    let (_, _, next) = @pbwire.consume_tag(msg[:], at=0, limit=msg.length())
+    let (s, _) = @pbwire.consume_string(msg[:], at=next, limit=msg.length())
+    s
   } catch {
     _ => ""
   }
@@ -42,13 +25,13 @@ fn main {
   let reply = @harness.round_trip(
     server => {
       server.register_unary("/greet.Greeter/SayHello", (_ctx, req) => {
-        encode_reply("Hello, " + decode_name(req))
+        encode_text("Hello, " + decode_text(req))
       })
     },
     "/greet.Greeter/SayHello",
-    encode_request("Ada"),
+    encode_text("Ada"),
   ) catch {
     _ => abort("the call failed")
   }
-  println(decode_reply(reply))
+  println(decode_text(reply))
 }

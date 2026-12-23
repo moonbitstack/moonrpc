@@ -7,36 +7,19 @@ struct Greeter {
 }
 
 ///|
-fn encode_request(name : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, name)
-  w.to_bytes()
+fn encode_text(text : String) -> Bytes {
+  let buf = @buffer.Buffer()
+  @pbwire.append_tag(buf, 1, LengthDelimited)
+  @pbwire.append_string(buf, text[:])
+  buf.to_bytes()
 }
 
 ///|
-fn decode_name(msg : Bytes) -> String {
+fn decode_text(msg : Bytes) -> String {
   try {
-    let r = @moonrpc.PbReader::new(msg)
-    let _ = r.read_tag()
-    r.read_string()
-  } catch {
-    _ => ""
-  }
-}
-
-///|
-fn encode_reply(message : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, message)
-  w.to_bytes()
-}
-
-///|
-fn decode_reply(msg : Bytes) -> String {
-  try {
-    let r = @moonrpc.PbReader::new(msg)
-    let _ = r.read_tag()
-    r.read_string()
+    let (_, _, next) = @pbwire.consume_tag(msg[:], at=0, limit=msg.length())
+    let (s, _) = @pbwire.consume_string(msg[:], at=next, limit=msg.length())
+    s
   } catch {
     _ => ""
   }
@@ -44,7 +27,7 @@ fn decode_reply(msg : Bytes) -> String {
 
 ///|
 fn Greeter::say_hello(self : Greeter, req : Bytes) -> Bytes {
-  encode_reply(self.prefix + ", " + decode_name(req))
+  encode_text(self.prefix + ", " + decode_text(req))
 }
 
 ///|
@@ -59,9 +42,9 @@ fn main {
   let reply = @harness.round_trip(
     server => Greeter::{ prefix: "Hello", }.register(server),
     "/greet.Greeter/SayHello",
-    encode_request("Ada"),
+    encode_text("Ada"),
   ) catch {
     _ => abort("the call failed")
   }
-  println(decode_reply(reply))
+  println(decode_text(reply))
 }

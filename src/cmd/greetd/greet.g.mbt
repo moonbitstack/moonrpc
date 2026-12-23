@@ -5,28 +5,34 @@ pub fn[R :  @moonrpc.Registrar] Greeter::register(self : Greeter, server : R) ->
   server.register_handler(
     "/greet.Greeter/SayHello",
     @moonrpc.unary(
-      (ctx, req : HelloRequest) => Greeter::say_hello(self, ctx, req)
+      HelloRequest::new(), (ctx, req : HelloRequest) => {
+        Greeter::say_hello(self, ctx, req)
+      },
     ),
   )
   server.register_handler(
     "/greet.Greeter/CountTo",
     @moonrpc.server_streaming(
-      (_ctx, req : Upto) => Greeter::count_to(self, req)
+      Upto::new(), (_ctx, req : Upto) => Greeter::count_to(self, req)
     ),
   )
   server.register_handler(
     "/greet.Greeter/Sum",
     @moonrpc.client_streaming(
-      (_ctx, req : Array[Number]) => Greeter::sum(self, req)
+      Number::new(), (_ctx, req : Array[Number]) => Greeter::sum(self, req)
     ),
   )
   server.register_handler(
     "/greet.Greeter/Echo",
-    @moonrpc.bidi((_ctx, req : Array[Number]) => Greeter::echo(self, req)),
+    @moonrpc.bidi(
+      Number::new(), (_ctx, req : Array[Number]) => Greeter::echo(self, req)
+    ),
   )
   server.register_handler(
     "/greet.Greeter/BatchEcho",
-    @moonrpc.unary((_ctx, req : Batch) => Greeter::batch_echo(self, req)),
+    @moonrpc.unary(
+      Batch::new(), (_ctx, req : Batch) => Greeter::batch_echo(self, req)
+    ),
   )
 }
 
@@ -52,12 +58,21 @@ pub async fn[C :  @moonrpc.Caller] GreeterClient::say_hello(
     .channel
     .invoke(
       "/greet.Greeter/SayHello",
-      [@moonrpc.Message::encode(req)],
+      [
+        @proto.encode(req) catch {
+          e => {
+            raise  @wire.StatusError(
+              Internal,
+              "grpc: error marshalling request: \{e}",
+            )
+          }
+        },
+      ],
       metadata.unwrap_or([]),
       timeout_millis,
       retry,
     )
-    .reply()
+    .reply(HelloReply::new())
 }
 
 ///|
@@ -72,12 +87,21 @@ pub async fn[C :  @moonrpc.Caller] GreeterClient::count_to(
     .channel
     .invoke(
       "/greet.Greeter/CountTo",
-      [@moonrpc.Message::encode(req)],
+      [
+        @proto.encode(req) catch {
+          e => {
+            raise  @wire.StatusError(
+              Internal,
+              "grpc: error marshalling request: \{e}",
+            )
+          }
+        },
+      ],
       metadata.unwrap_or([]),
       timeout_millis,
       retry,
     )
-    .replies()
+    .replies(Number::new())
 }
 
 ///|
@@ -92,12 +116,23 @@ pub async fn[C :  @moonrpc.Caller] GreeterClient::sum(
     .channel
     .invoke(
       "/greet.Greeter/Sum",
-      req.map(m => @moonrpc.Message::encode(m)),
+      req.map(
+        m => {
+          @proto.encode(m) catch {
+            e => {
+              raise  @wire.StatusError(
+                Internal,
+                "grpc: error marshalling request: \{e}",
+              )
+            }
+          }
+        },
+      ),
       metadata.unwrap_or([]),
       timeout_millis,
       retry,
     )
-    .reply()
+    .reply(Number::new())
 }
 
 ///|
@@ -112,12 +147,23 @@ pub async fn[C :  @moonrpc.Caller] GreeterClient::echo(
     .channel
     .invoke(
       "/greet.Greeter/Echo",
-      req.map(m => @moonrpc.Message::encode(m)),
+      req.map(
+        m => {
+          @proto.encode(m) catch {
+            e => {
+              raise  @wire.StatusError(
+                Internal,
+                "grpc: error marshalling request: \{e}",
+              )
+            }
+          }
+        },
+      ),
       metadata.unwrap_or([]),
       timeout_millis,
       retry,
     )
-    .replies()
+    .replies(Number::new())
 }
 
 ///|
@@ -132,127 +178,66 @@ pub async fn[C :  @moonrpc.Caller] GreeterClient::batch_echo(
     .channel
     .invoke(
       "/greet.Greeter/BatchEcho",
-      [@moonrpc.Message::encode(req)],
+      [
+        @proto.encode(req) catch {
+          e => {
+            raise  @wire.StatusError(
+              Internal,
+              "grpc: error marshalling request: \{e}",
+            )
+          }
+        },
+      ],
       metadata.unwrap_or([]),
       timeout_millis,
       retry,
     )
-    .reply()
+    .reply(Batch::new())
 }
 
 ///|
-pub fn descriptor() -> @moonrpc.FileDescriptor {
-  @moonrpc.FileDescriptor::new(
-    "greet.proto",
-    "greet",
-    messages=[
-      @moonrpc.MessageDescriptor::new(
-        "HelloRequest",
-        [
-          @moonrpc.FieldDescriptor::new("name", 1, TypeString),
-          @moonrpc.FieldDescriptor::new(
-            "mood",
-            2,
-            TypeEnum,
-            type_name=".greet.Mood",
-          ),
-          @moonrpc.FieldDescriptor::new(
-            "extras",
-            3,
-            TypeMessage,
-            type_name=".greet.HelloRequest.ExtrasEntry",
-            label=LabelRepeated,
-          ),
-        ],
-        nested=[
-          @moonrpc.MessageDescriptor::new(
-            "ExtrasEntry",
-            [
-              @moonrpc.FieldDescriptor::new("key", 1, TypeString),
-              @moonrpc.FieldDescriptor::new("value", 2, TypeInt64),
-            ],
-            map_entry=true,
-          ),
-        ],
-      ),
-      @moonrpc.MessageDescriptor::new(
-        "HelloReply", [
-          @moonrpc.FieldDescriptor::new("message", 1, TypeString),
-          @moonrpc.FieldDescriptor::new(
-            "mood",
-            2,
-            TypeEnum,
-            type_name=".greet.Mood",
-          ),
-          @moonrpc.FieldDescriptor::new("total", 3, TypeInt64),
-          @moonrpc.FieldDescriptor::new(
-            "echo_headers",
-            4,
-            TypeString,
-            label=LabelRepeated,
-          ),
-          @moonrpc.FieldDescriptor::new("deadline_ms", 5, TypeInt64),
-        ],
-      ),
-      @moonrpc.MessageDescriptor::new(
-        "Upto", [@moonrpc.FieldDescriptor::new("n", 1, TypeInt32)]
-      ),
-      @moonrpc.MessageDescriptor::new(
-        "Number", [@moonrpc.FieldDescriptor::new("value", 1, TypeInt32)]
-      ),
-      @moonrpc.MessageDescriptor::new(
-        "Batch", [
-          @moonrpc.FieldDescriptor::new(
-            "values",
-            1,
-            TypeInt32,
-            label=LabelRepeated,
-          ),
-        ],
-      ),
-    ],
-    enums=[
-      @moonrpc.EnumDescriptor::{
-        name: "Mood",
-        values: [
-          { name: "MOOD_CALM", number: 0 },
-          { name: "MOOD_GLAD", number: 1 },
-        ],
-      },
-    ],
-    services=[
-      {
+///
+pub fn descriptor() -> @reflect.FileDescriptor {
+  let base = proto_file_descriptor_proto()
+  let file :@desc.FileDescriptorProto = {
+    name: base.name,
+    package_name: base.package_name,
+    syntax: base.syntax,
+    message_type: base.message_type,
+    enum_type: base.enum_type,
+    service: [
+      @desc.ServiceDescriptorProto::{
         name: "Greeter",
         methods: [
-          {
+          @desc.MethodDescriptorProto::{
             name: "SayHello",
             input_type: ".greet.HelloRequest",
             output_type: ".greet.HelloReply",
             client_streaming: false,
             server_streaming: false,
           },
-          {
+          @desc.MethodDescriptorProto::{
             name: "CountTo",
             input_type: ".greet.Upto",
             output_type: ".greet.Number",
             client_streaming: false,
             server_streaming: true,
           },
-          {
+          @desc.MethodDescriptorProto::{
             name: "Sum",
             input_type: ".greet.Number",
             output_type: ".greet.Number",
             client_streaming: true,
             server_streaming: false,
           },
-          {
+          @desc.MethodDescriptorProto::{
             name: "Echo",
             input_type: ".greet.Number",
             output_type: ".greet.Number",
             client_streaming: true,
             server_streaming: true,
           },
-          {
+          @desc.MethodDescriptorProto::{
             name: "BatchEcho",
             input_type: ".greet.Batch",
             output_type: ".greet.Batch",
@@ -262,197 +247,14 @@ pub fn descriptor() -> @moonrpc.FileDescriptor {
         ],
       },
     ],
-  )
-}
-
-///|
-pub impl @moonrpc.Enum for Mood with fn code(self) {
-  match self {
-    Calm => 0
-    Glad => 1
+    extension: base.extension,
+    dependency: base.dependency,
+    public_dependency: base.public_dependency,
+    edition: base.edition,
+    features: base.features,
+    options: base.options,
   }
-}
-
-///|
-pub impl @moonrpc.Enum for Mood with fn of(n) {
-  match n {
-    0 => Calm
-    1 => Glad
-    _ => Calm
+  @desc.build_file(file) catch {
+    _ => abort("moonrpc: descriptor could not be built")
   }
-}
-
-///|
-pub impl @moonrpc.Message for HelloRequest with fn encode(self) {
-  let w = @moonrpc.PbWriter::new()
-  if self.name != "" {
-    w.string_(1, self.name)
-  }
-  if @moonrpc.Enum::code(self.mood) != 0 {
-    w.enum_(2, @moonrpc.Enum::code(self.mood))
-  }
-  for k, x in self.extras {
-    let entry = {
-      let w = @moonrpc.PbWriter::new()
-      w.string_(1, k)
-      w.int64(2, x)
-      w.to_bytes()
-    }
-    w.message_(3, entry)
-  }
-  w.to_bytes()
-}
-
-///|
-pub impl @moonrpc.Message for HelloRequest with fn decode(b) {
-  let r = @moonrpc.PbReader::new(b)
-  let v_name :Ref[String] = Ref("")
-  let v_mood :Ref[Mood] = Ref(@moonrpc.Enum::of(0))
-  let v_extras :Map[String, Int64] = Map([])
-  while !r.eof() {
-    match r.read_tag() {
-      (1, LengthDelim) => v_name.val = r.read_string()
-      (2, Varint) => v_mood.val = @moonrpc.Enum::of(r.read_int32())
-      (3, LengthDelim) => {
-        let e = @moonrpc.PbReader::new(r.read_len_delim())
-        let k :Ref[String] = Ref("")
-        let x :Ref[Int64] = Ref(0L)
-        while !e.eof() {
-          match e.read_tag() {
-            (1, LengthDelim) => k.val = e.read_string()
-            (2, Varint) => x.val = e.read_int64()
-            (_, wire) => e.skip(wire)
-          }
-        }
-        v_extras[k.val] =  x.val
-      }
-      (_, wire) => r.skip(wire)
-    }
-  }
-  HelloRequest::{ name: v_name.val, mood: v_mood.val, extras: v_extras }
-}
-
-///|
-pub impl @moonrpc.Message for HelloReply with fn encode(self) {
-  let w = @moonrpc.PbWriter::new()
-  if self.message != "" {
-    w.string_(1, self.message)
-  }
-  if @moonrpc.Enum::code(self.mood) != 0 {
-    w.enum_(2, @moonrpc.Enum::code(self.mood))
-  }
-  if self.total != 0L {
-    w.int64(3, self.total)
-  }
-  for x in self.echo_headers {
-    w.string_(4, x)
-  }
-  if self.deadline_ms != 0L {
-    w.int64(5, self.deadline_ms)
-  }
-  w.to_bytes()
-}
-
-///|
-pub impl @moonrpc.Message for HelloReply with fn decode(b) {
-  let r = @moonrpc.PbReader::new(b)
-  let v_message :Ref[String] = Ref("")
-  let v_mood :Ref[Mood] = Ref(@moonrpc.Enum::of(0))
-  let v_total :Ref[Int64] = Ref(0L)
-  let v_echo_headers :Array[String] = []
-  let v_deadline_ms :Ref[Int64] = Ref(0L)
-  while !r.eof() {
-    match r.read_tag() {
-      (1, LengthDelim) => v_message.val = r.read_string()
-      (2, Varint) => v_mood.val = @moonrpc.Enum::of(r.read_int32())
-      (3, Varint) => v_total.val = r.read_int64()
-      (4, LengthDelim) => v_echo_headers.push(r.read_string())
-      (5, Varint) => v_deadline_ms.val = r.read_int64()
-      (_, wire) => r.skip(wire)
-    }
-  }
-  HelloReply::{
-    message: v_message.val,
-    mood: v_mood.val,
-    total: v_total.val,
-    echo_headers: v_echo_headers,
-    deadline_ms: v_deadline_ms.val,
-  }
-}
-
-///|
-pub impl @moonrpc.Message for Upto with fn encode(self) {
-  let w = @moonrpc.PbWriter::new()
-  if self.n != 0 {
-    w.int32(1, self.n)
-  }
-  w.to_bytes()
-}
-
-///|
-pub impl @moonrpc.Message for Upto with fn decode(b) {
-  let r = @moonrpc.PbReader::new(b)
-  let v_n :Ref[Int32] = Ref(0)
-  while !r.eof() {
-    match r.read_tag() {
-      (1, Varint) => v_n.val = r.read_int32()
-      (_, wire) => r.skip(wire)
-    }
-  }
-  Upto::{ n: v_n.val }
-}
-
-///|
-pub impl @moonrpc.Message for Number with fn encode(self) {
-  let w = @moonrpc.PbWriter::new()
-  if self.value != 0 {
-    w.int32(1, self.value)
-  }
-  w.to_bytes()
-}
-
-///|
-pub impl @moonrpc.Message for Number with fn decode(b) {
-  let r = @moonrpc.PbReader::new(b)
-  let v_value :Ref[Int32] = Ref(0)
-  while !r.eof() {
-    match r.read_tag() {
-      (1, Varint) => v_value.val = r.read_int32()
-      (_, wire) => r.skip(wire)
-    }
-  }
-  Number::{ value: v_value.val }
-}
-
-///|
-pub impl @moonrpc.Message for Batch with fn encode(self) {
-  let w = @moonrpc.PbWriter::new()
-  if !self.values.is_empty() {
-    let p = @moonrpc.PbWriter::new()
-    for x in self.values {
-      p.write_varint(x.to_int64().reinterpret_as_uint64())
-    }
-    w.write_tag(1, LengthDelim)
-    w.write_len_delim(p.to_bytes())
-  }
-  w.to_bytes()
-}
-
-///|
-pub impl @moonrpc.Message for Batch with fn decode(b) {
-  let r = @moonrpc.PbReader::new(b)
-  let v_values :Array[Int32] = []
-  while !r.eof() {
-    match r.read_tag() {
-      (1, LengthDelim) => {
-        let sub = @moonrpc.PbReader::new(r.read_len_delim())
-        while !sub.eof() {
-          v_values.push(sub.read_int32())
-        }
-      }
-      (1, Varint) => v_values.push(r.read_int32())
-      (_, wire) => r.skip(wire)
-    }
-  }
-  Batch::{ values: v_values }
 }

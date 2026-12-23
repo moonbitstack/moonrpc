@@ -71,18 +71,19 @@ fn ascii(bs : Bytes) -> String {
 
 ///|
 fn hello_request(name : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, name)
-  w.to_bytes()
+  let buf = @buffer.Buffer()
+  @pbwire.append_tag(buf, 1, LengthDelimited)
+  @pbwire.append_string(buf, name[:])
+  buf.to_bytes()
 }
 
 ///|
 /// Read the single `string` field out of a `{ string = 1 }` message.
 fn read_string_field(msg : Bytes) -> String {
-  let r = @moonrpc.PbReader::new(msg)
   try {
-    let _ = r.read_tag()
-    r.read_string()
+    let (_, _, next) = @pbwire.consume_tag(msg[:], at=0, limit=msg.length())
+    let (s, _) = @pbwire.consume_string(msg[:], at=next, limit=msg.length())
+    s
   } catch {
     _ => ""
   }
@@ -92,9 +93,7 @@ fn read_string_field(msg : Bytes) -> String {
 fn run() -> Unit raise {
   let server = @moonrpc.H2Server::new()
   server.register("/greet.Greeter/SayHello", req => {
-    let w = @moonrpc.PbWriter::new()
-    w.string_(1, "hello, " + read_string_field(req))
-    w.to_bytes()
+    hello_request("hello, " + read_string_field(req))
   })
   let client = @moonrpc.H2Client::new()
   let (id, initial) = client.unary(

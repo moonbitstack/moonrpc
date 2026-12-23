@@ -1,30 +1,66 @@
-// The descriptor model behind reflection: `FieldDescriptor` / `MessageDescriptor` /
-// `MethodDescriptor` / `ServiceDescriptor` / `FileDescriptor`, each encoding to and
-// decoding from its `descriptor.proto` wire form. This builds a whole `greet.proto`,
-// round-trips it through the bytes, lists the symbols it defines, and packs it into a
-// `FileDescriptorSet` — the form `protoc --descriptor_set_out` emits.
+// The descriptor model behind reflection (`moonbitstack/moonproto/desc`):
+// `FieldDescriptorProto` / `DescriptorProto` / `MethodDescriptorProto` /
+// `ServiceDescriptorProto` / `FileDescriptorProto`, each encoding to and
+// decoding from its `descriptor.proto` wire form. This builds a whole
+// `greet.proto`, round-trips it through the bytes, lists the symbols it
+// defines, and packs it into a `FileDescriptorSet` — the form `protoc
+// --descriptor_set_out` emits.
 //
 //     moon run src/examples/20-descriptors
 
 ///|
-fn run() -> Unit raise {
-  // Field-type / label enums map to and from their descriptor.proto numbers.
-  let string_ty : @moonrpc.FieldType = TypeString
-  println("TypeString code = \{string_ty.code()}")
-  let repeated : @moonrpc.FieldLabel = LabelRepeated
-  println("LabelRepeated code = \{repeated.code()}")
-  let back = @moonrpc.FieldType::of(11)
-  println("FieldType::of(11) is TypeMessage: \{back == TypeMessage}")
+fn field(
+  name : String,
+  number : Int32,
+  label : Int32,
+  type_code : Int32,
+) -> @desc.FieldDescriptorProto {
+  {
+    name,
+    number,
+    label,
+    type_code,
+    type_name: None,
+    json_name: None,
+    default_value: None,
+    oneof_index: None,
+    proto3_optional: false,
+    packed_off: false,
+    extendee: None,
+    features: @desc.features_auto,
+    options: [],
+  }
+}
 
-  // A request message with a scalar field and a repeated field.
-  let hello_request = @moonrpc.MessageDescriptor::new("HelloRequest", [
-    @moonrpc.FieldDescriptor::new("name", 1, TypeString),
-    @moonrpc.FieldDescriptor::new("tags", 2, TypeString, label=LabelRepeated),
+///|
+fn message(
+  name : String,
+  fields : Array[@desc.FieldDescriptorProto],
+) -> @desc.DescriptorProto {
+  {
+    name,
+    field: fields,
+    nested_type: [],
+    enum_type: [],
+    extension: [],
+    oneof_decl: [],
+    reserved_range: [],
+    reserved_name: [],
+    extension_range: [],
+    map_entry: false,
+    features: @desc.features_auto,
+    options: [],
+  }
+}
+
+///|
+fn run() -> Unit raise {
+  let hello_request = message("HelloRequest", [
+    field("name", 1, 1, 9),
+    field("tags", 2, 3, 9),
   ])
-  let hello_reply = @moonrpc.MessageDescriptor::new("HelloReply", [
-    @moonrpc.FieldDescriptor::new("message", 1, TypeString),
-  ])
-  let greeter : @moonrpc.ServiceDescriptor = {
+  let hello_reply = message("HelloReply", [field("message", 1, 1, 9)])
+  let greeter : @desc.ServiceDescriptorProto = {
     name: "Greeter",
     methods: [
       {
@@ -36,18 +72,27 @@ fn run() -> Unit raise {
       },
     ],
   }
-  let file = @moonrpc.FileDescriptor::new(
-    "greet.proto",
-    "greet",
-    messages=[hello_request, hello_reply],
-    services=[greeter],
-  )
+  let file_proto : @desc.FileDescriptorProto = {
+    name: "greet.proto",
+    package_name: "greet",
+    syntax: "proto3",
+    message_type: [hello_request, hello_reply],
+    enum_type: [],
+    service: [greeter],
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @desc.features_auto,
+    options: [],
+  }
+  let file = @desc.build_file(file_proto)
 
   // Encode the whole file, decode it straight back, and confirm the round-trip.
-  let bytes = file.encode()
-  let decoded = @moonrpc.FileDescriptor::decode(bytes)
+  let bytes = @desc.encode_file(file)
+  let decoded = @desc.build_file(@desc.decode_file_proto(bytes[:]))
   println(
-    "\{file.name}: \{bytes.length()} octets, round-trip \{decoded == file}",
+    "\{file.path}: \{bytes.length()} octets, round-trip \{@desc.file_source(decoded) == @desc.file_source(file)}",
   )
   println("symbols this file defines:")
   for sym in file.symbols() {
@@ -59,10 +104,10 @@ fn run() -> Unit raise {
   }
 
   // A FileDescriptorSet bundles several files (here, just one).
-  let set = @moonrpc.encode_file_descriptor_set([file])
-  let files = @moonrpc.decode_file_descriptor_set(set)
+  let set = @desc.encode_file_set([file])
+  let files = @desc.decode_file_set(set[:])
   println(
-    "FileDescriptorSet: \{set.length()} octets, \{files.length()} file(s), first is \{files[0].name}",
+    "FileDescriptorSet: \{set.length()} octets, \{files.length()} file(s), first is \{files[0].path}",
   )
 }
 

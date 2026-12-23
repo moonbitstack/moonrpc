@@ -25,7 +25,7 @@ test "handshake: a length past one octet carries in the high octet" {
 
 ///|
 test "handshake: the response names the host and the port" {
-  let body = @proto.PbWriter::new()
+  let body = @pb.Writer::new()
   body.string_(1, "127.0.0.1")
   body.uint32(2, 12345U)
   let message = body.to_bytes()

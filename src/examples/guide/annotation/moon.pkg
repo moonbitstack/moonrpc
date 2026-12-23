@@ -1,9 +1,13 @@
 // The guide's annotation variant: the same greeter service written with `#rpc`.
 import {
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
   "moonbitstack/moonrpc",
+  "moonbitstack/moonrpc/wire",
   "moonbitstack/moonrpc/examples/guide/harness",
 }
 
 pkgtype(kind: "executable")
 
-formatter(ignore: [ "service.g.mbt" ])
+formatter(ignore: [ "service.proto.g.mbt", "service.g.mbt" ])

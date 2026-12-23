@@ -48,17 +48,18 @@ fn drive(
 
 ///|
 fn int_msg(n : Int32) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.int32(1, n)
-  w.to_bytes()
+  let buf = @buffer.Buffer()
+  @pbwire.append_tag(buf, 1, Varint)
+  @pbwire.append_varint(buf, n.to_int64().reinterpret_as_uint64())
+  buf.to_bytes()
 }
 
 ///|
 fn read_int_field(msg : Bytes) -> Int32 {
-  let r = @moonrpc.PbReader::new(msg)
   try {
-    let _ = r.read_tag()
-    r.read_int32()
+    let (_, _, next) = @pbwire.consume_tag(msg[:], at=0, limit=msg.length())
+    let (v, _) = @pbwire.consume_varint(msg[:], at=next, limit=msg.length())
+    v.reinterpret_as_int64().to_int()
   } catch {
     _ => -1
   }

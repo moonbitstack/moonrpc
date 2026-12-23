@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/balance"
 
 import {
@@ -32,9 +32,7 @@ pub let retry : Retry
 // Errors
 
 // Types and methods
-pub struct Attempts {
-  // private fields
-}
+type Attempts
 pub fn Attempts::made(Self) -> Int32
 pub fn Attempts::new(retry? : Retry, throttle? : Throttle, limit? : Int32) -> Self
 pub fn Attempts::next(Self, Int32, ArrayView[@header.Header], committed? : Bool, unprocessed? : Bool, roll? : Double) -> @moondate.Span?
@@ -188,9 +186,7 @@ pub fn SubConn::on_failure(Self) -> Unit
 pub fn SubConn::on_idle(Self) -> Unit
 pub fn SubConn::shutdown(Self) -> Unit
 
-pub struct Throttle {
-  // private fields
-}
+type Throttle
 pub fn Throttle::allows(Self) -> Bool
 pub fn Throttle::fail(Self) -> Unit
 pub fn Throttle::new(Throttling) -> Self

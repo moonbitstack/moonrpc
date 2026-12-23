@@ -9,19 +9,19 @@
 ///|
 /// The service, and the schema a JSON caller's body is read with.
 pub struct Service {
-  schema : @proto.Schema
+  schema : @connect.Schema
 }
 
 ///|
 /// Compile the definitions the service is specified by. The `.proto` sources are the ones in
 /// `idl/`, generated into `idl.mbt`; compiling them means the JSON codec and the handlers agree
 /// on a field number because both come from the same file.
-pub fn Service::new() -> Service raise @proto.Refused {
-  { schema: @proto.Schema::compile(sources()), }
+pub fn Service::new() -> Service raise @mpparser.Refused {
+  { schema: @connect.Schema::compile(sources()), }
 }
 
 ///|
-pub fn Service::schema(self : Service) -> @proto.Schema {
+pub fn Service::schema(self : Service) -> @connect.Schema {
   self.schema
 }
 

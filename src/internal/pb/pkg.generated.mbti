@@ -1,0 +1,59 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonrpc/internal/pb"
+
+import {
+  "moonbitlang/core/buffer",
+  "moonbitstack/moonproto/wire",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Reader {
+  data : Bytes
+  mut pos : Int32
+  end : Int32
+}
+pub fn Reader::eof(Self) -> Bool
+pub fn Reader::new(Bytes) -> Self
+pub fn Reader::read_bool(Self) -> Bool raise @wire.Refused
+pub fn Reader::read_bytes(Self) -> Bytes raise @wire.Refused
+pub fn Reader::read_int32(Self) -> Int32 raise @wire.Refused
+pub fn Reader::read_int64(Self) -> Int64 raise @wire.Refused
+pub fn Reader::read_len_delim(Self) -> Bytes raise @wire.Refused
+pub fn Reader::read_string(Self) -> String raise @wire.Refused
+pub fn Reader::read_tag(Self) -> (Int32, WireType) raise @wire.Refused
+pub fn Reader::read_uint32(Self) -> UInt32 raise @wire.Refused
+pub fn Reader::read_varint(Self) -> UInt64 raise @wire.Refused
+pub fn Reader::skip(Self, WireType) -> Unit raise @wire.Refused
+
+#derive(Eq)
+pub(all) enum WireType {
+  Varint
+  Fixed64
+  LengthDelim
+  Fixed32
+}
+pub fn WireType::from(@wire.WireType) -> Self raise @wire.Refused
+
+pub struct Writer {
+  buf : @buffer.Buffer
+}
+pub fn Writer::bool_(Self, Int32, Bool) -> Unit
+pub fn Writer::bytes_(Self, Int32, Bytes) -> Unit
+pub fn Writer::double_(Self, Int32, Double) -> Unit
+pub fn Writer::enum_(Self, Int32, Int32) -> Unit
+pub fn Writer::int32(Self, Int32, Int32) -> Unit
+pub fn Writer::int64(Self, Int32, Int64) -> Unit
+pub fn Writer::message_(Self, Int32, Bytes) -> Unit
+pub fn Writer::new() -> Self
+pub fn Writer::string_(Self, Int32, String) -> Unit
+pub fn Writer::to_bytes(Self) -> Bytes
+pub fn Writer::uint32(Self, Int32, UInt32) -> Unit
+pub fn Writer::varint(Self, UInt64) -> Unit
+
+// Type aliases
+
+// Traits

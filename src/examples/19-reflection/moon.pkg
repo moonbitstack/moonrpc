@@ -1,4 +1,5 @@
 import {
+  "moonbitstack/moonproto/desc",
   "moonbitstack/moonrpc",
   "moonbitstack/moonhttp/http2",
 }

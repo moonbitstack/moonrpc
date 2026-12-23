@@ -185,7 +185,7 @@ pub fn Response::to(request : Request) -> Response {
 
 ///|
 fn write_trans_info(
-  out : @proto.PbWriter,
+  out : @pb.Writer,
   field : Int32,
   trans_info : Map[String, Bytes],
 ) -> Unit {
@@ -197,7 +197,7 @@ fn write_trans_info(
   }
   keys.sort()
   for key in keys {
-    let entry = @proto.PbWriter::new()
+    let entry = @pb.Writer::new()
     entry.bytes_(1, @utf8.encode(key))
     match trans_info.get(key) {
       Some(value) => entry.bytes_(2, value)
@@ -209,11 +209,11 @@ fn write_trans_info(
 
 ///|
 fn read_trans_info(
-  reader : @proto.PbReader,
+  reader : @pb.Reader,
   trans_info : Map[String, Bytes],
-) -> Unit raise @proto.Refused {
+) -> Unit raise @mpwire.Refused {
   let entry = reader.read_bytes()
-  let inner = @proto.PbReader::new(entry)
+  let inner = @pb.Reader::new(entry)
   let mut key = ""
   let mut value : Bytes = b""
   while !inner.eof() {
@@ -230,7 +230,7 @@ fn read_trans_info(
 ///|
 /// `RequestProtocol` as the reference implementations write it.
 pub fn Request::encode(self : Request) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   if self.version != 0 {
     out.uint32(1, self.version)
   }
@@ -271,8 +271,8 @@ pub fn Request::encode(self : Request) -> Bytes {
 ///|
 /// Read a `RequestProtocol`. A field this library does not know is skipped, which is what
 /// keeps a peer that added one usable.
-pub fn Request::decode(body : Bytes) -> Request raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+pub fn Request::decode(body : Bytes) -> Request raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let request = Request::new()
   while !reader.eof() {
     let (field, wire) = reader.read_tag()
@@ -298,7 +298,7 @@ pub fn Request::decode(body : Bytes) -> Request raise @proto.Refused {
 ///|
 /// `ResponseProtocol`, field for field.
 pub fn Response::encode(self : Response) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   if self.version != 0 {
     out.uint32(1, self.version)
   }
@@ -334,8 +334,8 @@ pub fn Response::encode(self : Response) -> Bytes {
 }
 
 ///|
-pub fn Response::decode(body : Bytes) -> Response raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+pub fn Response::decode(body : Bytes) -> Response raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let response = Response::new()
   while !reader.eof() {
     let (field, wire) = reader.read_tag()

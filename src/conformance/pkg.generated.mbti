@@ -1,9 +1,9 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/conformance"
 
 import {
+  "moonbitstack/moonproto/parser",
   "moonbitstack/moonrpc/connect",
-  "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/stream",
 }
 
@@ -46,11 +46,11 @@ pub(all) struct HeaderEntry {
 }
 
 pub struct Service {
-  schema : @proto.Schema
+  schema : @connect.Schema
 }
-pub fn Service::new() -> Self raise @proto.Refused
+pub fn Service::new() -> Self raise @parser.Refused
 pub fn Service::routes(Self) -> Array[(String, @connect.Route)]
-pub fn Service::schema(Self) -> @proto.Schema
+pub fn Service::schema(Self) -> @connect.Schema
 
 pub(all) struct StreamDef {
   headers : Array[HeaderEntry]

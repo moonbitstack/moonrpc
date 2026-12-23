@@ -33,7 +33,7 @@ fn drive(
 
 ///|
 fn response_end(body : Bytes) -> Bool raise {
-  let r = @proto.PbReader::new(body)
+  let r = @pb.Reader::new(body)
   let mut end = false
   while !r.eof() {
     match r.read_tag() {
@@ -46,9 +46,9 @@ fn response_end(body : Bytes) -> Bool raise {
 
 ///|
 fn message_named(
-  file : @proto.FileDescriptor,
+  file : @mpreflect.FileDescriptor,
   name : String,
-) -> @proto.MessageDescriptor? {
+) -> @mpreflect.MessageDescriptor? {
   for message in file.messages {
     if message.name == name {
       return Some(message)
@@ -60,8 +60,8 @@ fn message_named(
 ///|
 test "channelz: the descriptor carries the canonical messages, oneofs and methods" {
   let file = descriptor()
-  assert_eq(file.name, "grpc/channelz/v1/channelz.proto")
-  assert_eq(file.package_, "grpc.channelz.v1")
+  assert_eq(file.path, "grpc/channelz/v1/channelz.proto")
+  assert_eq(file.package_name, "grpc.channelz.v1")
   assert_eq(file.services.length(), 1)
   assert_eq(file.services[0].name, "Channelz")
   assert_eq(file.services[0].methods.length(), 7)
@@ -76,7 +76,7 @@ test "channelz: the descriptor carries the canonical messages, oneofs and method
     ] {
     let (name, oneof) = pair
     match message_named(file, name) {
-      Some(message) => assert_eq(message.oneofs, [oneof])
+      Some(message) => assert_eq(message.oneofs.map(o => o.name), [oneof])
       None => abort("\{name} is missing from the descriptor")
     }
   }
@@ -98,8 +98,8 @@ test "channelz: a request round-trips through its codec" {
     start_socket_id: 3L,
     max_results: 10L,
   }
-  let body = @proto.Message::encode(request)
-  let back : GetServerSocketsRequest = @proto.Message::decode(body)
+  let body = request.encode()
+  let back = GetServerSocketsRequest::decode(body)
   assert_eq(back.server_id, 7L)
   assert_eq(back.start_socket_id, 3L)
   assert_eq(back.max_results, 10L)
@@ -117,10 +117,7 @@ test "channelz: GetServers and GetServer answer over the two engines" {
 
   let (id, frames) = client.unary(
     servers_path,
-    @proto.Message::encode(GetServersRequest::{
-      start_server_id: 0L,
-      max_results: 0L,
-    }),
+    GetServersRequest::{ start_server_id: 0L, max_results: 0L, }.encode(),
   )
   drive(server, client, id, frames)
   let reply = client.reply(id)
@@ -130,16 +127,14 @@ test "channelz: GetServers and GetServer answer over the two engines" {
 
   let (id2, frames2) = client.unary(
     server_path,
-    @proto.Message::encode(GetServerRequest::{
-      server_id: server_id.to_int64(),
-    }),
+    GetServerRequest::{ server_id: server_id.to_int64(), }.encode(),
   )
   drive(server, client, id2, frames2)
   assert_eq(client.reply(id2).grpc_status, 0)
 
   let (id3, frames3) = client.unary(
     server_path,
-    @proto.Message::encode(GetServerRequest::{ server_id: 999L, }),
+    GetServerRequest::{ server_id: 999L, }.encode(),
   )
   drive(server, client, id3, frames3)
   assert_eq(client.reply(id3).grpc_status, 5)
@@ -154,9 +149,7 @@ test "channelz: a channel's socket is listed and answers GetSocket" {
   let client = @client.H2Client::new()
   let (id, frames) = client.unary(
     channel_path,
-    @proto.Message::encode(GetChannelRequest::{
-      channel_id: channel_id.to_int64(),
-    }),
+    GetChannelRequest::{ channel_id: channel_id.to_int64(), }.encode(),
   )
   drive(server, client, id, frames)
   assert_eq(client.reply(id).grpc_status, 0)
@@ -167,10 +160,7 @@ test "channelz: a channel's socket is listed and answers GetSocket" {
   }
   let (id2, frames2) = client.unary(
     socket_path,
-    @proto.Message::encode(GetSocketRequest::{
-      socket_id: socket_id.to_int64(),
-      summary: true,
-    }),
+    GetSocketRequest::{ socket_id: socket_id.to_int64(), summary: true, }.encode(),
   )
   drive(server, client, id2, frames2)
   assert_eq(client.reply(id2).grpc_status, 0)

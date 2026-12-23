@@ -1,0 +1,506 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonrpc/gen"
+
+import {
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/json",
+  "moonbitstack/moonproto/known/google/protobuf",
+  "moonbitstack/moonproto/reflect",
+}
+
+// Values
+pub let errorResponse_type : &@reflect.MessageType
+
+pub let extensionNumberResponse_type : &@reflect.MessageType
+
+pub let extensionRequest_type : &@reflect.MessageType
+
+pub let fileDescriptorResponse_type : &@reflect.MessageType
+
+pub fn file_descriptor_google_rpc_status_proto() -> @reflect.FileDescriptor raise @desc.Refused
+
+pub fn file_descriptor_grpc_health_v1_health_proto() -> @reflect.FileDescriptor raise @desc.Refused
+
+pub fn file_descriptor_grpc_reflection_v1_reflection_proto() -> @reflect.FileDescriptor raise @desc.Refused
+
+pub let healthCheckRequest_type : &@reflect.MessageType
+
+pub let healthCheckResponse_type : &@reflect.MessageType
+
+pub let listServiceResponse_type : &@reflect.MessageType
+
+pub let serverReflectionRequest_type : &@reflect.MessageType
+
+pub let serverReflectionResponse_type : &@reflect.MessageType
+
+pub let serviceResponse_type : &@reflect.MessageType
+
+pub let status_type : &@reflect.MessageType
+
+// Errors
+
+// Types and methods
+pub struct ErrorResponse {
+  mut error_code : Int32
+  mut error_message : String
+  mut unknown_fields : Bytes
+}
+pub fn ErrorResponse::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn ErrorResponse::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ErrorResponse::error_code(Self) -> Int32
+pub fn ErrorResponse::error_message(Self) -> String
+pub fn ErrorResponse::fresh(Self) -> Self
+pub fn ErrorResponse::from_json(String) -> Self raise @json.Refused
+pub fn ErrorResponse::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ErrorResponse::get_unknown(Self) -> @reflect.RawFields
+pub fn ErrorResponse::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn ErrorResponse::is_valid(Self) -> Bool
+pub fn ErrorResponse::message_type(Self) -> &@reflect.MessageType
+pub fn ErrorResponse::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ErrorResponse::new() -> Self
+pub fn ErrorResponse::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ErrorResponse::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ErrorResponse::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ErrorResponse::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn ErrorResponse::set_error_code(Self, Int32) -> Unit
+pub fn ErrorResponse::set_error_message(Self, String) -> Unit
+pub fn ErrorResponse::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn ErrorResponse::to_json(Self) -> String raise @json.Refused
+pub fn ErrorResponse::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for ErrorResponse
+pub impl @reflect.Message for ErrorResponse
+
+pub struct ErrorResponseType {
+  marker : Unit
+}
+pub fn ErrorResponseType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ErrorResponseType::new() -> Self
+pub fn ErrorResponseType::new_message(Self) -> &@reflect.Message
+pub fn ErrorResponseType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for ErrorResponseType
+
+pub struct ExtensionNumberResponse {
+  mut base_type_name : String
+  extension_number : Array[Int32]
+  mut unknown_fields : Bytes
+}
+pub fn ExtensionNumberResponse::base_type_name(Self) -> String
+pub fn ExtensionNumberResponse::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn ExtensionNumberResponse::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ExtensionNumberResponse::extension_number(Self) -> &@reflect.ListField
+pub fn ExtensionNumberResponse::fresh(Self) -> Self
+pub fn ExtensionNumberResponse::from_json(String) -> Self raise @json.Refused
+pub fn ExtensionNumberResponse::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ExtensionNumberResponse::get_unknown(Self) -> @reflect.RawFields
+pub fn ExtensionNumberResponse::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn ExtensionNumberResponse::is_valid(Self) -> Bool
+pub fn ExtensionNumberResponse::message_type(Self) -> &@reflect.MessageType
+pub fn ExtensionNumberResponse::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ExtensionNumberResponse::new() -> Self
+pub fn ExtensionNumberResponse::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ExtensionNumberResponse::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ExtensionNumberResponse::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ExtensionNumberResponse::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn ExtensionNumberResponse::set_base_type_name(Self, String) -> Unit
+pub fn ExtensionNumberResponse::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn ExtensionNumberResponse::to_json(Self) -> String raise @json.Refused
+pub fn ExtensionNumberResponse::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for ExtensionNumberResponse
+pub impl @reflect.Message for ExtensionNumberResponse
+
+pub struct ExtensionNumberResponseType {
+  marker : Unit
+}
+pub fn ExtensionNumberResponseType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ExtensionNumberResponseType::new() -> Self
+pub fn ExtensionNumberResponseType::new_message(Self) -> &@reflect.Message
+pub fn ExtensionNumberResponseType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for ExtensionNumberResponseType
+
+pub struct ExtensionRequest {
+  mut containing_type : String
+  mut extension_number : Int32
+  mut unknown_fields : Bytes
+}
+pub fn ExtensionRequest::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn ExtensionRequest::containing_type(Self) -> String
+pub fn ExtensionRequest::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ExtensionRequest::extension_number(Self) -> Int32
+pub fn ExtensionRequest::fresh(Self) -> Self
+pub fn ExtensionRequest::from_json(String) -> Self raise @json.Refused
+pub fn ExtensionRequest::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ExtensionRequest::get_unknown(Self) -> @reflect.RawFields
+pub fn ExtensionRequest::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn ExtensionRequest::is_valid(Self) -> Bool
+pub fn ExtensionRequest::message_type(Self) -> &@reflect.MessageType
+pub fn ExtensionRequest::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ExtensionRequest::new() -> Self
+pub fn ExtensionRequest::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ExtensionRequest::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ExtensionRequest::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ExtensionRequest::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn ExtensionRequest::set_containing_type(Self, String) -> Unit
+pub fn ExtensionRequest::set_extension_number(Self, Int32) -> Unit
+pub fn ExtensionRequest::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn ExtensionRequest::to_json(Self) -> String raise @json.Refused
+pub fn ExtensionRequest::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for ExtensionRequest
+pub impl @reflect.Message for ExtensionRequest
+
+pub struct ExtensionRequestType {
+  marker : Unit
+}
+pub fn ExtensionRequestType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ExtensionRequestType::new() -> Self
+pub fn ExtensionRequestType::new_message(Self) -> &@reflect.Message
+pub fn ExtensionRequestType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for ExtensionRequestType
+
+pub struct FileDescriptorResponse {
+  file_descriptor_proto : Array[Bytes]
+  mut unknown_fields : Bytes
+}
+pub fn FileDescriptorResponse::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn FileDescriptorResponse::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn FileDescriptorResponse::file_descriptor_proto(Self) -> &@reflect.ListField
+pub fn FileDescriptorResponse::fresh(Self) -> Self
+pub fn FileDescriptorResponse::from_json(String) -> Self raise @json.Refused
+pub fn FileDescriptorResponse::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn FileDescriptorResponse::get_unknown(Self) -> @reflect.RawFields
+pub fn FileDescriptorResponse::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn FileDescriptorResponse::is_valid(Self) -> Bool
+pub fn FileDescriptorResponse::message_type(Self) -> &@reflect.MessageType
+pub fn FileDescriptorResponse::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn FileDescriptorResponse::new() -> Self
+pub fn FileDescriptorResponse::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn FileDescriptorResponse::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn FileDescriptorResponse::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn FileDescriptorResponse::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn FileDescriptorResponse::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn FileDescriptorResponse::to_json(Self) -> String raise @json.Refused
+pub fn FileDescriptorResponse::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for FileDescriptorResponse
+pub impl @reflect.Message for FileDescriptorResponse
+
+pub struct FileDescriptorResponseType {
+  marker : Unit
+}
+pub fn FileDescriptorResponseType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn FileDescriptorResponseType::new() -> Self
+pub fn FileDescriptorResponseType::new_message(Self) -> &@reflect.Message
+pub fn FileDescriptorResponseType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for FileDescriptorResponseType
+
+pub struct HealthCheckRequest {
+  mut service : String
+  mut unknown_fields : Bytes
+}
+pub fn HealthCheckRequest::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn HealthCheckRequest::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn HealthCheckRequest::fresh(Self) -> Self
+pub fn HealthCheckRequest::from_json(String) -> Self raise @json.Refused
+pub fn HealthCheckRequest::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HealthCheckRequest::get_unknown(Self) -> @reflect.RawFields
+pub fn HealthCheckRequest::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn HealthCheckRequest::is_valid(Self) -> Bool
+pub fn HealthCheckRequest::message_type(Self) -> &@reflect.MessageType
+pub fn HealthCheckRequest::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HealthCheckRequest::new() -> Self
+pub fn HealthCheckRequest::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HealthCheckRequest::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn HealthCheckRequest::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn HealthCheckRequest::service(Self) -> String
+pub fn HealthCheckRequest::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn HealthCheckRequest::set_service(Self, String) -> Unit
+pub fn HealthCheckRequest::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn HealthCheckRequest::to_json(Self) -> String raise @json.Refused
+pub fn HealthCheckRequest::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for HealthCheckRequest
+pub impl @reflect.Message for HealthCheckRequest
+
+pub struct HealthCheckRequestType {
+  marker : Unit
+}
+pub fn HealthCheckRequestType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn HealthCheckRequestType::new() -> Self
+pub fn HealthCheckRequestType::new_message(Self) -> &@reflect.Message
+pub fn HealthCheckRequestType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for HealthCheckRequestType
+
+pub struct HealthCheckResponse {
+  mut status : HealthCheckResponse_ServingStatus
+  mut unknown_fields : Bytes
+}
+pub fn HealthCheckResponse::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn HealthCheckResponse::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn HealthCheckResponse::fresh(Self) -> Self
+pub fn HealthCheckResponse::from_json(String) -> Self raise @json.Refused
+pub fn HealthCheckResponse::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HealthCheckResponse::get_unknown(Self) -> @reflect.RawFields
+pub fn HealthCheckResponse::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn HealthCheckResponse::is_valid(Self) -> Bool
+pub fn HealthCheckResponse::message_type(Self) -> &@reflect.MessageType
+pub fn HealthCheckResponse::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HealthCheckResponse::new() -> Self
+pub fn HealthCheckResponse::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HealthCheckResponse::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn HealthCheckResponse::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn HealthCheckResponse::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn HealthCheckResponse::set_status(Self, Int32) -> Unit
+pub fn HealthCheckResponse::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn HealthCheckResponse::status(Self) -> Int32
+pub fn HealthCheckResponse::to_json(Self) -> String raise @json.Refused
+pub fn HealthCheckResponse::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for HealthCheckResponse
+pub impl @reflect.Message for HealthCheckResponse
+
+pub struct HealthCheckResponseType {
+  marker : Unit
+}
+pub fn HealthCheckResponseType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn HealthCheckResponseType::new() -> Self
+pub fn HealthCheckResponseType::new_message(Self) -> &@reflect.Message
+pub fn HealthCheckResponseType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for HealthCheckResponseType
+
+pub(all) enum HealthCheckResponse_ServingStatus {
+  UNKNOWN
+  SERVING
+  NOT_SERVING
+  SERVICE_UNKNOWN
+  Unknown(Int32)
+}
+pub fn HealthCheckResponse_ServingStatus::code(Self) -> Int32
+pub fn HealthCheckResponse_ServingStatus::of(Int32) -> Self
+
+pub struct ListServiceResponse {
+  service : Array[ServiceResponse]
+  mut unknown_fields : Bytes
+}
+pub fn ListServiceResponse::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn ListServiceResponse::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ListServiceResponse::fresh(Self) -> Self
+pub fn ListServiceResponse::from_json(String) -> Self raise @json.Refused
+pub fn ListServiceResponse::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ListServiceResponse::get_unknown(Self) -> @reflect.RawFields
+pub fn ListServiceResponse::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn ListServiceResponse::is_valid(Self) -> Bool
+pub fn ListServiceResponse::message_type(Self) -> &@reflect.MessageType
+pub fn ListServiceResponse::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ListServiceResponse::new() -> Self
+pub fn ListServiceResponse::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ListServiceResponse::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ListServiceResponse::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ListServiceResponse::service(Self) -> &@reflect.ListField
+pub fn ListServiceResponse::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn ListServiceResponse::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn ListServiceResponse::to_json(Self) -> String raise @json.Refused
+pub fn ListServiceResponse::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for ListServiceResponse
+pub impl @reflect.Message for ListServiceResponse
+
+pub struct ListServiceResponseType {
+  marker : Unit
+}
+pub fn ListServiceResponseType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ListServiceResponseType::new() -> Self
+pub fn ListServiceResponseType::new_message(Self) -> &@reflect.Message
+pub fn ListServiceResponseType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for ListServiceResponseType
+
+pub struct ServerReflectionRequest {
+  mut host : String
+  mut message_request : ServerReflectionRequest_Message_request
+  mut unknown_fields : Bytes
+}
+pub fn ServerReflectionRequest::all_extension_numbers_of_type(Self) -> String
+pub fn ServerReflectionRequest::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn ServerReflectionRequest::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ServerReflectionRequest::file_by_filename(Self) -> String
+pub fn ServerReflectionRequest::file_containing_extension(Self) -> @reflect.Value
+pub fn ServerReflectionRequest::file_containing_symbol(Self) -> String
+pub fn ServerReflectionRequest::fresh(Self) -> Self
+pub fn ServerReflectionRequest::from_json(String) -> Self raise @json.Refused
+pub fn ServerReflectionRequest::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServerReflectionRequest::get_unknown(Self) -> @reflect.RawFields
+pub fn ServerReflectionRequest::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn ServerReflectionRequest::host(Self) -> String
+pub fn ServerReflectionRequest::is_valid(Self) -> Bool
+pub fn ServerReflectionRequest::list_services(Self) -> String
+pub fn ServerReflectionRequest::message_request(Self) -> ServerReflectionRequest_Message_request
+pub fn ServerReflectionRequest::message_type(Self) -> &@reflect.MessageType
+pub fn ServerReflectionRequest::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServerReflectionRequest::new() -> Self
+pub fn ServerReflectionRequest::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServerReflectionRequest::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ServerReflectionRequest::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ServerReflectionRequest::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn ServerReflectionRequest::set_all_extension_numbers_of_type(Self, String) -> Unit
+pub fn ServerReflectionRequest::set_file_by_filename(Self, String) -> Unit
+pub fn ServerReflectionRequest::set_file_containing_extension(Self, @reflect.Value) -> Unit
+pub fn ServerReflectionRequest::set_file_containing_symbol(Self, String) -> Unit
+pub fn ServerReflectionRequest::set_host(Self, String) -> Unit
+pub fn ServerReflectionRequest::set_list_services(Self, String) -> Unit
+pub fn ServerReflectionRequest::set_message_request(Self, ServerReflectionRequest_Message_request) -> Unit
+pub fn ServerReflectionRequest::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn ServerReflectionRequest::to_json(Self) -> String raise @json.Refused
+pub fn ServerReflectionRequest::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for ServerReflectionRequest
+pub impl @reflect.Message for ServerReflectionRequest
+
+pub struct ServerReflectionRequestType {
+  marker : Unit
+}
+pub fn ServerReflectionRequestType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ServerReflectionRequestType::new() -> Self
+pub fn ServerReflectionRequestType::new_message(Self) -> &@reflect.Message
+pub fn ServerReflectionRequestType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for ServerReflectionRequestType
+
+pub(all) enum ServerReflectionRequest_Message_request {
+  File_by_filename(String)
+  File_containing_symbol(String)
+  File_containing_extension(ExtensionRequest)
+  All_extension_numbers_of_type(String)
+  List_services(String)
+  NoMessage_request
+}
+
+pub struct ServerReflectionResponse {
+  mut valid_host : String
+  mut original_request : ServerReflectionRequest?
+  mut message_response : ServerReflectionResponse_Message_response
+  mut unknown_fields : Bytes
+}
+pub fn ServerReflectionResponse::all_extension_numbers_response(Self) -> @reflect.Value
+pub fn ServerReflectionResponse::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn ServerReflectionResponse::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ServerReflectionResponse::error_response(Self) -> @reflect.Value
+pub fn ServerReflectionResponse::file_descriptor_response(Self) -> @reflect.Value
+pub fn ServerReflectionResponse::fresh(Self) -> Self
+pub fn ServerReflectionResponse::from_json(String) -> Self raise @json.Refused
+pub fn ServerReflectionResponse::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServerReflectionResponse::get_unknown(Self) -> @reflect.RawFields
+pub fn ServerReflectionResponse::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn ServerReflectionResponse::is_valid(Self) -> Bool
+pub fn ServerReflectionResponse::list_services_response(Self) -> @reflect.Value
+pub fn ServerReflectionResponse::message_response(Self) -> ServerReflectionResponse_Message_response
+pub fn ServerReflectionResponse::message_type(Self) -> &@reflect.MessageType
+pub fn ServerReflectionResponse::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServerReflectionResponse::new() -> Self
+pub fn ServerReflectionResponse::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServerReflectionResponse::original_request(Self) -> @reflect.Value
+pub fn ServerReflectionResponse::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ServerReflectionResponse::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ServerReflectionResponse::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn ServerReflectionResponse::set_all_extension_numbers_response(Self, @reflect.Value) -> Unit
+pub fn ServerReflectionResponse::set_error_response(Self, @reflect.Value) -> Unit
+pub fn ServerReflectionResponse::set_file_descriptor_response(Self, @reflect.Value) -> Unit
+pub fn ServerReflectionResponse::set_list_services_response(Self, @reflect.Value) -> Unit
+pub fn ServerReflectionResponse::set_message_response(Self, ServerReflectionResponse_Message_response) -> Unit
+pub fn ServerReflectionResponse::set_original_request(Self, @reflect.Value) -> Unit
+pub fn ServerReflectionResponse::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn ServerReflectionResponse::set_valid_host(Self, String) -> Unit
+pub fn ServerReflectionResponse::to_json(Self) -> String raise @json.Refused
+pub fn ServerReflectionResponse::valid_host(Self) -> String
+pub fn ServerReflectionResponse::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for ServerReflectionResponse
+pub impl @reflect.Message for ServerReflectionResponse
+
+pub struct ServerReflectionResponseType {
+  marker : Unit
+}
+pub fn ServerReflectionResponseType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ServerReflectionResponseType::new() -> Self
+pub fn ServerReflectionResponseType::new_message(Self) -> &@reflect.Message
+pub fn ServerReflectionResponseType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for ServerReflectionResponseType
+
+pub(all) enum ServerReflectionResponse_Message_response {
+  File_descriptor_response(FileDescriptorResponse)
+  All_extension_numbers_response(ExtensionNumberResponse)
+  List_services_response(ListServiceResponse)
+  Error_response(ErrorResponse)
+  NoMessage_response
+}
+
+pub struct ServiceResponse {
+  mut name : String
+  mut unknown_fields : Bytes
+}
+pub fn ServiceResponse::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn ServiceResponse::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ServiceResponse::fresh(Self) -> Self
+pub fn ServiceResponse::from_json(String) -> Self raise @json.Refused
+pub fn ServiceResponse::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServiceResponse::get_unknown(Self) -> @reflect.RawFields
+pub fn ServiceResponse::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn ServiceResponse::is_valid(Self) -> Bool
+pub fn ServiceResponse::message_type(Self) -> &@reflect.MessageType
+pub fn ServiceResponse::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServiceResponse::name(Self) -> String
+pub fn ServiceResponse::new() -> Self
+pub fn ServiceResponse::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn ServiceResponse::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ServiceResponse::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn ServiceResponse::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn ServiceResponse::set_name(Self, String) -> Unit
+pub fn ServiceResponse::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn ServiceResponse::to_json(Self) -> String raise @json.Refused
+pub fn ServiceResponse::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for ServiceResponse
+pub impl @reflect.Message for ServiceResponse
+
+pub struct ServiceResponseType {
+  marker : Unit
+}
+pub fn ServiceResponseType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn ServiceResponseType::new() -> Self
+pub fn ServiceResponseType::new_message(Self) -> &@reflect.Message
+pub fn ServiceResponseType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for ServiceResponseType
+
+pub struct Status {
+  mut code : Int32
+  mut message_field : String
+  details : Array[@protobuf.Any]
+  mut unknown_fields : Bytes
+}
+pub fn Status::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn Status::code(Self) -> Int32
+pub fn Status::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn Status::details(Self) -> &@reflect.ListField
+pub fn Status::fresh(Self) -> Self
+pub fn Status::from_json(String) -> Self raise @json.Refused
+pub fn Status::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Status::get_unknown(Self) -> @reflect.RawFields
+pub fn Status::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn Status::is_valid(Self) -> Bool
+pub fn Status::message_field(Self) -> String
+pub fn Status::message_type(Self) -> &@reflect.MessageType
+pub fn Status::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Status::new() -> Self
+pub fn Status::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Status::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Status::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Status::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn Status::set_code(Self, Int32) -> Unit
+pub fn Status::set_message_field(Self, String) -> Unit
+pub fn Status::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn Status::to_json(Self) -> String raise @json.Refused
+pub fn Status::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for Status
+pub impl @reflect.Message for Status
+
+pub struct StatusType {
+  marker : Unit
+}
+pub fn StatusType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn StatusType::new() -> Self
+pub fn StatusType::new_message(Self) -> &@reflect.Message
+pub fn StatusType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for StatusType
+
+// Type aliases
+
+// Traits

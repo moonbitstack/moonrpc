@@ -36,6 +36,26 @@ pub fn ChannelzService::new(registry : @service.Registry) -> ChannelzService {
 }
 
 ///|
+fn[I, O] unary_pb(
+  decode : (Bytes) -> I raise @mpwire.Refused,
+  encode : (O) -> Bytes,
+  handler : (@stream.RpcContext, I) -> O,
+) -> @stream.Handler {
+  @stream.Handler::Unary((ctx, raw) => {
+    let req = decode(raw) catch {
+      e => {
+        ctx.fail(
+          @wire.Status::code(Internal),
+          "grpc: error unmarshalling request: \{e}",
+        )
+        return b""
+      }
+    }
+    encode(handler(ctx, req))
+  })
+}
+
+///|
 /// Register the seven RPCs on a server, in the clear or over TLS.
 pub fn[R : @stream.Registrar] ChannelzService::install(
   self : ChannelzService,
@@ -43,64 +63,47 @@ pub fn[R : @stream.Registrar] ChannelzService::install(
 ) -> Unit {
   server.register_handler(
     top_channels_path,
-    @service.unary(fn(
-      ctx : @stream.RpcContext,
-      req : GetTopChannelsRequest,
-    ) -> GetTopChannelsResponse {
-      self.top_channels(ctx, req)
-    }),
+    unary_pb(GetTopChannelsRequest::decode, GetTopChannelsResponse::encode, (
+      ctx,
+      req,
+    ) => self.top_channels(ctx, req)),
   )
   server.register_handler(
     servers_path,
-    @service.unary(fn(
-      ctx : @stream.RpcContext,
-      req : GetServersRequest,
-    ) -> GetServersResponse {
+    unary_pb(GetServersRequest::decode, GetServersResponse::encode, (ctx, req) => {
       self.get_servers(ctx, req)
     }),
   )
   server.register_handler(
     server_path,
-    @service.unary(fn(
-      ctx : @stream.RpcContext,
-      req : GetServerRequest,
-    ) -> GetServerResponse {
+    unary_pb(GetServerRequest::decode, GetServerResponse::encode, (ctx, req) => {
       self.get_server(ctx, req)
     }),
   )
   server.register_handler(
     server_sockets_path,
-    @service.unary(fn(
-      ctx : @stream.RpcContext,
-      req : GetServerSocketsRequest,
-    ) -> GetServerSocketsResponse {
-      self.get_server_sockets(ctx, req)
-    }),
+    unary_pb(
+      GetServerSocketsRequest::decode,
+      GetServerSocketsResponse::encode,
+      (ctx, req) => self.get_server_sockets(ctx, req),
+    ),
   )
   server.register_handler(
     channel_path,
-    @service.unary(fn(
-      ctx : @stream.RpcContext,
-      req : GetChannelRequest,
-    ) -> GetChannelResponse {
+    unary_pb(GetChannelRequest::decode, GetChannelResponse::encode, (ctx, req) => {
       self.get_channel(ctx, req)
     }),
   )
   server.register_handler(
     subchannel_path,
-    @service.unary(fn(
-      ctx : @stream.RpcContext,
-      req : GetSubchannelRequest,
-    ) -> GetSubchannelResponse {
-      self.get_subchannel(ctx, req)
-    }),
+    unary_pb(GetSubchannelRequest::decode, GetSubchannelResponse::encode, (
+      ctx,
+      req,
+    ) => self.get_subchannel(ctx, req)),
   )
   server.register_handler(
     socket_path,
-    @service.unary(fn(
-      ctx : @stream.RpcContext,
-      req : GetSocketRequest,
-    ) -> GetSocketResponse {
+    unary_pb(GetSocketRequest::decode, GetSocketResponse::encode, (ctx, req) => {
       self.get_socket(ctx, req)
     }),
   )

@@ -7,6 +7,21 @@
 //     moon run src/examples/19-reflection
 
 ///|
+fn method_proto(
+  name : String,
+  input_type : String,
+  output_type : String,
+) -> @desc.MethodDescriptorProto {
+  {
+    name,
+    input_type,
+    output_type,
+    client_streaming: false,
+    server_streaming: false,
+  }
+}
+
+///|
 fn drive(
   server : @moonrpc.H2Server,
   client : @moonrpc.H2Client,
@@ -67,22 +82,28 @@ fn reflect(
 ///|
 fn run() -> Unit raise {
   // A file descriptor for one service, indexed by the reflection database.
-  let greeter : @moonrpc.ServiceDescriptor = {
+  let greeter : @desc.ServiceDescriptorProto = {
     name: "Greeter",
     methods: [
-      {
-        name: "SayHello",
-        input_type: ".greet.HelloRequest",
-        output_type: ".greet.HelloReply",
-        client_streaming: false,
-        server_streaming: false,
-      },
+      method_proto("SayHello", ".greet.HelloRequest", ".greet.HelloReply"),
     ],
   }
+  let file_proto : @desc.FileDescriptorProto = {
+    name: "greet.proto",
+    package_name: "greet",
+    syntax: "proto3",
+    message_type: [],
+    enum_type: [],
+    service: [greeter],
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @desc.features_auto,
+    options: [],
+  }
   let refl = @moonrpc.ReflectionService::new()
-  refl.add_file(
-    @moonrpc.FileDescriptor::new("greet.proto", "greet", services=[greeter]),
-  )
+  refl.add_file(@desc.build_file(file_proto))
   let server = @moonrpc.H2Server::new()
   refl.install(server)
   let client = @moonrpc.H2Client::new()
@@ -101,9 +122,9 @@ fn run() -> Unit raise {
   // FileContainingSymbol returns the descriptor bytes; decode them back to a file.
   match reflect(server, client, FileContainingSymbol("greet.Greeter")) {
     FileDescriptors(protos) => {
-      let file = @moonrpc.FileDescriptor::decode(protos[0])
+      let file = @desc.build_file(@desc.decode_file_proto(protos[0][:]))
       println(
-        "FileContainingSymbol(greet.Greeter) -> \{file.name} (package \{file.package_})",
+        "FileContainingSymbol(greet.Greeter) -> \{file.path} (package \{file.package_name})",
       )
       for s in file.service_names() {
         println("  defines service \{s}")

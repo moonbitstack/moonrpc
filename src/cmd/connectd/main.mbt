@@ -10,34 +10,68 @@
 ///|
 /// `EchoRequest { text = 1 }` and `EchoReply { text = 1 }`, as descriptors: a JSON caller is
 /// read through these, and the binary codec does not need them.
-fn echo_schema() -> @proto.Schema {
-  let request = @proto.MessageDescriptor::new("EchoRequest", [
-    @proto.FieldDescriptor::new("text", 1, @proto.FieldType::TypeString),
-  ])
-  let reply = @proto.MessageDescriptor::new("EchoReply", [
-    @proto.FieldDescriptor::new("text", 1, @proto.FieldType::TypeString),
-  ])
-  @proto.Schema::of([
-    @proto.FileDescriptor::new("echo.proto", "connect", messages=[
-      request, reply,
-    ]),
-  ])
+fn echo_schema() -> @connect.Schema {
+  let field : @mpdesc.FieldDescriptorProto = {
+    name: "text",
+    number: 1,
+    label: 1,
+    type_code: 9,
+    type_name: None,
+    json_name: None,
+    default_value: None,
+    oneof_index: None,
+    proto3_optional: false,
+    packed_off: false,
+    extendee: None,
+    features: @mpdesc.features_auto,
+    options: [],
+  }
+  let mk = (name : String) => @mpdesc.DescriptorProto::{
+    name,
+    field: [field],
+    nested_type: [],
+    enum_type: [],
+    extension: [],
+    oneof_decl: [],
+    reserved_range: [],
+    reserved_name: [],
+    extension_range: [],
+    map_entry: false,
+    features: @mpdesc.features_auto,
+    options: [],
+  }
+  let file = @mpdesc.build_file({
+    name: "echo.proto",
+    package_name: "connect",
+    syntax: "proto3",
+    message_type: [mk("EchoRequest"), mk("EchoReply")],
+    enum_type: [],
+    service: [],
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @mpdesc.features_auto,
+    options: [],
+  }) catch {
+    _ => abort("echo schema build failed")
+  }
+  @connect.Schema::of([file])
 }
 
 ///|
 /// The one string field of a message, or the empty string.
 fn read_text(body : Bytes) -> String {
-  let reader = @proto.PbReader::new(body)
+  let reader = @pb.Reader::new(body)
   let mut text = ""
   while !reader.eof() {
-    let outcome : Result[(Int32, @proto.WireType), @proto.Refused] = Ok(
+    let outcome : Result[(Int32, @pb.WireType), @mpwire.Refused] = Ok(
       reader.read_tag(),
     ) catch {
       e => Err(e)
     }
     match outcome {
-      Ok((1, @proto.LengthDelim)) =>
-        text = reader.read_string() catch { _ => "" }
+      Ok((1, @pb.LengthDelim)) => text = reader.read_string() catch { _ => "" }
       Ok((_, wire)) => reader.skip(wire) catch { _ => break }
       Err(_) => break
     }
@@ -47,7 +81,7 @@ fn read_text(body : Bytes) -> String {
 
 ///|
 fn write_text(text : String) -> Bytes {
-  let writer = @proto.PbWriter::new()
+  let writer = @pb.Writer::new()
   writer.string_(1, text)
   writer.to_bytes()
 }

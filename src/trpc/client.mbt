@@ -32,12 +32,12 @@ pub fn Client::new(link : &Link, caller~ : String = "moonrpc.client") -> Client 
 /// is a unary call.
 pub fn Client::declare_streams(
   self : Client,
-  file : @proto.FileDescriptor,
+  file : @mpreflect.FileDescriptor,
 ) -> Unit {
   for service in file.services {
     for definition in service.methods {
-      if definition.client_streaming || definition.server_streaming {
-        self.streams.insert("/" + service.name + "/" + definition.name)
+      if definition.streaming_client || definition.streaming_server {
+        self.streams.insert("/" + service.full_name + "/" + definition.name)
       }
     }
   }
@@ -136,19 +136,19 @@ pub async fn Client::unary(
 /// A streaming call in progress, which the caller drives message by message. This is the shape
 /// a bidirectional call needs: send one, read the answers to it, send the next. A call that
 /// sends everything before reading anything is the same object used without `next` in between.
-pub struct Exchange {
-  priv client : Client
-  priv id : Int64
+struct Exchange {
+  client : Client
+  id : Int64
   // Whether the far end has closed, so a caller may keep asking and get `None`.
-  priv mut ended : Bool
+  mut ended : Bool
   // The replies that arrived while nothing was reading them — a call that closes its send side
   // before reading gets all of them here.
-  priv queue : Array[Bytes]
-  priv trailers : Array[@header.Header]
+  queue : Array[Bytes]
+  trailers : Array[@header.Header]
   // Octets the far end still permits this call to send, as INIT and FEEDBACK frames count it.
   // Negative means the far end named no window, and this end does not throttle: a peer that
   // never said how much it can take is not one to stall on a number it never gave.
-  priv mut send_window : Int64
+  mut send_window : Int64
 }
 
 ///|

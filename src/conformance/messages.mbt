@@ -55,24 +55,24 @@ pub fn decode_unary_def(body : Bytes) -> UnaryDef {
   }
   walk(body, fn(number, wire, r) {
     match (number, wire) {
-      (1, @proto.LengthDelim) => {
+      (1, @pb.LengthDelim) => {
         out.headers.push(read_header(take_bytes(r)))
         true
       }
-      (2, @proto.LengthDelim) => {
+      (2, @pb.LengthDelim) => {
         out.data = take_bytes(r)
         out.has_data = true
         true
       }
-      (3, @proto.LengthDelim) => {
+      (3, @pb.LengthDelim) => {
         out.error = Some(read_error(take_bytes(r)))
         true
       }
-      (4, @proto.LengthDelim) => {
+      (4, @pb.LengthDelim) => {
         out.trailers.push(read_header(take_bytes(r)))
         true
       }
-      (6, @proto.Varint) => {
+      (6, @pb.Varint) => {
         out.delay_ms = take_uint32(r)
         true
       }
@@ -94,23 +94,23 @@ pub fn decode_stream_def(body : Bytes) -> StreamDef {
   }
   walk(body, fn(number, wire, r) {
     match (number, wire) {
-      (1, @proto.LengthDelim) => {
+      (1, @pb.LengthDelim) => {
         out.headers.push(read_header(take_bytes(r)))
         true
       }
-      (2, @proto.LengthDelim) => {
+      (2, @pb.LengthDelim) => {
         out.data.push(take_bytes(r))
         true
       }
-      (3, @proto.Varint) => {
+      (3, @pb.Varint) => {
         out.delay_ms = take_uint32(r)
         true
       }
-      (4, @proto.LengthDelim) => {
+      (4, @pb.LengthDelim) => {
         out.error = Some(read_error(take_bytes(r)))
         true
       }
-      (5, @proto.LengthDelim) => {
+      (5, @pb.LengthDelim) => {
         out.trailers.push(read_header(take_bytes(r)))
         true
       }
@@ -126,7 +126,7 @@ pub fn decode_stream_def(body : Bytes) -> StreamDef {
 pub fn definition_of(body : Bytes) -> Bytes {
   let mut found = b""
   walk(body, fn(number, wire, r) {
-    if number == 1 && wire == @proto.LengthDelim {
+    if number == 1 && wire == @pb.LengthDelim {
       found = take_bytes(r)
       true
     } else {
@@ -141,7 +141,7 @@ pub fn definition_of(body : Bytes) -> Bytes {
 pub fn full_duplex_of(body : Bytes) -> Bool {
   let mut wanted = false
   walk(body, fn(number, wire, r) {
-    if number == 2 && wire == @proto.Varint {
+    if number == 2 && wire == @pb.Varint {
       wanted = take_bool(r)
       true
     } else {
@@ -157,11 +157,11 @@ fn read_header(body : Bytes) -> HeaderEntry {
   let out : HeaderEntry = { name: "", values: [], }
   walk(body, fn(number, wire, r) {
     match (number, wire) {
-      (1, @proto.LengthDelim) => {
+      (1, @pb.LengthDelim) => {
         out.name = take_string(r)
         true
       }
-      (2, @proto.LengthDelim) => {
+      (2, @pb.LengthDelim) => {
         out.values.push(take_string(r))
         true
       }
@@ -178,11 +178,11 @@ fn read_error(body : Bytes) -> ErrorSpec {
   let out : ErrorSpec = { code: 0, message: None, }
   walk(body, fn(number, wire, r) {
     match (number, wire) {
-      (1, @proto.Varint) => {
+      (1, @pb.Varint) => {
         out.code = take_int32(r)
         true
       }
-      (2, @proto.LengthDelim) => {
+      (2, @pb.LengthDelim) => {
         out.message = Some(take_string(r))
         true
       }
@@ -195,33 +195,33 @@ fn read_error(body : Bytes) -> ErrorSpec {
 ///|
 /// The next length-delimited value, or an empty one when the body ends inside it. A reader used
 /// from a walker cannot raise into it, and a body that stops early has nothing more to say.
-fn take_bytes(r : @proto.PbReader) -> Bytes {
+fn take_bytes(r : @pb.Reader) -> Bytes {
   r.read_bytes() catch {
     _ => b""
   }
 }
 
 ///|
-fn take_string(r : @proto.PbReader) -> String {
+fn take_string(r : @pb.Reader) -> String {
   r.read_string() catch {
     _ => ""
   }
 }
 
 ///|
-fn take_int32(r : @proto.PbReader) -> Int32 {
+fn take_int32(r : @pb.Reader) -> Int32 {
   r.read_int32() catch {
     _ => 0
   }
 }
 
 ///|
-fn take_uint32(r : @proto.PbReader) -> Int32 {
+fn take_uint32(r : @pb.Reader) -> Int32 {
   (r.read_uint32() catch { _ => 0U }).reinterpret_as_int()
 }
 
 ///|
-fn take_bool(r : @proto.PbReader) -> Bool {
+fn take_bool(r : @pb.Reader) -> Bool {
   r.read_bool() catch {
     _ => false
   }
@@ -231,11 +231,8 @@ fn take_bool(r : @proto.PbReader) -> Bool {
 /// Walk a message's fields, handing each to `f` with the reader positioned at its value. A body
 /// that does not decode ends the walk: a caller of this service speaks a message this file
 /// describes, and anything past the damage is not something to guess at.
-fn walk(
-  body : Bytes,
-  f : (Int32, @proto.WireType, @proto.PbReader) -> Bool,
-) -> Unit {
-  let reader = @proto.PbReader::new(body)
+fn walk(body : Bytes, f : (Int32, @pb.WireType, @pb.Reader) -> Bool) -> Unit {
+  let reader = @pb.Reader::new(body)
   while !reader.eof() {
     let tag = reader.read_tag() catch { _ => break }
     let (number, wire) = tag
@@ -252,7 +249,7 @@ fn walk(
 ///|
 /// A `Header` on the wire.
 pub fn encode_header(entry : HeaderEntry) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.string_(1, entry.name)
   for value in entry.values {
     w.string_(2, value)
@@ -269,7 +266,7 @@ pub fn encode_request_info(
   requests : Array[Bytes],
   type_url : String,
 ) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   for header in headers {
     w.message_(1, encode_header(header))
   }
@@ -286,7 +283,7 @@ pub fn encode_request_info(
 ///|
 /// A `google.protobuf.Any` holding `value` as `type_url`.
 fn encode_any(type_url : String, value : Bytes) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.string_(1, type_url)
   w.bytes_(2, value)
   w.to_bytes()
@@ -295,7 +292,7 @@ fn encode_any(type_url : String, value : Bytes) -> Bytes {
 ///|
 /// A `ConformancePayload`: the data a definition asked for, and the request echoed.
 pub fn encode_payload(data : Bytes, has_data : Bool, info : Bytes) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   if has_data {
     w.bytes_(1, data)
   }
@@ -310,7 +307,7 @@ pub fn encode_payload(data : Bytes, has_data : Bool, info : Bytes) -> Bytes {
 ///|
 /// A `UnaryResponse`, `ClientStreamResponse` or `BidiStreamResponse`: one payload, in field 1.
 pub fn encode_payload_response(payload : Bytes) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, payload)
   w.to_bytes()
 }

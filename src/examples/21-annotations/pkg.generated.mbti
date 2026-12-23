@@ -1,24 +1,58 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/examples/21-annotations"
 
 import {
   "moonbitstack/moonhttp/header",
+  "moonbitstack/moonproto/desc",
+  "moonbitstack/moonproto/proto",
+  "moonbitstack/moonproto/reflect",
   "moonbitstack/moonrpc/balance",
   "moonbitstack/moonrpc/client",
-  "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/stream",
 }
 
 // Values
-pub fn descriptor() -> @proto.FileDescriptor
+pub fn descriptor() -> @reflect.FileDescriptor
+
+pub fn proto_file_descriptor() -> @reflect.FileDescriptor
+
+pub fn proto_file_descriptor_proto() -> @desc.FileDescriptorProto
 
 // Errors
 
 // Types and methods
 pub struct Badge {
-  label : String
+  mut label : String
 }
-pub impl @proto.Message for Badge
+pub fn Badge::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn Badge::decode_proto(BytesView) -> Self raise @proto.Refused
+pub fn Badge::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn Badge::encode_proto(Self) -> Bytes raise @proto.Refused
+pub fn Badge::fresh(Self) -> Self
+pub fn Badge::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Badge::get_unknown(Self) -> @reflect.RawFields
+pub fn Badge::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn Badge::is_valid(Self) -> Bool
+pub fn Badge::message_type(Self) -> &@reflect.MessageType
+pub fn Badge::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Badge::new() -> Self
+pub fn Badge::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Badge::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Badge::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Badge::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn Badge::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn Badge::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for Badge
+pub impl @reflect.Message for Badge
+
+pub struct BadgeType {
+  marker : Unit
+}
+pub fn BadgeType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn BadgeType::new() -> Self
+pub fn BadgeType::new_message(Self) -> &@reflect.Message
+pub fn BadgeType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for BadgeType
 
 pub struct Greeter {
   greeting : String
@@ -35,40 +69,153 @@ pub fn[C] GreeterClient::new(C) -> Self[C]
 pub async fn[C : @client.Caller] GreeterClient::say_hello(Self[C], HelloRequest, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry) -> HelloReply
 
 pub struct HelloReply {
-  message : String
-  calls : Int64
+  mut message : String
+  mut calls : Int64
   scores : Array[Int32]
-  ratio : Double
+  mut ratio : Double
   badges : Array[Badge]
   cached : Bool
 }
-pub impl @proto.Message for HelloReply
+pub fn HelloReply::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn HelloReply::decode_proto(BytesView) -> Self raise @proto.Refused
+pub fn HelloReply::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn HelloReply::encode_proto(Self) -> Bytes raise @proto.Refused
+pub fn HelloReply::fresh(Self) -> Self
+pub fn HelloReply::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HelloReply::get_unknown(Self) -> @reflect.RawFields
+pub fn HelloReply::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn HelloReply::is_valid(Self) -> Bool
+pub fn HelloReply::message_type(Self) -> &@reflect.MessageType
+pub fn HelloReply::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HelloReply::new() -> Self
+pub fn HelloReply::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HelloReply::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn HelloReply::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn HelloReply::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn HelloReply::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn HelloReply::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for HelloReply
+pub impl @reflect.Message for HelloReply
+
+pub struct HelloReplyType {
+  marker : Unit
+}
+pub fn HelloReplyType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn HelloReplyType::new() -> Self
+pub fn HelloReplyType::new_message(Self) -> &@reflect.Message
+pub fn HelloReplyType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for HelloReplyType
 
 pub struct HelloRequest {
-  name : String
+  mut name : String
   tags : Array[String]
-  nickname : String?
-  mood : Mood
+  mut nickname : String?
+  mut mood : Mood
   extras : Map[String, Int64]
 }
-pub impl @proto.Message for HelloRequest
+pub fn HelloRequest::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn HelloRequest::decode_proto(BytesView) -> Self raise @proto.Refused
+pub fn HelloRequest::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn HelloRequest::encode_proto(Self) -> Bytes raise @proto.Refused
+pub fn HelloRequest::fresh(Self) -> Self
+pub fn HelloRequest::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HelloRequest::get_unknown(Self) -> @reflect.RawFields
+pub fn HelloRequest::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn HelloRequest::is_valid(Self) -> Bool
+pub fn HelloRequest::message_type(Self) -> &@reflect.MessageType
+pub fn HelloRequest::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HelloRequest::new() -> Self
+pub fn HelloRequest::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn HelloRequest::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn HelloRequest::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn HelloRequest::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn HelloRequest::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn HelloRequest::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for HelloRequest
+pub impl @reflect.Message for HelloRequest
+
+pub struct HelloRequestType {
+  marker : Unit
+}
+pub fn HelloRequestType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn HelloRequestType::new() -> Self
+pub fn HelloRequestType::new_message(Self) -> &@reflect.Message
+pub fn HelloRequestType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for HelloRequestType
 
 pub enum Mood {
   Calm
   Glad
   Grumpy
 }
-pub impl @proto.Enum for Mood
+pub fn Mood::code(Self) -> Int32
+pub fn Mood::of(Int32) -> Self
 
 pub struct Number {
-  value : Int32
+  mut value : Int32
 }
-pub impl @proto.Message for Number
+pub fn Number::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn Number::decode_proto(BytesView) -> Self raise @proto.Refused
+pub fn Number::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn Number::encode_proto(Self) -> Bytes raise @proto.Refused
+pub fn Number::fresh(Self) -> Self
+pub fn Number::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Number::get_unknown(Self) -> @reflect.RawFields
+pub fn Number::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn Number::is_valid(Self) -> Bool
+pub fn Number::message_type(Self) -> &@reflect.MessageType
+pub fn Number::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Number::new() -> Self
+pub fn Number::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Number::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Number::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Number::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn Number::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn Number::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for Number
+pub impl @reflect.Message for Number
+
+pub struct NumberType {
+  marker : Unit
+}
+pub fn NumberType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn NumberType::new() -> Self
+pub fn NumberType::new_message(Self) -> &@reflect.Message
+pub fn NumberType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for NumberType
 
 pub struct Upto {
-  n : Int32
+  mut n : Int32
 }
-pub impl @proto.Message for Upto
+pub fn Upto::clear(Self, @reflect.FieldDescriptor) -> Unit
+pub fn Upto::decode_proto(BytesView) -> Self raise @proto.Refused
+pub fn Upto::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn Upto::encode_proto(Self) -> Bytes raise @proto.Refused
+pub fn Upto::fresh(Self) -> Self
+pub fn Upto::get(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Upto::get_unknown(Self) -> @reflect.RawFields
+pub fn Upto::has(Self, @reflect.FieldDescriptor) -> Bool
+pub fn Upto::is_valid(Self) -> Bool
+pub fn Upto::message_type(Self) -> &@reflect.MessageType
+pub fn Upto::mutable(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Upto::new() -> Self
+pub fn Upto::new_field(Self, @reflect.FieldDescriptor) -> @reflect.Value
+pub fn Upto::range(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Upto::range_extensions(Self, (@reflect.FieldDescriptor, @reflect.Value) -> Bool) -> Unit
+pub fn Upto::set(Self, @reflect.FieldDescriptor, @reflect.Value) -> Unit
+pub fn Upto::set_unknown(Self, @reflect.RawFields) -> Unit
+pub fn Upto::which_oneof(Self, @reflect.OneofDescriptor) -> Int32?
+pub impl @reflect.Fresh for Upto
+pub impl @reflect.Message for Upto
+
+pub struct UptoType {
+  marker : Unit
+}
+pub fn UptoType::descriptor(Self) -> @reflect.MessageDescriptor
+pub fn UptoType::new() -> Self
+pub fn UptoType::new_message(Self) -> &@reflect.Message
+pub fn UptoType::zero(Self) -> &@reflect.Message
+pub impl @reflect.MessageType for UptoType
 
 // Type aliases
 

@@ -1,7 +1,11 @@
 // The gRPC channelz wire service over the in-process registry: the official
 // grpc.channelz.v1 messages, their descriptor, and the seven RPCs.
 import {
-  "moonbitstack/moonrpc/proto",
+  "moonbitstack/moonproto/desc" @mpdesc,
+  "moonbitstack/moonproto/known/google/protobuf",
+  "moonbitstack/moonproto/reflect" @mpreflect,
+  "moonbitstack/moonproto/wire" @mpwire,
+  "moonbitstack/moonrpc/internal/pb",
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonrpc/service",
   "moonbitstack/moonrpc/wire",

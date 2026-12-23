@@ -80,8 +80,10 @@ fn same(what : String, client : String, channel : String) -> Unit {
 }
 
 ///|
-fn[T : @moonrpc.Message] bytes_of(messages : Array[T]) -> String {
-  messages.map(m => hex(@moonrpc.Message::encode(m))).join(" ")
+fn[T : @reflect.Message] bytes_of(messages : Array[T]) -> String {
+  messages
+  .map(m => hex(@proto.encode(m) catch { e => abort("encode: \{e}") }))
+  .join(" ")
 }
 
 ///|
@@ -114,7 +116,9 @@ async fn check(port : Int32, ca : String?, gzip : Bool) -> Unit {
   let reply = client.say_hello(request)
   let raw = channel.unary(
     "/greet.Greeter/SayHello",
-    @moonrpc.Message::encode(request),
+    @proto.encode(request) catch {
+      e => abort("encode: \{e}")
+    },
   )
   same("SayHello", bytes_of([reply]), raw.messages.map(hex).join(" "))
   let refused = try {
@@ -126,7 +130,9 @@ async fn check(port : Int32, ca : String?, gzip : Bool) -> Unit {
   }
   let raw = channel.unary(
     "/greet.Greeter/SayHello",
-    @moonrpc.Message::encode({ ..request, name: "", }),
+    @proto.encode({ ..request, name: "", }) catch {
+      e => abort("encode: \{e}")
+    },
   )
   same("SayHello refused", refused, "\{raw.grpc_status} \{raw.grpc_message}")
   // The rich half of the error: a `google.rpc.Status` in `grpc-status-details-bin`, carrying
@@ -150,26 +156,30 @@ async fn check(port : Int32, ca : String?, gzip : Bool) -> Unit {
   same(
     "SayHello detail", url, "type.googleapis.com/google.protobuf.StringValue",
   )
-  let reader = @moonrpc.PbReader::new(body)
-  ignore(reader.read_tag())
-  same("SayHello detail text", reader.read_string(), "name is required")
+  let sv = @protobuf.StringValue::new()
+  @proto.decode(body[:], sv) catch {
+    e => abort("decode StringValue: \{e}")
+  }
+  same("SayHello detail text", sv.value(), "name is required")
   let numbers = client.count_to({ n: 3, })
   let raw = channel.server_streaming(
     "/greet.Greeter/CountTo",
-    @moonrpc.Message::encode(Upto::{ n: 3, }),
+    @proto.encode(Upto::{ n: 3, }) catch {
+      e => abort("encode: \{e}")
+    },
   )
   same("CountTo", bytes_of(numbers), raw.messages.map(hex).join(" "))
   let ins : Array[Number] = [{ value: 1, }, { value: 2, }, { value: 39, }]
   let total = client.sum(ins)
   let raw = channel.client_streaming(
     "/greet.Greeter/Sum",
-    ins.map(m => @moonrpc.Message::encode(m)),
+    ins.map(m => @proto.encode(m) catch { e => abort("encode: \{e}") }),
   )
   same("Sum", bytes_of([total]), raw.messages.map(hex).join(" "))
   let back = client.echo(ins)
   let raw = channel.bidi(
     "/greet.Greeter/Echo",
-    ins.map(m => @moonrpc.Message::encode(m)),
+    ins.map(m => @proto.encode(m) catch { e => abort("encode: \{e}") }),
   )
   same("Echo", bytes_of(back), raw.messages.map(hex).join(" "))
   // Metadata and the deadline are the two things a call carries beside its messages. The

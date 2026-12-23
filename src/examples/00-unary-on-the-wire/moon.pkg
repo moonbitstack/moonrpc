@@ -2,7 +2,9 @@ import {
   "moonbitstack/moonhttp/http2",
   "moonbitstack/moonhttp/header",
   "moonbitstack/moonhttp/hpack",
+  "moonbitstack/moonproto/wire" @pbwire,
   "moonbitstack/moonrpc",
+  "moonbitlang/core/buffer",
 }
 
 pkgtype(kind: "executable")

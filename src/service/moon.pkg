@@ -1,13 +1,15 @@
-// Built-in gRPC services: health checking and server reflection.
+// Built-in gRPC services: health checking, server reflection, codecs, and
+// typed handlers backed by `moonproto/reflect`.
 import {
   "moonbitlang/core/encoding/utf8",
-  "moonbitstack/moonrpc/proto",
-  "moonbitstack/moonrpc/stream",
-  "moonbitstack/moonrpc/server",
-  "moonbitstack/moonrpc/wire",
-  "moonbitstack/moonvar/leb128",
-  "moonbitstack/moonproto/reflect" @mpreflect,
+  "moonbitstack/moonproto/desc" @mpdesc,
+  "moonbitstack/moonproto/json" @mpjson,
   "moonbitstack/moonproto/proto" @mpproto,
+  "moonbitstack/moonproto/reflect" @mpreflect,
+  "moonbitstack/moonrpc/gen",
+  "moonbitstack/moonrpc/server",
+  "moonbitstack/moonrpc/stream",
+  "moonbitstack/moonrpc/wire",
 }
 
 import {

@@ -4,7 +4,11 @@
 pub fn[R :  @moonrpc.Registrar] Greeter::register(self : Greeter, server : R) -> Unit {
   server.register_handler(
     "/greet.Greeter/SayHello",
-    @moonrpc.unary((_ctx, req : HelloRequest) => Greeter::say_hello(self, req)),
+    @moonrpc.unary(
+      HelloRequest::new(), (_ctx, req : HelloRequest) => {
+        Greeter::say_hello(self, req)
+      },
+    ),
   )
 }
 
@@ -30,32 +34,38 @@ pub async fn[C :  @moonrpc.Caller] GreeterClient::say_hello(
     .channel
     .invoke(
       "/greet.Greeter/SayHello",
-      [@moonrpc.Message::encode(req)],
+      [
+        @proto.encode(req) catch {
+          e => {
+            raise  @wire.StatusError(
+              Internal,
+              "grpc: error marshalling request: \{e}",
+            )
+          }
+        },
+      ],
       metadata.unwrap_or([]),
       timeout_millis,
       retry,
     )
-    .reply()
+    .reply(HelloReply::new())
 }
 
 ///|
-pub fn descriptor() -> @moonrpc.FileDescriptor {
-  @moonrpc.FileDescriptor::new(
-    "service.proto",
-    "greet",
-    messages=[
-      @moonrpc.MessageDescriptor::new(
-        "HelloRequest", [@moonrpc.FieldDescriptor::new("name", 1, TypeString)]
-      ),
-      @moonrpc.MessageDescriptor::new(
-        "HelloReply", [@moonrpc.FieldDescriptor::new("message", 1, TypeString)]
-      ),
-    ],
-    services=[
-      {
+///
+pub fn descriptor() -> @reflect.FileDescriptor {
+  let base = proto_file_descriptor_proto()
+  let file :@desc.FileDescriptorProto = {
+    name: base.name,
+    package_name: base.package_name,
+    syntax: base.syntax,
+    message_type: base.message_type,
+    enum_type: base.enum_type,
+    service: [
+      @desc.ServiceDescriptorProto::{
         name: "Greeter",
         methods: [
-          {
+          @desc.MethodDescriptorProto::{
             name: "SayHello",
             input_type: ".greet.HelloRequest",
             output_type: ".greet.HelloReply",
@@ -65,49 +75,14 @@ pub fn descriptor() -> @moonrpc.FileDescriptor {
         ],
       },
     ],
-  )
-}
-
-///|
-pub impl @moonrpc.Message for HelloRequest with fn encode(self) {
-  let w = @moonrpc.PbWriter::new()
-  if self.name != "" {
-    w.string_(1, self.name)
+    extension: base.extension,
+    dependency: base.dependency,
+    public_dependency: base.public_dependency,
+    edition: base.edition,
+    features: base.features,
+    options: base.options,
   }
-  w.to_bytes()
-}
-
-///|
-pub impl @moonrpc.Message for HelloRequest with fn decode(b) {
-  let r = @moonrpc.PbReader::new(b)
-  let v_name :Ref[String] = Ref("")
-  while !r.eof() {
-    match r.read_tag() {
-      (1, LengthDelim) => v_name.val = r.read_string()
-      (_, wire) => r.skip(wire)
-    }
+  @desc.build_file(file) catch {
+    _ => abort("moonrpc: descriptor could not be built")
   }
-  HelloRequest::{ name: v_name.val }
-}
-
-///|
-pub impl @moonrpc.Message for HelloReply with fn encode(self) {
-  let w = @moonrpc.PbWriter::new()
-  if self.message != "" {
-    w.string_(1, self.message)
-  }
-  w.to_bytes()
-}
-
-///|
-pub impl @moonrpc.Message for HelloReply with fn decode(b) {
-  let r = @moonrpc.PbReader::new(b)
-  let v_message :Ref[String] = Ref("")
-  while !r.eof() {
-    match r.read_tag() {
-      (1, LengthDelim) => v_message.val = r.read_string()
-      (_, wire) => r.skip(wire)
-    }
-  }
-  HelloReply::{ message: v_message.val }
 }

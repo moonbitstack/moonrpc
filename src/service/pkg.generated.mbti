@@ -1,24 +1,20 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonrpc/service"
 
 import {
+  "moonbitstack/moonproto/proto",
   "moonbitstack/moonproto/reflect",
-  "moonbitstack/moonrpc/proto",
   "moonbitstack/moonrpc/server",
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonrpc/wire",
 }
 
 // Values
-pub fn[I : @proto.Message, O : @proto.Message] bidi((@stream.RpcContext, Array[I]) -> Array[O] raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] bidi(I, (@stream.RpcContext, Array[I]) -> Array[O] raise, codec? : &Codec) -> @stream.Handler
 
-pub fn[I : @proto.Message, O : @proto.Message] bidi_each((@stream.RpcContext, I) -> Array[O] raise, end? : (@stream.RpcContext) -> Array[O] raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] bidi_each(I, (@stream.RpcContext, I) -> Array[O] raise, end? : (@stream.RpcContext) -> Array[O] raise, codec? : &Codec) -> @stream.Handler
 
-pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] bidi_reflect(I, (@stream.RpcContext, Array[I]) -> Array[O] raise) -> @stream.Handler
-
-pub fn[I : @proto.Message, O : @proto.Message] client_streaming((@stream.RpcContext, Array[I]) -> O raise) -> @stream.Handler
-
-pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] client_streaming_reflect(I, (@stream.RpcContext, Array[I]) -> O raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] client_streaming(I, (@stream.RpcContext, Array[I]) -> O raise, codec? : &Codec) -> @stream.Handler
 
 pub fn decode_health_request(Bytes) -> Bytes
 
@@ -46,13 +42,9 @@ pub let reflection_v1_path : String
 
 pub let reflection_v1alpha_path : String
 
-pub fn[I : @proto.Message, O : @proto.Message] server_streaming((@stream.RpcContext, I) -> Array[O] raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] server_streaming(I, (@stream.RpcContext, I) -> Array[O] raise, codec? : &Codec) -> @stream.Handler
 
-pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] server_streaming_reflect(I, (@stream.RpcContext, I) -> Array[O] raise) -> @stream.Handler
-
-pub fn[I : @proto.Message, O : @proto.Message] unary((@stream.RpcContext, I) -> O raise) -> @stream.Handler
-
-pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] unary_reflect(I, (@stream.RpcContext, I) -> O raise) -> @stream.Handler
+pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] unary(I, (@stream.RpcContext, I) -> O raise, codec? : &Codec) -> @stream.Handler
 
 // Errors
 
@@ -123,12 +115,13 @@ pub fn ReflectionResponse::equal(Self, Self) -> Bool
 pub fn ReflectionResponse::not_equal(Self, Self) -> Bool
 
 pub struct ReflectionService {
-  files : Array[@proto.FileDescriptor]
+  files : Array[@reflect.FileDescriptor]
   by_symbol : Map[String, Int32]
   by_filename : Map[String, Int32]
   services : Array[String]
 }
-pub fn ReflectionService::add_file(Self, @proto.FileDescriptor) -> Unit
+pub fn ReflectionService::add_file(Self, @reflect.FileDescriptor) -> Unit
+pub fn ReflectionService::from_files(@reflect.Files) -> Self
 pub fn ReflectionService::handle(Self, Bytes) -> Bytes
 pub fn ReflectionService::handler(Self) -> @stream.Handler
 pub fn ReflectionService::install(Self, @server.H2Server) -> Unit
@@ -203,6 +196,6 @@ pub(all) struct SubchannelNode {
 pub(open) trait Codec {
   fn name(Self) -> String
   fn content_subtype(Self) -> String
-  fn encode(Self, Bytes) -> Bytes raise
-  fn decode(Self, BytesView) -> Bytes raise
+  fn encode(Self, &@reflect.Message) -> Bytes raise
+  fn decode(Self, BytesView, &@reflect.Message) -> Unit raise
 }

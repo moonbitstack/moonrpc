@@ -20,7 +20,7 @@ fn hand_mood_of(n : Int32) -> Mood {
 
 ///|
 fn hand_request(m : HelloRequest) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
+  let w = @pb.Writer::new()
   if m.name != "" {
     w.string_(1, m.name)
   }
@@ -31,10 +31,10 @@ fn hand_request(m : HelloRequest) -> Bytes {
     w.string_(5, n)
   }
   if hand_mood(m.mood) != 0 {
-    w.enum_(6, hand_mood(m.mood))
+    w.int32(6, hand_mood(m.mood))
   }
   for k, v in m.extras {
-    let entry = @moonrpc.PbWriter::new()
+    let entry = @pb.Writer::new()
     entry.string_(1, k)
     entry.int64(2, v)
     w.message_(7, entry.to_bytes())
@@ -44,7 +44,7 @@ fn hand_request(m : HelloRequest) -> Bytes {
 
 ///|
 fn hand_reply(m : HelloReply) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
+  let w = @pb.Writer::new()
   if m.message != "" {
     w.string_(1, m.message)
   }
@@ -52,13 +52,17 @@ fn hand_reply(m : HelloReply) -> Bytes {
     w.int64(2, m.calls)
   }
   if !m.scores.is_empty() {
-    w.packed_int32(3, m.scores)
+    let packed = @pb.Writer::new()
+    for x in m.scores {
+      packed.varint(x.to_int64().reinterpret_as_uint64())
+    }
+    w.bytes_(3, packed.to_bytes())
   }
   if m.ratio != 0.0 {
     w.double_(4, m.ratio)
   }
   for b in m.badges {
-    let badge = @moonrpc.PbWriter::new()
+    let badge = @pb.Writer::new()
     if b.label != "" {
       badge.string_(1, b.label)
     }
@@ -69,7 +73,7 @@ fn hand_reply(m : HelloReply) -> Bytes {
 
 ///|
 fn hand_int(field : Int32, v : Int32) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
+  let w = @pb.Writer::new()
   if v != 0 {
     w.int32(field, v)
   }
@@ -79,7 +83,7 @@ fn hand_int(field : Int32, v : Int32) -> Bytes {
 ///|
 /// Field 1 of a message holding one `int32`.
 fn hand_read_int(body : Bytes) -> Int32 raise {
-  let r = @moonrpc.PbReader::new(body)
+  let r = @pb.Reader::new(body)
   let mut v = 0
   while !r.eof() {
     match r.read_tag() {
@@ -92,7 +96,7 @@ fn hand_read_int(body : Bytes) -> Int32 raise {
 
 ///|
 fn hand_read_request(body : Bytes) -> HelloRequest raise {
-  let r = @moonrpc.PbReader::new(body)
+  let r = @pb.Reader::new(body)
   let mut name = ""
   let tags = []
   let mut nickname = None
@@ -105,7 +109,7 @@ fn hand_read_request(body : Bytes) -> HelloRequest raise {
       (5, LengthDelim) => nickname = Some(r.read_string())
       (6, Varint) => mood = hand_mood_of(r.read_int32())
       (7, LengthDelim) => {
-        let e = @moonrpc.PbReader::new(r.read_len_delim())
+        let e = @pb.Reader::new(r.read_bytes())
         let mut k = ""
         let mut v = 0L
         while !e.eof() {
@@ -128,8 +132,8 @@ fn hand_read_request(body : Bytes) -> HelloRequest raise {
 fn hand_register(server : @moonrpc.H2Server, g : Greeter) -> Unit {
   server.register_unary("/greet.Greeter/SayHello", (ctx, body) => {
     let req = hand_read_request(body) catch {
-      e => {
-        ctx.fail(13, "grpc: error unmarshalling request: \{e}")
+      _ => {
+        ctx.fail(13, "grpc: error unmarshalling request: wire error")
         return b""
       }
     }
@@ -176,21 +180,63 @@ fn hand_register(server : @moonrpc.H2Server, g : Greeter) -> Unit {
 }
 
 ///|
+
+///|
 fn hand_field(
   name : String,
   number : Int32,
-  type_ : @moonrpc.FieldType,
-  label? : @moonrpc.FieldLabel,
+  type_code : Int32,
+  label~ : Int32 = 1,
   type_name? : String,
-) -> @moonrpc.FieldDescriptor {
-  @moonrpc.FieldDescriptor::new(name, number, type_, label?, type_name?)
+  oneof_index? : Int32,
+  proto3_optional~ : Bool = false,
+) -> @desc.FieldDescriptorProto {
+  {
+    name,
+    number,
+    label,
+    type_code,
+    type_name,
+    json_name: None,
+    default_value: None,
+    oneof_index,
+    proto3_optional,
+    packed_off: false,
+    extendee: None,
+    features: @desc.features_auto,
+    options: [],
+  }
+}
+
+///|
+fn hand_msg(
+  name : String,
+  fields : Array[@desc.FieldDescriptorProto],
+  nested~ : Array[@desc.DescriptorProto] = [],
+  oneofs~ : Array[String] = [],
+  map_entry~ : Bool = false,
+) -> @desc.DescriptorProto {
+  {
+    name,
+    field: fields,
+    nested_type: nested,
+    enum_type: [],
+    extension: [],
+    oneof_decl: oneofs.map(n => @desc.OneofDescriptorProto::{ name: n, }),
+    reserved_range: [],
+    reserved_name: [],
+    extension_range: [],
+    map_entry,
+    features: @desc.features_auto,
+    options: [],
+  }
 }
 
 ///|
 /// The descriptor written by hand, for reflection.
-fn hand_descriptor() -> @moonrpc.FileDescriptor {
-  let int_message = (name : String, field : String) => {
-    @moonrpc.MessageDescriptor::new(name, [hand_field(field, 1, TypeInt32)])
+fn hand_descriptor() -> @reflect.FileDescriptor {
+  let int_msg = (name : String, field : String) => {
+    hand_msg(name, [hand_field(field, 1, 5)])
   }
   let rpc = (
     name : String,
@@ -198,85 +244,75 @@ fn hand_descriptor() -> @moonrpc.FileDescriptor {
     output : String,
     client_streaming : Bool,
     server_streaming : Bool,
-  ) => @moonrpc.MethodDescriptor::{
+  ) => @desc.MethodDescriptorProto::{
     name,
     input_type: ".greet." + input,
     output_type: ".greet." + output,
     client_streaming,
     server_streaming,
   }
-  @moonrpc.FileDescriptor::new(
-    "greeter.proto",
-    "greet",
-    messages=[
-      @moonrpc.MessageDescriptor::new(
+  @desc.build_file({
+    name: "greeter.proto",
+    package_name: "greet",
+    syntax: "proto3",
+    message_type: [
+      hand_msg(
         "HelloRequest",
         [
-          hand_field("name", 1, TypeString),
-          hand_field("tags", 4, TypeString, label=LabelRepeated),
-          @moonrpc.FieldDescriptor::new(
-            "nickname",
-            5,
-            TypeString,
-            oneof_index=0,
-            proto3_optional=true,
-          ),
-          hand_field("mood", 6, TypeEnum, type_name=".greet.Mood"),
+          hand_field("name", 1, 9),
+          hand_field("tags", 4, 9, label=3),
+          hand_field("nickname", 5, 9, oneof_index=0, proto3_optional=true),
+          hand_field("mood", 6, 14, type_name=".greet.Mood"),
           hand_field(
             "extras",
             7,
-            TypeMessage,
-            label=LabelRepeated,
+            11,
+            label=3,
             type_name=".greet.HelloRequest.ExtrasEntry",
           ),
         ],
         nested=[
-          @moonrpc.MessageDescriptor::new(
+          hand_msg(
             "ExtrasEntry",
-            [
-              hand_field("key", 1, TypeString),
-              hand_field("value", 2, TypeInt64),
-            ],
+            [hand_field("key", 1, 9), hand_field("value", 2, 3)],
             map_entry=true,
           ),
         ],
         oneofs=["_nickname"],
       ),
-      @moonrpc.MessageDescriptor::new(
+      hand_msg(
         "HelloReply",
         [
-          hand_field("message", 1, TypeString),
-          hand_field("calls", 2, TypeInt64),
-          hand_field("scores", 3, TypeInt32, label=LabelRepeated),
-          hand_field("ratio", 4, TypeDouble),
+          hand_field("message", 1, 9),
+          hand_field("calls", 2, 3),
+          hand_field("scores", 3, 5, label=3),
+          hand_field("ratio", 4, 1),
           hand_field(
             "badges",
             5,
-            TypeMessage,
-            label=LabelRepeated,
+            11,
+            label=3,
             type_name=".greet.HelloReply.Badge",
           ),
         ],
-        nested=[
-          @moonrpc.MessageDescriptor::new("Badge", [
-            hand_field("label", 1, TypeString),
-          ]),
-        ],
+        nested=[hand_msg("Badge", [hand_field("label", 1, 9)])],
       ),
-      int_message("Upto", "n"),
-      int_message("Number", "value"),
+      int_msg("Upto", "n"),
+      int_msg("Number", "value"),
     ],
-    enums=[
+    enum_type: [
       {
         name: "Mood",
-        values: [
+        value: [
           { name: "MOOD_CALM", number: 0, },
           { name: "MOOD_GLAD", number: 1, },
           { name: "MOOD_GRUMPY", number: 5, },
         ],
+        features: @desc.features_auto,
+        options: [],
       },
     ],
-    services=[
+    service: [
       {
         name: "Greeter",
         methods: [
@@ -287,5 +323,13 @@ fn hand_descriptor() -> @moonrpc.FileDescriptor {
         ],
       },
     ],
-  )
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @desc.features_auto,
+    options: [],
+  }) catch {
+    _ => abort("hand_descriptor failed")
+  }
 }

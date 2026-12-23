@@ -1,8 +1,5 @@
 ///|
-/// An enum's values are numbered by its tags, or in order from 0, and named
-/// with the enum's name in front: `MOOD_CALM`. A number it does not know reads
-/// as its first value.
-#rpc.enum
+#proto.enum
 pub enum Mood {
   Calm = 0
   Glad = 1
@@ -10,61 +7,53 @@ pub enum Mood {
 }
 
 ///|
-/// Fields are numbered in declaration order; `number=` sets one, and the
-/// count carries on from there. `T?` is proto3 `optional`, `Map[K, V]` is a
-/// `map<K, V>`.
-#rpc.message
+#proto.message
 pub struct HelloRequest {
-  name : String
-  #rpc.field(number="4")
+  mut name : String
+  #proto.field(number="4")
   tags : Array[String]
-  nickname : String?
-  mood : Mood
+  mut nickname : String?
+  mut mood : Mood
   extras : Map[String, Int64]
 }
 
 ///|
-/// A dotted name nests the message in another: `.greet.HelloReply.Badge`.
-#rpc.message(name="HelloReply.Badge")
+#proto.message(name="HelloReply.Badge")
 pub struct Badge {
-  label : String
+  mut label : String
 }
 
 ///|
-#rpc.message
+#proto.message
 pub struct HelloReply {
-  message : String
-  calls : Int64
+  mut message : String
+  mut calls : Int64
   scores : Array[Int32]
-  ratio : Double
+  mut ratio : Double
   badges : Array[Badge]
-  #rpc.skip
+  #proto.skip
   cached : Bool
 }
 
 ///|
-#rpc.message
+#proto.message
 pub struct Upto {
-  n : Int32
+  mut n : Int32
 }
 
 ///|
-#rpc.message
+#proto.message
 pub struct Number {
-  value : Int32
+  mut value : Int32
 }
 
 ///|
-/// A service is a struct, so it carries state; its `#rpc.method`s are the RPCs,
-/// named in PascalCase. `name` is the full name, its package before the last dot.
 #rpc.service(name="greet.Greeter")
 pub struct Greeter {
   greeting : String
 }
 
 ///|
-/// A `StatusError` answers with that status; a parameter of type `RpcContext`
-/// receives the call's context.
 #rpc.method
 fn Greeter::say_hello(
   self : Greeter,
@@ -91,7 +80,6 @@ fn Greeter::say_hello(
 }
 
 ///|
-/// Returning an array streams the replies.
 #rpc.method
 fn Greeter::count_to(self : Greeter, req : Upto) -> Array[Number] {
   ignore(self)
@@ -99,7 +87,6 @@ fn Greeter::count_to(self : Greeter, req : Upto) -> Array[Number] {
 }
 
 ///|
-/// Taking an array receives a client stream.
 #rpc.method(name="Sum")
 fn Greeter::add_up(self : Greeter, req : Array[Number]) -> Number {
   ignore(self)
@@ -107,8 +94,6 @@ fn Greeter::add_up(self : Greeter, req : Array[Number]) -> Number {
 }
 
 ///|
-/// Taking and returning arrays is a bidirectional stream, answered once the
-/// client half-closes.
 #rpc.method
 fn Greeter::echo(self : Greeter, req : Array[Number]) -> Array[Number] {
   ignore(self)

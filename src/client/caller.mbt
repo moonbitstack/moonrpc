@@ -52,34 +52,43 @@ pub fn CallReply::one(self : CallReply) -> Bytes raise @wire.StatusError {
 }
 
 ///|
-/// A reply message decoded, or `INTERNAL` when it does not decode, as grpc-go
-/// reports it.
-fn[T : @proto.Message] received(body : Bytes) -> T raise @wire.StatusError {
-  T::decode(body) catch {
+/// A reply message decoded into a fresh `T`, or `INTERNAL` when it does not
+/// decode, as grpc-go reports it.
+fn[T : @mpreflect.Message + @mpreflect.Fresh] received(
+  template : T,
+  body : Bytes,
+) -> T raise @wire.StatusError {
+  let out = @mpreflect.Fresh::fresh(template)
+  @mpproto.decode(body[:], out) catch {
     e =>
       raise @wire.StatusError(
         Internal,
         "grpc: failed to unmarshal the received message: \{e}",
       )
   }
+  out
 }
 
 ///|
-/// `one()`, decoded: the reply of a unary or client-streaming call.
-pub fn[T : @proto.Message] CallReply::reply(
+/// `one()`, decoded into a fresh instance of `template`: the reply of a unary
+/// or client-streaming call.
+pub fn[T : @mpreflect.Message + @mpreflect.Fresh] CallReply::reply(
   self : CallReply,
+  template : T,
 ) -> T raise @wire.StatusError {
-  received(self.one())
+  received(template, self.one())
 }
 
 ///|
-/// `ok()`, decoded: the replies of a server-streaming or bidirectional call.
-pub fn[T : @proto.Message] CallReply::replies(
+/// `ok()`, decoded into fresh instances of `template`: the replies of a
+/// server-streaming or bidirectional call.
+pub fn[T : @mpreflect.Message + @mpreflect.Fresh] CallReply::replies(
   self : CallReply,
+  template : T,
 ) -> Array[T] raise @wire.StatusError {
   let out = []
   for body in self.ok() {
-    out.push(received(body))
+    out.push(received(template, body))
   }
   out
 }

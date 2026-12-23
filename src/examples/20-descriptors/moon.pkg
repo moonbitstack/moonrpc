@@ -1,5 +1,5 @@
 import {
-  "moonbitstack/moonrpc",
+  "moonbitstack/moonproto/desc",
 }
 
 pkgtype(kind: "executable")

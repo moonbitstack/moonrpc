@@ -69,33 +69,19 @@ fn find_meta(reply : @moonrpc.CallReply, name : Bytes) -> Bytes {
 /// A `google.protobuf.Any`-style detail: a type URL (field 1) and an opaque value
 /// (field 2). Any bytes work — the transport treats details as opaque.
 fn make_detail(type_url : String, value : String) -> Bytes {
-  let w = @moonrpc.PbWriter::new()
-  w.string_(1, type_url)
-  w.string_(2, value)
-  w.to_bytes()
+  let buf = @buffer.Buffer()
+  @pbwire.append_tag(buf, 1, LengthDelimited)
+  @pbwire.append_string(buf, type_url[:])
+  @pbwire.append_tag(buf, 2, LengthDelimited)
+  @pbwire.append_string(buf, value[:])
+  buf.to_bytes()
 }
 
 ///|
-/// Decode the `google.rpc.Status` in a `grpc-status-details-bin` trailer: `code = 1`,
-/// `message = 2`, repeated `details = 3`.
-fn decode_status_details(body : Bytes) -> (Int32, String, Int32) raise {
-  let r = @moonrpc.PbReader::new(body)
-  let mut code = 0
-  let mut message = ""
-  let mut details = 0
-  while !r.eof() {
-    let (field, wire) = r.read_tag()
-    match field {
-      1 => code = r.read_int32()
-      2 => message = r.read_string()
-      3 => {
-        let _ = r.read_bytes()
-        details = details + 1
-      }
-      _ => r.skip(wire)
-    }
-  }
-  (code, message, details)
+/// Decode the `google.rpc.Status` in a `grpc-status-details-bin` trailer.
+fn status_summary(body : Bytes) -> (Int32, String, Int32) {
+  let status = @moonrpc.decode_status_details(body[:]).unwrap()
+  (status.code, status.message, status.details.length())
 }
 
 ///|
@@ -125,7 +111,7 @@ fn run() -> Unit raise {
   )
   println("grpc-message: \{reply.grpc_message}")
   let packed = find_meta(reply, b"grpc-status-details-bin")
-  let (code, message, details) = decode_status_details(packed)
+  let (code, message, details) = status_summary(packed)
   println(
     "google.rpc.Status: code=\{code}, message=\{message}, \{details} detail(s) attached",
   )

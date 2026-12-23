@@ -1,0 +1,15 @@
+// Generate `src/gen/{health,reflection,status}.g.mbt` from `proto/*.proto`
+// using `moonproto/parser` and `moonproto/gen`. Pass `--check` to verify the
+// checked-in files match.
+supported_targets = "native"
+
+pkgtype(kind: "executable")
+
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/core/env",
+  "moonbitstack/moonproto/desc" @mpdesc,
+  "moonbitstack/moonproto/gen" @mpgen,
+  "moonbitstack/moonproto/known/google/protobuf",
+  "moonbitstack/moonproto/parser" @mpparser,
+}

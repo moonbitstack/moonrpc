@@ -1,0 +1,6 @@
+// Thin typed helper over `moonproto/wire` for non-reflective protocol frames
+// (tRPC headers, channelz snapshots, conformance envelopes).
+import {
+  "moonbitlang/core/buffer",
+  "moonbitstack/moonproto/wire" @mpwire,
+}

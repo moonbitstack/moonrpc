@@ -1,96 +1,71 @@
 // The `grpc.reflection.v1.ServerReflection` service (and its `v1alpha` alias),
-// implemented on the pure server engine as a bidirectional-streaming method. A
-// reflection client — `grpcurl` being the canonical one — opens the stream and
-// sends a `ServerReflectionRequest` per query: `ListServices` to enumerate the
-// server's services, or `FileContainingSymbol` / `FileByFilename` to fetch the
-// `FileDescriptorProto` bytes that describe a symbol. The service answers each with
-// a `ServerReflectionResponse`. Requests and responses ride the protobuf runtime
-// (`protobuf.mbt`) and carry real descriptors (`descriptor.mbt`); the field numbers
-// below are those of `grpc/reflection/v1/reflection.proto`.
+// backed by generated `moonproto` messages (`src/gen/reflection.g.mbt`) and
+// `moonproto/reflect` descriptors.
 
 ///|
 /// The gRPC HTTP/2 path of the v1 reflection stream.
 pub let reflection_v1_path : String = "/grpc.reflection.v1.ServerReflection/ServerReflectionInfo"
 
 ///|
-/// The gRPC HTTP/2 path of the legacy v1alpha reflection stream. `grpcurl` tries v1
-/// first and falls back to this, so a server registers both.
+/// The gRPC HTTP/2 path of the legacy v1alpha reflection stream.
 pub let reflection_v1alpha_path : String = "/grpc.reflection.v1alpha.ServerReflection/ServerReflectionInfo"
 
 ///|
-/// A decoded `ServerReflectionRequest`, reduced to the one `message_request` oneof
-/// arm that was set. Extension-number queries are surfaced as `Unsupported`, which
-/// the service answers with an `UNIMPLEMENTED` error response.
+/// A decoded `ServerReflectionRequest`.
 #derive(Eq)
 pub(all) enum ReflectionRequest {
   ListServices(String)
   FileByFilename(String)
   FileContainingSymbol(String)
-  // `extension_request { containing_type = 1; extension_number = 2 }`: the file that
-  // declares an extension of a type. A server that declares none answers NOT_FOUND, which
-  // is what gRPC's reflection service says when the extension is not there.
   FileContainingExtension(String, Int32)
-  // `AllExtensionNumbersOfType`: every extension number declared for a type.
   AllExtensionNumbers(String)
   Unsupported
 }
 
 ///|
 /// Decode a `ServerReflectionRequest` down to its `message_request` oneof arm.
-/// `host` (field 1) is accepted and ignored; an unset oneof reads as `Unsupported`.
 pub fn decode_reflection_request(
   body : Bytes,
-) -> ReflectionRequest raise @proto.Refused {
-  let r = @proto.PbReader::new(body)
-  let mut out = Unsupported
-  while !r.eof() {
-    match r.read_tag() {
-      (3, LengthDelim) => out = FileByFilename(r.read_string())
-      (4, LengthDelim) => out = FileContainingSymbol(r.read_string())
-      (5, LengthDelim) => {
-        let inner = @proto.PbReader::new(r.read_bytes())
-        let mut containing = ""
-        let mut number = 0
-        while !inner.eof() {
-          match inner.read_tag() {
-            (1, LengthDelim) => containing = inner.read_string()
-            (2, Varint) => number = inner.read_int32()
-            (_, w) => inner.skip(w)
-          }
-        }
-        out = FileContainingExtension(containing, number)
-      }
-      (6, LengthDelim) => out = AllExtensionNumbers(r.read_string())
-      (7, LengthDelim) => out = ListServices(r.read_string())
-      (_, w) => r.skip(w)
-    }
+) -> ReflectionRequest raise @mpproto.Refused {
+  let msg = @gen.ServerReflectionRequest::new()
+  @mpproto.decode(body[:], msg)
+  match msg.message_request {
+    File_by_filename(name) => FileByFilename(name)
+    File_containing_symbol(sym) => FileContainingSymbol(sym)
+    File_containing_extension(ext) =>
+      FileContainingExtension(ext.containing_type(), ext.extension_number())
+    All_extension_numbers_of_type(name) => AllExtensionNumbers(name)
+    List_services(host) => ListServices(host)
+    NoMessage_request => Unsupported
   }
-  out
 }
 
 ///|
-/// Encode a `ServerReflectionRequest` carrying a single oneof arm. Used by an
-/// in-process reflection client (and by the round-trip tests).
+/// Encode a `ServerReflectionRequest` carrying a single oneof arm.
 pub fn encode_reflection_request(req : ReflectionRequest) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let msg = @gen.ServerReflectionRequest::new()
   match req {
-    ListServices(v) => w.string_(7, v)
-    FileByFilename(v) => w.string_(3, v)
-    FileContainingSymbol(v) => w.string_(4, v)
+    ListServices(v) => msg.set_message_request(List_services(v))
+    FileByFilename(v) => msg.set_message_request(File_by_filename(v))
+    FileContainingSymbol(v) =>
+      msg.set_message_request(File_containing_symbol(v))
     FileContainingExtension(type_, number) => {
-      let inner = @proto.PbWriter::new()
-      inner.string_(1, type_)
-      inner.int32(2, number)
-      w.message_(5, inner.to_bytes())
+      let ext = @gen.ExtensionRequest::new()
+      ext.set_containing_type(type_)
+      ext.set_extension_number(number)
+      msg.set_message_request(File_containing_extension(ext))
     }
-    AllExtensionNumbers(v) => w.string_(6, v)
+    AllExtensionNumbers(v) =>
+      msg.set_message_request(All_extension_numbers_of_type(v))
     Unsupported => ()
   }
-  w.to_bytes()
+  @mpproto.encode(msg) catch {
+    _ => b""
+  }
 }
 
 ///|
-/// A decoded `ServerReflectionResponse`, reduced to the one `message_response` arm.
+/// A decoded `ServerReflectionResponse`.
 #derive(Eq)
 pub(all) enum ReflectionResponse {
   ServiceList(Array[String])
@@ -99,193 +74,130 @@ pub(all) enum ReflectionResponse {
   ReflectionError(Int32, String)
 }
 
-// -- response builders ------------------------------------------------------
-
 ///|
-/// A `ServiceResponse { string name = 1 }`.
-fn encode_service_response(name : String) -> Bytes {
-  let w = @proto.PbWriter::new()
-  w.string_(1, name)
-  w.to_bytes()
+fn encode_response(
+  original : Bytes,
+  arm : @gen.ServerReflectionResponse_Message_response,
+) -> Bytes {
+  let resp = @gen.ServerReflectionResponse::new()
+  let req = @gen.ServerReflectionRequest::new()
+  @mpproto.decode(original[:], req) catch {
+    _ => ()
+  }
+  resp.set_original_request(@mpreflect.Message(req as &@mpreflect.Message))
+  resp.set_message_response(arm)
+  @mpproto.encode(resp) catch {
+    _ => b""
+  }
 }
 
 ///|
-/// A `ServerReflectionResponse` whose `message_response` is a
-/// `ListServiceResponse` naming every service, echoing the raw `original_request`.
 fn encode_list_services_response(
   services : Array[String],
   original : Bytes,
 ) -> Bytes {
-  let list = @proto.PbWriter::new()
+  let list = @gen.ListServiceResponse::new()
   for name in services {
-    list.message_(1, encode_service_response(name))
+    let svc = @gen.ServiceResponse::new()
+    svc.set_name(name)
+    list.service.push(svc)
   }
-  let w = @proto.PbWriter::new()
-  w.message_(2, original)
-  w.message_(6, list.to_bytes())
-  w.to_bytes()
+  encode_response(original, List_services_response(list))
 }
 
 ///|
-/// A `ServerReflectionResponse` whose `message_response` is a
-/// `FileDescriptorResponse` carrying the serialised `FileDescriptorProto`s.
 fn encode_file_descriptor_response(
   protos : Array[Bytes],
   original : Bytes,
 ) -> Bytes {
-  let fdr = @proto.PbWriter::new()
+  let fdr = @gen.FileDescriptorResponse::new()
   for p in protos {
-    fdr.bytes_(1, p)
+    fdr.file_descriptor_proto.push(p)
   }
-  let w = @proto.PbWriter::new()
-  w.message_(2, original)
-  w.message_(4, fdr.to_bytes())
-  w.to_bytes()
+  encode_response(original, File_descriptor_response(fdr))
 }
 
 ///|
-/// A `ServerReflectionResponse` whose `message_response` is an `ErrorResponse`.
 fn encode_error_response(
   code : Int32,
   message : String,
   original : Bytes,
 ) -> Bytes {
-  let err = @proto.PbWriter::new()
-  err.int32(1, code)
-  err.string_(2, message)
-  let w = @proto.PbWriter::new()
-  w.message_(2, original)
-  w.message_(7, err.to_bytes())
-  w.to_bytes()
+  let err = @gen.ErrorResponse::new()
+  err.set_error_code(code)
+  err.set_error_message(message)
+  encode_response(original, Error_response(err))
 }
 
 ///|
-/// A `ServerReflectionResponse` whose `message_response` is an
-/// `ExtensionNumberResponse`: the type asked about, and the extension numbers declared
-/// for it — none at all when the server declares no extensions, which is an answer, not
-/// an error.
 fn encode_extension_numbers_response(
   type_name : String,
   numbers : Array[Int32],
   original : Bytes,
 ) -> Bytes {
-  let inner = @proto.PbWriter::new()
-  inner.string_(1, type_name)
+  let inner = @gen.ExtensionNumberResponse::new()
+  inner.set_base_type_name(type_name)
   for n in numbers {
-    inner.int32(2, n)
+    inner.extension_number.push(n)
   }
-  let w = @proto.PbWriter::new()
-  w.message_(2, original)
-  w.message_(8, inner.to_bytes())
-  w.to_bytes()
+  encode_response(original, All_extension_numbers_response(inner))
 }
 
 ///|
-/// Decode a `ServerReflectionResponse` down to its `message_response` arm — the
-/// half an in-process reflection client (and the tests) needs to read an answer.
+/// Decode a `ServerReflectionResponse` down to its `message_response` arm.
 pub fn decode_reflection_response(
   body : Bytes,
-) -> ReflectionResponse raise @proto.Refused {
-  let r = @proto.PbReader::new(body)
-  let mut out = ReflectionError(2, "empty response")
-  while !r.eof() {
-    match r.read_tag() {
-      (4, LengthDelim) => {
-        let inner = @proto.PbReader::new(r.read_bytes())
-        let protos : Array[Bytes] = []
-        while !inner.eof() {
-          match inner.read_tag() {
-            (1, LengthDelim) => protos.push(inner.read_bytes())
-            (_, w) => inner.skip(w)
-          }
-        }
-        out = FileDescriptors(protos)
-      }
-      (6, LengthDelim) => {
-        let inner = @proto.PbReader::new(r.read_bytes())
-        let names : Array[String] = []
-        while !inner.eof() {
-          match inner.read_tag() {
-            (1, LengthDelim) => {
-              let svc = @proto.PbReader::new(inner.read_bytes())
-              let mut name = ""
-              while !svc.eof() {
-                match svc.read_tag() {
-                  (1, LengthDelim) => name = svc.read_string()
-                  (_, w) => svc.skip(w)
-                }
-              }
-              names.push(name)
-            }
-            (_, w) => inner.skip(w)
-          }
-        }
-        out = ServiceList(names)
-      }
-      (8, LengthDelim) => {
-        let inner = @proto.PbReader::new(r.read_bytes())
-        let mut base = ""
-        let numbers : Array[Int32] = []
-        while !inner.eof() {
-          match inner.read_tag() {
-            (1, LengthDelim) => base = inner.read_string()
-            (2, Varint) => numbers.push(inner.read_int32())
-            (_, w) => inner.skip(w)
-          }
-        }
-        out = ExtensionNumbers(base, numbers)
-      }
-      (7, LengthDelim) => {
-        let inner = @proto.PbReader::new(r.read_bytes())
-        let mut code = 2
-        let mut message = ""
-        while !inner.eof() {
-          match inner.read_tag() {
-            (1, Varint) => code = inner.read_int32()
-            (2, LengthDelim) => message = inner.read_string()
-            (_, w) => inner.skip(w)
-          }
-        }
-        out = ReflectionError(code, message)
-      }
-      (_, w) => r.skip(w)
-    }
+) -> ReflectionResponse raise @mpproto.Refused {
+  let msg = @gen.ServerReflectionResponse::new()
+  @mpproto.decode(body[:], msg)
+  match msg.message_response {
+    File_descriptor_response(fdr) => FileDescriptors(fdr.file_descriptor_proto)
+    List_services_response(list) => ServiceList(list.service.map(s => s.name()))
+    All_extension_numbers_response(ext) =>
+      ExtensionNumbers(ext.base_type_name(), ext.extension_number)
+    Error_response(err) =>
+      ReflectionError(err.error_code(), err.error_message())
+    NoMessage_response => ReflectionError(2, "empty response")
   }
-  out
 }
 
-// -- the service ------------------------------------------------------------
-
 ///|
-/// A `grpc.reflection.v1.ServerReflection` service backed by an in-memory
-/// descriptor database. Each added `FileDescriptor` is indexed by filename and by
-/// every symbol (`package.Service` / `package.Message`) it defines, so a
-/// `FileContainingSymbol` or `FileByFilename` query resolves to the right file, and
-/// `ListServices` enumerates every registered service.
+/// A `grpc.reflection.v1.ServerReflection` service backed by `moonproto/reflect`
+/// file descriptors.
 pub struct ReflectionService {
-  files : Array[@proto.FileDescriptor]
+  files : Array[@mpreflect.FileDescriptor]
   by_symbol : Map[String, Int32]
   by_filename : Map[String, Int32]
   services : Array[String]
 }
 
 ///|
-/// An empty reflection service. Add the descriptors of the services you serve with
-/// `add_file`.
+/// An empty reflection service.
 pub fn ReflectionService::new() -> ReflectionService {
   { files: [], by_symbol: Map([]), by_filename: Map([]), services: [], }
 }
 
 ///|
-/// Register a file descriptor: index it by filename and by each symbol it defines,
-/// and add its services to the `ListServices` set.
+/// Build a reflection service populated from a `moonproto/reflect.Files` registry.
+pub fn ReflectionService::from_files(
+  registry : @mpreflect.Files,
+) -> ReflectionService {
+  let refl = ReflectionService::new()
+  for file in registry.all() {
+    refl.add_file(file)
+  }
+  refl
+}
+
+///|
+/// Register a `moonproto/reflect.FileDescriptor`.
 pub fn ReflectionService::add_file(
   self : ReflectionService,
-  file : @proto.FileDescriptor,
+  file : @mpreflect.FileDescriptor,
 ) -> Unit {
   let idx = self.files.length()
   self.files.push(file)
-  self.by_filename[file.name] = idx
+  self.by_filename[file.path] = idx
   for sym in file.symbols() {
     self.by_symbol[sym] = idx
   }
@@ -295,10 +207,7 @@ pub fn ReflectionService::add_file(
 }
 
 ///|
-/// Answer one `ServerReflectionRequest` (raw bytes) with the encoded
-/// `ServerReflectionResponse`. A decode failure or an unknown symbol/filename yields
-/// an `ErrorResponse` rather than raising, since it rides a non-raising stream
-/// handler.
+/// Answer one `ServerReflectionRequest` with the encoded `ServerReflectionResponse`.
 pub fn ReflectionService::handle(
   self : ReflectionService,
   request : Bytes,
@@ -310,9 +219,6 @@ pub fn ReflectionService::handle(
     ListServices(_) => encode_list_services_response(self.services, request)
     FileContainingSymbol(sym) =>
       match self.by_symbol.get(sym) {
-        // A descriptor set is only useful whole: the file a client asked for, then every
-        // file it imports, transitively, so the client can resolve the types it found
-        // without asking again (gRPC's reflection document asks for exactly that).
         Some(i) => encode_file_descriptor_response(self.closed_set(i), request)
         None => encode_error_response(5, "symbol not found: " + sym, request)
       }
@@ -322,8 +228,6 @@ pub fn ReflectionService::handle(
         None => encode_error_response(5, "file not found: " + name, request)
       }
     FileContainingExtension(type_name, number) =>
-      // No extension is declared anywhere in this descriptor database, so the honest
-      // answer is the one gRPC's own service gives for an extension it does not have.
       encode_error_response(
         5,
         "extension not found: " + type_name + " " + number.to_string(),
@@ -331,7 +235,6 @@ pub fn ReflectionService::handle(
       )
     AllExtensionNumbers(type_name) =>
       if self.by_symbol.get(type_name) is Some(_) {
-        // A known type with no extensions declared: an empty list, not an error.
         encode_extension_numbers_response(type_name, [], request)
       } else {
         encode_error_response(5, "type not found: " + type_name, request)
@@ -342,9 +245,6 @@ pub fn ReflectionService::handle(
 }
 
 ///|
-/// The file at `index` and every file it depends on, transitively, each once — the
-/// descriptor set a reflection client needs to read the file it asked for. A dependency
-/// that was never registered is skipped: the rest of the set is still worth sending.
 fn ReflectionService::closed_set(
   self : ReflectionService,
   index : Int32,
@@ -363,11 +263,11 @@ fn ReflectionService::collect(
   seen : Array[String],
 ) -> Unit {
   let file = self.files[index]
-  if seen.contains(file.name) {
+  if seen.contains(file.path) {
     return
   }
-  seen.push(file.name)
-  out.push(file.encode())
+  seen.push(file.path)
+  out.push(@mpdesc.encode_file(file))
   for name in file.dependencies {
     match self.by_filename.get(name) {
       Some(dep) => self.collect(dep, out, seen)
@@ -377,8 +277,7 @@ fn ReflectionService::collect(
 }
 
 ///|
-/// The bidi handler backing `ServerReflectionInfo`: one response per request, none
-/// at half-close.
+/// The bidi handler backing `ServerReflectionInfo`.
 pub fn ReflectionService::handler(self : ReflectionService) -> @stream.Handler {
   Bidi(_ctx => @stream.BidiHandler::{
     on_message: m => [self.handle(m)],
@@ -387,8 +286,7 @@ pub fn ReflectionService::handler(self : ReflectionService) -> @stream.Handler {
 }
 
 ///|
-/// Register `ServerReflectionInfo` at both the v1 and v1alpha paths on a pure
-/// server engine.
+/// Register `ServerReflectionInfo` at both v1 and v1alpha paths.
 pub fn ReflectionService::install(
   self : ReflectionService,
   server : @server.H2Server,

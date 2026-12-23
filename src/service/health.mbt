@@ -1,8 +1,5 @@
-// The standard `grpc.health.v1.Health` service (Check + Watch). The two messages
-// are small enough to hand-code against the protobuf wire format (a `string`
-// field and an `enum` field) without pulling in a full message runtime: a health
-// probe is `HealthCheckRequest { string service = 1 }` and the reply is
-// `HealthCheckResponse { ServingStatus status = 1 }`.
+// The standard `grpc.health.v1.Health` service (Check + Watch), backed by the
+// generated `moonproto` messages in `src/gen/health.g.mbt`.
 
 ///|
 /// The `grpc.health.v1.HealthCheckResponse.ServingStatus` enum.
@@ -37,79 +34,48 @@ pub fn ServingStatus::of(n : Int32) -> ServingStatus {
   }
 }
 
-// -- minimal protobuf wire helpers ------------------------------------------
-
 ///|
-/// Encode a `HealthCheckRequest`: field 1 (`service`, a length-delimited string).
-/// An empty service name encodes to the empty message, the wire form of the
-/// overall-server check.
+/// Encode a `HealthCheckRequest`. An empty service name encodes to the empty
+/// message, the wire form of the overall-server check.
 pub fn encode_health_request(service : Bytes) -> Bytes {
-  let buf = Buffer()
-  if service.length() > 0 {
-    buf.write_byte(b'\x0a') // field 1, wire type 2 (length-delimited)
-    @leb128.write(buf, service.length().to_uint64())
-    buf.write_bytesview(service)
+  let msg = @gen.HealthCheckRequest::new()
+  msg.set_service(@utf8.decode_lossy(service[:]))
+  @mpproto.encode(msg) catch {
+    _ => b""
   }
-  buf.to_bytes()
 }
 
 ///|
-/// Decode the `service` field of a `HealthCheckRequest`, or empty bytes when the
-/// field is absent (the overall-server check). Unknown fields are skipped.
+/// Decode the `service` field of a `HealthCheckRequest`, or empty bytes when
+/// absent or malformed.
 pub fn decode_health_request(msg : Bytes) -> Bytes {
-  let r = @proto.PbReader::new(msg)
-  let mut service = b""
-  // The bounded PbReader raises on any malformed/over-long field; a bad request then
-  // reads as the empty (overall-server) check rather than aborting the process.
-  try {
-    while !r.eof() {
-      let (field, wire) = r.read_tag()
-      if field == 1 && wire is LengthDelim {
-        service = r.read_bytes()
-      } else {
-        r.skip(wire)
-      }
-    }
-  } catch {
-    _ => ()
+  let req = @gen.HealthCheckRequest::new()
+  @mpproto.decode(msg[:], req) catch {
+    _ => return b""
   }
-  service
+  @utf8.encode(req.service())
 }
 
 ///|
-/// Encode a `HealthCheckResponse`: field 1 (`status`, a varint enum). The `SERVING`
-/// default `0` still encodes to the empty message per protobuf default-omission.
+/// Encode a `HealthCheckResponse`.
 pub fn encode_health_response(status : ServingStatus) -> Bytes {
-  let buf = Buffer()
-  if status.code() != 0 {
-    buf.write_byte(b'\x08') // field 1, wire type 0 (varint)
-    @leb128.write(buf, status.code().to_uint64())
+  let resp = @gen.HealthCheckResponse::new()
+  resp.set_status(status.code())
+  @mpproto.encode(resp) catch {
+    _ => b""
   }
-  buf.to_bytes()
 }
 
 ///|
-/// Decode the `status` field of a `HealthCheckResponse`; an absent field reads as
-/// the `0` default (`StatusUnknown`).
+/// Decode the `status` field of a `HealthCheckResponse`; absent or malformed
+/// reads as `StatusUnknown`.
 pub fn decode_health_response(msg : Bytes) -> ServingStatus {
-  let r = @proto.PbReader::new(msg)
-  let mut status = 0
-  try {
-    while !r.eof() {
-      let (field, wire) = r.read_tag()
-      if field == 1 && wire is Varint {
-        status = r.read_int32()
-      } else {
-        r.skip(wire)
-      }
-    }
-  } catch {
-    _ => ()
+  let resp = @gen.HealthCheckResponse::new()
+  @mpproto.decode(msg[:], resp) catch {
+    _ => return StatusUnknown
   }
-  ServingStatus::of(status)
+  ServingStatus::of(resp.status())
 }
-
-// -- the service ------------------------------------------------------------
 
 ///|
 /// The gRPC HTTP/2 path of the `Check` method.
@@ -120,9 +86,7 @@ pub let health_check_path : String = "/grpc.health.v1.Health/Check"
 pub let health_watch_path : String = "/grpc.health.v1.Health/Watch"
 
 ///|
-/// A `grpc.health.v1.Health` service backed by a per-service status table. The
-/// empty key `""` is the overall-server status; a fresh service reports the whole
-/// server `SERVING`.
+/// A `grpc.health.v1.Health` service backed by a per-service status table.
 pub struct HealthService {
   statuses : Map[String, ServingStatus]
 }
@@ -144,8 +108,7 @@ pub fn HealthService::set_status(
 }
 
 ///|
-/// The serving status of a named service: its set status, or `ServiceUnknown` when
-/// the service was never registered.
+/// The serving status of a named service, or `ServiceUnknown`.
 pub fn HealthService::check(
   self : HealthService,
   service : String,
@@ -157,20 +120,13 @@ pub fn HealthService::check(
 }
 
 ///|
-/// The `(path, handler)` pairs implementing the service: `Check` as a unary method
-/// and `Watch` as a server-streaming method that emits the current status. A live
-/// `Watch` that also pushes on every later change needs a streaming source the
-/// pure engine's eager `ServerStreaming` shape does not model, so this emits the
-/// status at subscribe time — the first message a real `Watch` always sends.
+/// The `(path, handler)` pairs implementing `Check` and `Watch`.
 pub fn HealthService::handlers(
   self : HealthService,
 ) -> Array[(String, @stream.Handler)] {
   let check : @stream.Handler = Unary((ctx, req) => {
-    let service = @utf8.decode_lossy(decode_health_request(req))
+    let service = @utf8.decode_lossy(decode_health_request(req)[:])
     match self.check(service) {
-      // gRPC's health-checking document: a check for a service the server does not know
-      // answers NOT_FOUND, which is a status a probe can act on, where SERVICE_UNKNOWN is
-      // a message the probe would have to decode and interpret itself.
       ServiceUnknown => {
         ctx.fail(@wire.Status::code(NotFound), "unknown service " + service)
         b""
@@ -179,7 +135,7 @@ pub fn HealthService::handlers(
     }
   })
   let watch : @stream.Handler = ServerStreaming((_ctx, req) => {
-    let service = @utf8.decode_lossy(decode_health_request(req))
+    let service = @utf8.decode_lossy(decode_health_request(req)[:])
     [encode_health_response(self.check(service))]
   })
   [(health_check_path, check), (health_watch_path, watch)]

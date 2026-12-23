@@ -71,13 +71,18 @@ fn main {
     mood: Grumpy,
     extras: { "calls": 42, "zero": 0 },
   }
-  let bytes = @moonrpc.Message::encode(request)
+  let bytes = @proto.encode(request) catch { e => abort("encode: \{e}") }
   same("encoding", hex(bytes), hex(hand_request(request)))
   println("HelloRequest  \{hex(bytes)}")
-  let back : HelloRequest = @moonrpc.Message::decode(bytes) catch {
+  let back = HelloRequest::new()
+  @proto.decode(bytes[:], back) catch {
     e => abort("decode: \{e}")
   }
-  same("round trip", hex(@moonrpc.Message::encode(back)), hex(bytes))
+  same(
+    "round trip",
+    hex(@proto.encode(back) catch { e => abort("\{e}") }),
+    hex(bytes),
+  )
   let greeter = Greeter::{ greeting: "hello", }
   let generated = (s : @moonrpc.H2Server) => greeter.register(s)
   let by_hand = (s : @moonrpc.H2Server) => hand_register(s, greeter)
@@ -104,12 +109,12 @@ fn main {
   }
   same(
     "descriptor",
-    hex(descriptor().encode()),
-    hex(hand_descriptor().encode()),
+    hex(@desc.encode_file(descriptor())),
+    hex(@desc.encode_file(hand_descriptor())),
   )
   println("descriptor   \{descriptor().symbols().join(" ")}")
   println("")
-  println(descriptor().source().trim_end(chars="\n"))
+  println(@desc.file_source(descriptor()).trim_end(chars="\n"))
   println("")
   println("generated and hand-written services agree")
 }

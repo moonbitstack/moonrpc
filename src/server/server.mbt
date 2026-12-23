@@ -640,13 +640,19 @@ fn encode_status_details(
   message : String,
   details : Array[Bytes],
 ) -> Bytes {
-  let w = @proto.PbWriter::new()
-  w.int32(1, code)
-  w.string_(2, message)
+  let status = @gen.Status::new()
+  status.set_code(code)
+  status.set_message_field(message)
   for d in details {
-    w.message_(3, d)
+    let any = @protobuf.Any::new()
+    @mpproto.decode(d[:], any) catch {
+      _ => continue
+    }
+    status.details.push(any)
   }
-  w.to_bytes()
+  @mpproto.encode(status) catch {
+    _ => b""
+  }
 }
 
 ///|

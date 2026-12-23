@@ -12,8 +12,8 @@
 
 ///|
 /// The request of `SayHello`: one string field.
-fn read_name(body : Bytes) -> String raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+fn read_name(body : Bytes) -> String raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let mut name = ""
   while !reader.eof() {
     let (field, wire) = reader.read_tag()
@@ -27,8 +27,8 @@ fn read_name(body : Bytes) -> String raise @proto.Refused {
 
 ///|
 /// The one number `Count` counts to.
-fn read_n(body : Bytes) -> Int32 raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+fn read_n(body : Bytes) -> Int32 raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let mut n = 0
   while !reader.eof() {
     let (field, wire) = reader.read_tag()
@@ -47,7 +47,7 @@ fn greeter() -> @trpc.Server {
     "/trpc.test.Greeter/SayHello",
     @stream.Handler::Unary((ctx, body) => {
       let name = read_name(body) catch { _ => "" }
-      let out = @proto.PbWriter::new()
+      let out = @pb.Writer::new()
       if name == "" {
         ctx.fail(@wire.Status::code(InvalidArgument), "name is required")
         return out.to_bytes()
@@ -97,15 +97,15 @@ fn greeter() -> @trpc.Server {
 ///|
 /// One `Number{int32 value = 1}`.
 fn number(value : Int32) -> Bytes {
-  let out = @proto.PbWriter::new()
+  let out = @pb.Writer::new()
   out.int32(1, value)
   out.to_bytes()
 }
 
 ///|
 /// The two messages a reply carries, read back.
-fn reply_text(body : Bytes) -> (String, String) raise @proto.Refused {
-  let reader = @proto.PbReader::new(body)
+fn reply_text(body : Bytes) -> (String, String) raise @mpwire.Refused {
+  let reader = @pb.Reader::new(body)
   let mut text = ""
   let mut metadata = ""
   while !reader.eof() {
@@ -125,7 +125,7 @@ async fn check(host : String, port : Int32) -> Unit {
   defer channel.close()
   let client = @trpc.Client::new(channel, caller="trpc.moonrpc.client.service")
   let (text, metadata) = {
-    let request = @proto.PbWriter::new()
+    let request = @pb.Writer::new()
     request.string_(1, "world")
     let reply = client.unary(
       "/trpc.test.Greeter/SayHello",
@@ -181,10 +181,7 @@ async fn check(host : String, port : Int32) -> Unit {
   // deadline the caller asked for has to be what the server sees.
   let refused = try {
     ignore(
-      client.unary(
-        "/trpc.test.Greeter/SayHello",
-        @proto.PbWriter::new().to_bytes(),
-      ),
+      client.unary("/trpc.test.Greeter/SayHello", @pb.Writer::new().to_bytes()),
     )
     "ok"
   } catch {

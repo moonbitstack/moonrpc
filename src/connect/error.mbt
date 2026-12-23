@@ -143,10 +143,11 @@ pub fn error_details(value : Json) -> Array[Bytes] {
             }
           _ => b""
         }
-        let any = @proto.PbWriter::new()
-        any.string_(1, type_url)
-        any.bytes_(2, value)
-        out.push(any.to_bytes())
+        let any = @protobuf.Any::new()
+        any.set_type_url(type_url)
+        any.set_value(value)
+        let encoded = @mpproto.encode(any) catch { _ => b"" }
+        out.push(encoded)
       }
       _ => ()
     }

@@ -1,47 +1,76 @@
-// Typed handlers over the two pure engines: `unary`, `server_streaming` and
-// `client_streaming` decode the request, encode the reply, and answer an error
-// with the status grpc-go would.
+// Typed handlers over the two pure engines: `unary`, `server_streaming`,
+// `client_streaming`, `bidi`, and `bidi_each` backed by `moonproto/reflect`.
 
 ///|
-priv struct Word {
-  text : String
+fn word_desc() -> (@mpreflect.MessageDescriptor, @mpreflect.FieldDescriptor) {
+  let field : @mpreflect.FieldDescriptor = {
+    name: "text",
+    full_name: "w.Word.text",
+    number: 1,
+    kind: @mpreflect.Kind::String,
+    cardinality: @mpreflect.Cardinality::Optional,
+    json_name: "text",
+    text_name: "text",
+    has_presence: false,
+    is_extension: false,
+    is_map: false,
+    packed: false,
+    oneof_index: None,
+    message_type: None,
+    enum_type: None,
+    has_default: false,
+    default_value: @mpreflect.Value::String(""),
+    default_enum_name: None,
+    containing_message: "w.Word",
+    map_key_field: None,
+    map_value_field: None,
+  }
+  let desc : @mpreflect.MessageDescriptor = {
+    name: "Word",
+    full_name: "w.Word",
+    syntax: @mpreflect.Syntax::Proto3,
+    fields: [field],
+    oneofs: [],
+    is_map_entry: false,
+    reserved_names: [],
+    reserved_ranges: [],
+    required_numbers: [],
+    extension_ranges: [],
+    nested_messages: [],
+    nested_enums: [],
+    nested_extensions: [],
+    file_path: "w.proto",
+    map_key: None,
+    map_value: None,
+  }
+  (desc, field)
 }
 
 ///|
-impl @proto.Message for Word with fn encode(self) {
-  let w = @proto.PbWriter::new()
-  if self.text != "" {
-    w.string_(1, self.text)
-  }
-  w.to_bytes()
-}
-
-///|
-impl @proto.Message for Word with fn decode(b) {
-  let r = @proto.PbReader::new(b)
-  let mut text = ""
-  while !r.eof() {
-    match r.read_tag() {
-      (1, LengthDelim) => text = r.read_string()
-      (_, wire) => r.skip(wire)
-    }
-  }
-  { text, }
+fn word_template() -> (@mpdyn.Message, @mpreflect.FieldDescriptor) {
+  let (d, f) = word_desc()
+  (@mpdyn.Message::new(d), f)
 }
 
 ///|
 fn word(text : String) -> Bytes {
-  @proto.Message::encode(Word::{ text, })
+  let (tpl, f) = word_template()
+  let m = tpl.fresh()
+  m.set(f, @mpreflect.Value::String(text))
+  @mpproto.encode(m) catch {
+    _ => b""
+  }
 }
 
 ///|
 fn text_of(b : Bytes) -> String raise {
-  let w : Word = @proto.Message::decode(b)
-  w.text
+  let (tpl, f) = word_template()
+  let m = tpl.fresh()
+  @mpproto.decode(b[:], m)
+  m.get(f).string()
 }
 
 ///|
-/// One unary call on `path` against a server holding `handler` there.
 fn call(handler : @stream.Handler, body : Bytes) -> @client.CallReply raise {
   let server = @server.H2Server::new()
   mount(server, "/w.W/M", handler)
@@ -62,8 +91,13 @@ fn[R : @stream.Registrar] mount(
 
 ///|
 test "unary decodes the request and encodes the reply" {
+  let (tpl, f) = word_template()
   let reply = call(
-    @service.unary((_ctx, w : Word) => Word::{ text: w.text.to_upper(), }),
+    @service.unary(tpl, (_ctx, w) => {
+      let out = tpl.fresh()
+      out.set(f, @mpreflect.Value::String(w.get(f).string().to_upper()))
+      out
+    }),
     word("hi"),
   )
   assert_eq(reply.grpc_status, 0)
@@ -72,15 +106,16 @@ test "unary decodes the request and encodes the reply" {
 
 ///|
 test "a StatusError is answered with its status, anything else with UNKNOWN" {
+  let (tpl, f) = word_template()
   let reply = call(
-    @service.unary(fn(_ctx, w : Word) -> Word raise {
-      raise @wire.StatusError(NotFound, "no word \{w.text}")
+    @service.unary(tpl, fn(_ctx, w) -> @mpdyn.Message raise {
+      raise @wire.StatusError(NotFound, "no word \{w.get(f).string()}")
     }),
     word("x"),
   )
   assert_eq((reply.grpc_status, reply.grpc_message), (5, "no word x"))
   let reply = call(
-    @service.unary(fn(_ctx, _w : Word) -> Word raise { fail("broke") }),
+    @service.unary(tpl, fn(_ctx, _w) -> @mpdyn.Message raise { fail("broke") }),
     word("x"),
   )
   assert_eq(reply.grpc_status, 2)
@@ -90,9 +125,10 @@ test "a StatusError is answered with its status, anything else with UNKNOWN" {
 
 ///|
 test "a request that does not decode is INTERNAL and never reaches the handler" {
+  let (tpl, _) = word_template()
   let mut reached = false
   let reply = call(
-    @service.unary((_ctx, w : Word) => {
+    @service.unary(tpl, (_ctx, w) => {
       reached = true
       w
     }),
@@ -107,12 +143,18 @@ test "a request that does not decode is INTERNAL and never reaches the handler" 
 
 ///|
 test "server_streaming encodes each reply in turn" {
+  let (tpl, f) = word_template()
   let server = @server.H2Server::new()
   mount(
     server,
     "/w.W/Up",
-    @service.server_streaming((_ctx, w : Word) => {
-      [Word::{ text: w.text + "1", }, Word::{ text: w.text + "2", }]
+    @service.server_streaming(tpl, (_ctx, w) => {
+      let s = w.get(f).string()
+      let a = tpl.fresh()
+      a.set(f, @mpreflect.Value::String(s + "1"))
+      let b = tpl.fresh()
+      b.set(f, @mpreflect.Value::String(s + "2"))
+      [a, b]
     }),
   )
   let client = @client.H2Client::new()
@@ -126,12 +168,18 @@ test "server_streaming encodes each reply in turn" {
 
 ///|
 test "client_streaming decodes every request for one reply" {
+  let (tpl, f) = word_template()
   let server = @server.H2Server::new()
   mount(
     server,
     "/w.W/Join",
-    @service.client_streaming((_ctx, ws : Array[Word]) => Word::{
-      text: ws.map(w => w.text).join("+"),
+    @service.client_streaming(tpl, (_ctx, ws) => {
+      let out = tpl.fresh()
+      out.set(
+        f,
+        @mpreflect.Value::String(ws.map(w => w.get(f).string()).join("+")),
+      )
+      out
     }),
   )
   let client = @client.H2Client::new()
@@ -148,21 +196,6 @@ test "client_streaming decodes every request for one reply" {
 }
 
 ///|
-test "double and float fields carry their IEEE 754 bits" {
-  let w = @proto.PbWriter::new()
-  w.double_(1, -2.5)
-  w.float_(2, (1.5 : Float))
-  let r = @proto.PbReader::new(w.to_bytes())
-  assert_true(r.read_tag() == (1, Fixed64))
-  assert_eq(r.read_double(), -2.5)
-  assert_true(r.read_tag() == (2, Fixed32))
-  assert_eq(r.read_float(), (1.5 : Float))
-  assert_true(r.eof())
-}
-
-///|
-/// Pass frames back and forth, in order, until neither engine has more to say,
-/// without waiting for the call to end: an open stream stops here too.
 fn settle(
   server : @server.H2Server,
   client : @client.H2Client,
@@ -184,12 +217,9 @@ fn settle(
 
 ///|
 test "bidi answers once the client half-closes" {
+  let (tpl, _) = word_template()
   let server = @server.H2Server::new()
-  mount(
-    server,
-    "/w.W/Back",
-    @service.bidi((_ctx, ws : Array[Word]) => ws.rev()),
-  )
+  mount(server, "/w.W/Back", @service.bidi(tpl, (_ctx, ws) => ws.rev()))
   let client = @client.H2Client::new()
   let id = client.open("/w.W/Back")
   let all : Array[@http2.Frame] = []
@@ -205,13 +235,23 @@ test "bidi answers once the client half-closes" {
 
 ///|
 test "bidi_each answers each request as it arrives, then at the end" {
+  let (tpl, f) = word_template()
   let server = @server.H2Server::new()
   mount(
     server,
     "/w.W/Echo",
     @service.bidi_each(
-      (_ctx, w : Word) => [Word::{ text: w.text.to_upper(), }],
-      end=_ctx => [Word::{ text: "bye", }],
+      tpl,
+      (_ctx, w) => {
+        let out = tpl.fresh()
+        out.set(f, @mpreflect.Value::String(w.get(f).string().to_upper()))
+        [out]
+      },
+      end=_ctx => {
+        let bye = tpl.fresh()
+        bye.set(f, @mpreflect.Value::String("bye"))
+        [bye]
+      },
     ),
   )
   let client = @client.H2Client::new()
@@ -233,14 +273,16 @@ test "bidi_each answers each request as it arrives, then at the end" {
 
 ///|
 test "bidi_each answers an error with its status and stops answering" {
+  let (tpl, f) = word_template()
   let server = @server.H2Server::new()
   let seen = []
   mount(
     server,
     "/w.W/Fail",
-    @service.bidi_each(fn(_ctx, w : Word) -> Array[Word] raise {
-      seen.push(w.text)
-      raise @wire.StatusError(InvalidArgument, "no \{w.text}")
+    @service.bidi_each(tpl, fn(_ctx, w) -> Array[@mpdyn.Message] raise {
+      let s = w.get(f).string()
+      seen.push(s)
+      raise @wire.StatusError(InvalidArgument, "no \{s}")
     }),
   )
   let client = @client.H2Client::new()
@@ -256,12 +298,13 @@ test "bidi_each answers an error with its status and stops answering" {
 
 ///|
 test "bidi never reaches the handler when a request does not decode" {
+  let (tpl, _) = word_template()
   let server = @server.H2Server::new()
   let mut reached = false
   mount(
     server,
     "/w.W/Back",
-    @service.bidi((_ctx, ws : Array[Word]) => {
+    @service.bidi(tpl, (_ctx, ws) => {
       reached = true
       ws
     }),

@@ -1,29 +1,69 @@
 // Reflection answers a descriptor set whole: the file a client asked for and everything it
-// imports, so the types in it resolve without a second round trip — and it answers the two
-// extension queries, which a server that declares no extensions answers honestly.
+// imports, so the types in it resolve without a second round trip.
 
 ///|
-/// Two files, the second importing the first: `app.proto` declares a service whose methods
-/// use a message `base.proto` defines.
 fn two_files() -> (
   ReflectionService,
-  @proto.FileDescriptor,
-  @proto.FileDescriptor,
+  @mpreflect.FileDescriptor,
+  @mpreflect.FileDescriptor,
 ) {
-  let base = @proto.FileDescriptor::new("base.proto", "base", messages=[
-    @proto.MessageDescriptor::new("Id", [
-      @proto.FieldDescriptor::new("value", 1, TypeString),
-    ]),
-  ])
-  let app = @proto.FileDescriptor::new(
-    "app.proto",
-    "app",
-    dependencies=["base.proto"],
-    services=[
-      @proto.ServiceDescriptor::{
+  let id_field : @mpdesc.FieldDescriptorProto = {
+    name: "value",
+    number: 1,
+    label: 1,
+    type_code: 9,
+    type_name: None,
+    json_name: None,
+    default_value: None,
+    oneof_index: None,
+    proto3_optional: false,
+    packed_off: false,
+    extendee: None,
+    features: @mpdesc.features_auto,
+    options: [],
+  }
+  let base = @mpdesc.build_file({
+    name: "base.proto",
+    package_name: "base",
+    syntax: "proto3",
+    message_type: [
+      {
+        name: "Id",
+        field: [id_field],
+        nested_type: [],
+        enum_type: [],
+        extension: [],
+        oneof_decl: [],
+        reserved_range: [],
+        reserved_name: [],
+        extension_range: [],
+        map_entry: false,
+        features: @mpdesc.features_auto,
+        options: [],
+      },
+    ],
+    enum_type: [],
+    service: [],
+    extension: [],
+    dependency: [],
+    public_dependency: [],
+    edition: None,
+    features: @mpdesc.features_auto,
+    options: [],
+  }) catch {
+    _ => abort("base.proto failed")
+  }
+  let app = @mpdesc.build_file({
+    name: "app.proto",
+    package_name: "app",
+    syntax: "proto3",
+    message_type: [],
+    enum_type: [],
+    service: [
+      {
         name: "App",
         methods: [
-          @proto.MethodDescriptor::{
+          {
             name: "Lookup",
             input_type: ".base.Id",
             output_type: ".base.Id",
@@ -33,7 +73,15 @@ fn two_files() -> (
         ],
       },
     ],
-  )
+    extension: [],
+    dependency: ["base.proto"],
+    public_dependency: [],
+    edition: None,
+    features: @mpdesc.features_auto,
+    options: [],
+  }) catch {
+    _ => abort("app.proto failed")
+  }
   let refl = ReflectionService::new()
   refl.add_file(base)
   refl.add_file(app)
@@ -48,13 +96,10 @@ test "reflection: a symbol brings its file and every file it imports" {
   )
   match decode_reflection_response(answer) {
     FileDescriptors(protos) => {
-      // The file asked about comes first, then its import: a client that only got the
-      // first could not resolve `.base.Id` in it.
       assert_eq(protos.length(), 2)
-      assert_eq(@proto.FileDescriptor::decode(protos[0]).name, "app.proto")
-      assert_eq(@proto.FileDescriptor::decode(protos[1]).name, "base.proto")
-      // The pair is a closed set: protoc can compile it on its own.
-      assert_eq(@proto.FileDescriptor::decode(protos[0]).name, app.name)
+      assert_eq(@mpdesc.decode_file_proto(protos[0][:]).name, "app.proto")
+      assert_eq(@mpdesc.decode_file_proto(protos[1][:]).name, "base.proto")
+      assert_eq(@mpdesc.decode_file_proto(protos[0][:]).name, app.path)
     }
     _ => abort("no descriptors for app.App")
   }

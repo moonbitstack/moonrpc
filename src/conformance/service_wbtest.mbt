@@ -24,7 +24,7 @@ fn header(name : String, value : String) -> @header.Header {
 ///|
 /// A `Header` message for a definition.
 fn header_message(name : String, value : String) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.string_(1, name)
   w.string_(2, value)
   w.to_bytes()
@@ -33,7 +33,7 @@ fn header_message(name : String, value : String) -> Bytes {
 ///|
 /// A `UnaryResponseDefinition` asking for `data`, a header and a trailer.
 fn unary_definition(data : Bytes) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, header_message("x-answer", "yes"))
   w.bytes_(2, data)
   w.message_(4, header_message("x-trailer", "done"))
@@ -43,7 +43,7 @@ fn unary_definition(data : Bytes) -> Bytes {
 ///|
 /// A `UnaryRequest` carrying `definition`.
 fn wrap_unary_request(definition : Bytes) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, definition)
   w.to_bytes()
 }
@@ -64,11 +64,11 @@ fn payload_of(response : Bytes) -> (Bytes, Array[(String, String)]) {
     None => b""
   }
   let headers : Array[(String, String)] = []
-  let reader = @proto.PbReader::new(info)
+  let reader = @pb.Reader::new(info)
   while !reader.eof() {
     let tag = reader.read_tag() catch { _ => break }
     match tag {
-      (1, @proto.LengthDelim) => {
+      (1, @pb.LengthDelim) => {
         let entry = reader.read_bytes() catch { _ => b"" }
         let name = match field_bytes(entry, 1) {
           Some(b) => @utf8.decode_lossy(b)
@@ -89,11 +89,11 @@ fn payload_of(response : Bytes) -> (Bytes, Array[(String, String)]) {
 ///|
 /// The first length-delimited field numbered `number`.
 fn field_bytes(body : Bytes, number : Int32) -> Bytes? {
-  let reader = @proto.PbReader::new(body)
+  let reader = @pb.Reader::new(body)
   while !reader.eof() {
     let tag = reader.read_tag() catch { _ => break }
     let (at, wire) = tag
-    if at == number && wire == @proto.LengthDelim {
+    if at == number && wire == @pb.LengthDelim {
       return Some(reader.read_bytes() catch { _ => b"" })
     }
     reader.skip(wire) catch {
@@ -140,8 +140,8 @@ test "conformance: a unary call answers the data it was asked for, beside the re
 test "conformance: an error definition fails the call with the code it named" {
   let server = test_server(test_service())
   let definition = {
-    let w = @proto.PbWriter::new()
-    let error = @proto.PbWriter::new()
+    let w = @pb.Writer::new()
+    let error = @pb.Writer::new()
     error.int32(1, 7) // CODE_PERMISSION_DENIED
     error.string_(2, "not allowed")
     w.message_(3, error.to_bytes())
@@ -174,13 +174,13 @@ test "conformance: unimplemented says so" {
 test "conformance: a server stream answers one envelope per message it was asked for" {
   let server = test_server(test_service())
   let definition = {
-    let w = @proto.PbWriter::new()
+    let w = @pb.Writer::new()
     w.bytes_(2, b"one")
     w.bytes_(2, b"two")
     w.to_bytes()
   }
   let request = {
-    let w = @proto.PbWriter::new()
+    let w = @pb.Writer::new()
     w.message_(1, definition)
     w.to_bytes()
   }
@@ -212,8 +212,8 @@ fn parse_json(body : Bytes) -> Json {
 ///|
 /// A `StreamResponseDefinition` carrying only an error.
 fn stream_error_definition(code : Int32, message : String) -> Bytes {
-  let w = @proto.PbWriter::new()
-  let error = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
+  let error = @pb.Writer::new()
   error.int32(1, code)
   error.string_(2, message)
   w.message_(4, error.to_bytes())
@@ -223,7 +223,7 @@ fn stream_error_definition(code : Int32, message : String) -> Bytes {
 ///|
 /// A `BidiStreamRequest` carrying `definition` and no response data.
 fn wrap_bidi_request(definition : Bytes, full_duplex : Bool) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, definition)
   if full_duplex {
     w.bool_(2, true)

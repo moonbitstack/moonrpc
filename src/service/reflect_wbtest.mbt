@@ -44,13 +44,13 @@ fn echo_desc() -> (@mpreflect.MessageDescriptor, @mpreflect.FieldDescriptor) {
 }
 
 ///|
-test "unary_reflect round trips moonproto dynamic message" {
+test "unary round trips moonproto dynamic message" {
   let (desc, field) = echo_desc()
   let template = @mpdyn.Message::new(desc)
   let req = template.fresh()
   req.set(field, @mpreflect.Value::String("hello"))
   let raw = @mpproto.encode(req)
-  let h = unary_reflect(template, (_ctx, m) => {
+  let h = unary(template, (_ctx, m) => {
     let out = template.fresh()
     out.set(field, m.get(field))
     out
@@ -65,10 +65,10 @@ test "unary_reflect round trips moonproto dynamic message" {
 }
 
 ///|
-test "unary_reflect reports INTERNAL on invalid protobuf wire bytes" {
+test "unary reports INTERNAL on invalid protobuf wire bytes" {
   let (desc, _) = echo_desc()
   let template = @mpdyn.Message::new(desc)
-  let h = unary_reflect(template, (_ctx, m) => m)
+  let h = unary(template, (_ctx, m) => m)
   guard h is Unary(f) else { fail("expected Unary handler") }
   let ctx = @stream.RpcContext::empty()
   let _ = f(ctx, b"\x0a\x10hi")
@@ -78,18 +78,18 @@ test "unary_reflect reports INTERNAL on invalid protobuf wire bytes" {
 }
 
 ///|
-test "server_streaming_reflect and client_streaming_reflect and bidi_reflect" {
+test "server_streaming, client_streaming, bidi, and bidi_each over moonproto" {
   let (desc, field) = echo_desc()
   let template = @mpdyn.Message::new(desc)
   let req = template.fresh()
   req.set(field, @mpreflect.Value::String("x"))
   let raw = @mpproto.encode(req)
-  let sh = server_streaming_reflect(template, (_ctx, m) => [m, m])
+  let sh = server_streaming(template, (_ctx, m) => [m, m])
   guard sh is ServerStreaming(sf) else { fail("expected ServerStreaming") }
   let sctx = @stream.RpcContext::empty()
   assert_eq(sf(sctx, raw).length(), 2)
   assert_eq(sctx.status_fail, None)
-  let ch = client_streaming_reflect(template, (_ctx, ms) => ms[0])
+  let ch = client_streaming(template, (_ctx, ms) => ms[0])
   guard ch is ClientStreaming(cf) else { fail("expected ClientStreaming") }
   let cctx = @stream.RpcContext::empty()
   let cout = cf(cctx, [raw, raw])
@@ -97,11 +97,18 @@ test "server_streaming_reflect and client_streaming_reflect and bidi_reflect" {
   let cd = template.fresh()
   @mpproto.decode(cout[:], cd)
   assert_true(cd.get(field) is @mpreflect.Value::String("x"))
-  let bh = bidi_reflect(template, (_ctx, ms) => ms)
+  let bh = bidi(template, (_ctx, ms) => ms)
   guard bh is Bidi(bf) else { fail("expected Bidi") }
   let bctx = @stream.RpcContext::empty()
   let session = bf(bctx)
   assert_eq((session.on_message)(raw).length(), 0)
   assert_eq((session.on_end)().length(), 1)
   assert_eq(bctx.status_fail, None)
+  let eh = bidi_each(template, (_ctx, m) => [m], end=_ctx => [template.fresh()])
+  guard eh is Bidi(ef) else { fail("expected Bidi") }
+  let ectx = @stream.RpcContext::empty()
+  let es = ef(ectx)
+  assert_eq((es.on_message)(raw).length(), 1)
+  assert_eq((es.on_end)().length(), 1)
+  assert_eq(ectx.status_fail, None)
 }

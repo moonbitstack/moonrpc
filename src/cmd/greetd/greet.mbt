@@ -1,45 +1,43 @@
 ///|
-#rpc.enum
+#proto.enum
 pub enum Mood {
   Calm = 0
   Glad = 1
 }
 
 ///|
-#rpc.message
+#proto.message
 pub struct HelloRequest {
-  name : String
-  mood : Mood
+  mut name : String
+  mut mood : Mood
   extras : Map[String, Int64]
 }
 
 ///|
-#rpc.message
+#proto.message
 pub struct HelloReply {
-  message : String
-  mood : Mood
-  total : Int64
-  // What the server saw arrive with the call: the `x-test-*` metadata as `name=value`, and
-  // how much of the caller's deadline was left when the handler ran.
+  mut message : String
+  mut mood : Mood
+  mut total : Int64
   echo_headers : Array[String]
-  deadline_ms : Int64
+  mut deadline_ms : Int64
 }
 
 ///|
-#rpc.message
+#proto.message
 pub struct Upto {
-  n : Int32
+  mut n : Int32
 }
 
 ///|
-#rpc.message
+#proto.message
 pub struct Number {
-  value : Int32
+  mut value : Int32
 }
 
 ///|
 /// A message big enough to need more than one HTTP/2 frame in each direction.
-#rpc.message
+#proto.message
 pub struct Batch {
   values : Array[Int32]
 }
@@ -54,19 +52,17 @@ pub struct Greeter {}
 /// The `google.protobuf.Any` a rich error carries: a `google.protobuf.StringValue` holding
 /// `text`, which is a message every gRPC client's runtime already knows.
 fn string_value_any(text : String) -> Bytes {
-  let inner = @moonrpc.PbWriter::new()
-  inner.string_(1, text)
-  let any = @moonrpc.PbWriter::new()
-  any.string_(1, "type.googleapis.com/google.protobuf.StringValue")
-  any.bytes_(2, inner.to_bytes())
-  any.to_bytes()
+  let inner = @protobuf.StringValue::new()
+  inner.set_value(text)
+  let any = @protobuf.Any::new()
+  any.set_type_url("type.googleapis.com/google.protobuf.StringValue")
+  any.set_value(@proto.encode(inner) catch { _ => b"" })
+  @proto.encode(any) catch {
+    _ => b""
+  }
 }
 
 ///|
-/// An empty name ends the call with `INVALID_ARGUMENT` — and with a detail, so a caller reads
-/// the `grpc-status-details-bin` trailer rather than only the code. The reply also echoes the
-/// `x-test-*` metadata it was called with and the deadline it was given, which is how a
-/// foreign client checks that headers and the timeout survived the trip.
 #rpc.method
 fn Greeter::say_hello(
   self : Greeter,
@@ -119,8 +115,6 @@ fn Greeter::echo(self : Greeter, req : Array[Number]) -> Array[Number] {
 }
 
 ///|
-/// One message in, the same message back. The batch is large enough that both directions need
-/// more than one HTTP/2 frame and a window update, which is what a small echo never tests.
 #rpc.method
 fn Greeter::batch_echo(self : Greeter, req : Batch) -> Batch {
   ignore(self)

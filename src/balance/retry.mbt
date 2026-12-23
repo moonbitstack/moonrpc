@@ -70,10 +70,10 @@ pub fn Throttling::new(tokens~ : Int32, ratio~ : Double) -> Throttling {
 /// token, a success gives back `ratio`, and at or below half the maximum no call is
 /// retried or hedged. Kept in thousandths of a token as gRPC core keeps it, so a
 /// ratio is read to three decimal places and nothing drifts.
-pub struct Throttle {
-  priv max : Int32
-  priv ratio : Int32
-  priv mut count : Int32
+struct Throttle {
+  max : Int32
+  ratio : Int32
+  mut count : Int32
 }
 
 ///|
@@ -167,13 +167,13 @@ fn millis(raw : Bytes) -> Int32? {
 
 ///|
 /// One call's retry state across its attempts.
-pub struct Attempts {
-  priv retry : Retry?
-  priv throttle : Throttle?
-  priv limit : Int32
-  priv mut made : Int32
-  priv mut since_pushback : Int32
-  priv mut transparent : Bool
+struct Attempts {
+  retry : Retry?
+  throttle : Throttle?
+  limit : Int32
+  mut made : Int32
+  mut since_pushback : Int32
+  mut transparent : Bool
 }
 
 ///|

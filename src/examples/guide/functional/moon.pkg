@@ -1,7 +1,8 @@
 // The guide's functional variant: handlers registered as functions on a server.
 import {
-  "moonbitstack/moonrpc",
+  "moonbitstack/moonproto/wire" @pbwire,
   "moonbitstack/moonrpc/examples/guide/harness",
+  "moonbitlang/core/buffer",
 }
 
 pkgtype(kind: "executable")

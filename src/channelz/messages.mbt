@@ -132,7 +132,7 @@ pub fn Socket::empty() -> Socket {
 
 ///|
 fn ChannelRef::to_bytes(self : ChannelRef) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.int64(1, self.id)
   if self.name != "" {
     w.string_(2, self.name)
@@ -142,7 +142,7 @@ fn ChannelRef::to_bytes(self : ChannelRef) -> Bytes {
 
 ///|
 fn SubchannelRef::to_bytes(self : SubchannelRef) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.int64(7, self.id)
   if self.name != "" {
     w.string_(8, self.name)
@@ -152,7 +152,7 @@ fn SubchannelRef::to_bytes(self : SubchannelRef) -> Bytes {
 
 ///|
 fn SocketRef::to_bytes(self : SocketRef) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.int64(3, self.id)
   if self.name != "" {
     w.string_(4, self.name)
@@ -162,7 +162,7 @@ fn SocketRef::to_bytes(self : SocketRef) -> Bytes {
 
 ///|
 fn ServerRef::to_bytes(self : ServerRef) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.int64(5, self.id)
   if self.name != "" {
     w.string_(6, self.name)
@@ -172,7 +172,7 @@ fn ServerRef::to_bytes(self : ServerRef) -> Bytes {
 
 ///|
 fn timestamp_to_bytes(ms : Int64) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.int64(1, ms / 1000L)
   w.int32(2, (ms % 1000L).to_int() * 1_000_000)
   w.to_bytes()
@@ -180,7 +180,7 @@ fn timestamp_to_bytes(ms : Int64) -> Bytes {
 
 ///|
 fn Channel::to_bytes(self : Channel) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, self.reference.to_bytes())
   w.message_(2, self.data_to_bytes())
   for r in self.channel_refs {
@@ -197,8 +197,8 @@ fn Channel::to_bytes(self : Channel) -> Bytes {
 
 ///|
 fn Channel::data_to_bytes(self : Channel) -> Bytes {
-  let w = @proto.PbWriter::new()
-  let state = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
+  let state = @pb.Writer::new()
   state.enum_(1, self.state)
   w.message_(1, state.to_bytes())
   if self.target != "" {
@@ -222,10 +222,10 @@ fn Channel::data_to_bytes(self : Channel) -> Bytes {
 
 ///|
 fn Subchannel::to_bytes(self : Subchannel) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, self.reference.to_bytes())
-  let data = @proto.PbWriter::new()
-  let state = @proto.PbWriter::new()
+  let data = @pb.Writer::new()
+  let state = @pb.Writer::new()
   state.enum_(1, self.state)
   data.message_(1, state.to_bytes())
   if self.target != "" {
@@ -255,9 +255,9 @@ fn Subchannel::to_bytes(self : Subchannel) -> Bytes {
 
 ///|
 fn Server::to_bytes(self : Server) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, self.reference.to_bytes())
-  let data = @proto.PbWriter::new()
+  let data = @pb.Writer::new()
   if self.calls_started != 0L {
     data.int64(2, self.calls_started)
   }
@@ -280,9 +280,9 @@ fn Server::to_bytes(self : Server) -> Bytes {
 
 ///|
 fn Socket::to_bytes(self : Socket) -> Bytes {
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, self.reference.to_bytes())
-  let data = @proto.PbWriter::new()
+  let data = @pb.Writer::new()
   if self.streams_started != 0L {
     data.int64(1, self.streams_started)
   }
@@ -311,13 +311,13 @@ fn Socket::to_bytes(self : Socket) -> Bytes {
 /// keeps an empty address and the port, which is what a name-resolved target looks like.
 fn address_to_bytes(address : String) -> Bytes {
   let (host, port) = split_host_port(address)
-  let tcp = @proto.PbWriter::new()
+  let tcp = @pb.Writer::new()
   match parse_ip_bytes(host) {
     Some(ip) => tcp.bytes_(1, ip)
     None => ()
   }
   tcp.int32(2, port)
-  let w = @proto.PbWriter::new()
+  let w = @pb.Writer::new()
   w.message_(1, tcp.to_bytes())
   w.to_bytes()
 }
@@ -361,8 +361,8 @@ pub(all) struct GetTopChannelsRequest {
 }
 
 ///|
-pub impl @proto.Message for GetTopChannelsRequest with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetTopChannelsRequest::encode(self : GetTopChannelsRequest) -> Bytes {
+  let w = @pb.Writer::new()
   if self.start_channel_id != 0L {
     w.int64(1, self.start_channel_id)
   }
@@ -373,8 +373,10 @@ pub impl @proto.Message for GetTopChannelsRequest with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetTopChannelsRequest with fn decode(b) {
-  let r = @proto.PbReader::new(b)
+pub fn GetTopChannelsRequest::decode(
+  b : Bytes,
+) -> GetTopChannelsRequest raise @mpwire.Refused {
+  let r = @pb.Reader::new(b)
   let start : Ref[Int64] = Ref(0L)
   let max : Ref[Int64] = Ref(0L)
   while !r.eof() {
@@ -394,8 +396,8 @@ pub(all) struct GetServersRequest {
 }
 
 ///|
-pub impl @proto.Message for GetServersRequest with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetServersRequest::encode(self : GetServersRequest) -> Bytes {
+  let w = @pb.Writer::new()
   if self.start_server_id != 0L {
     w.int64(1, self.start_server_id)
   }
@@ -406,8 +408,10 @@ pub impl @proto.Message for GetServersRequest with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetServersRequest with fn decode(b) {
-  let r = @proto.PbReader::new(b)
+pub fn GetServersRequest::decode(
+  b : Bytes,
+) -> GetServersRequest raise @mpwire.Refused {
+  let r = @pb.Reader::new(b)
   let start : Ref[Int64] = Ref(0L)
   let max : Ref[Int64] = Ref(0L)
   while !r.eof() {
@@ -426,8 +430,8 @@ pub(all) struct GetServerRequest {
 }
 
 ///|
-pub impl @proto.Message for GetServerRequest with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetServerRequest::encode(self : GetServerRequest) -> Bytes {
+  let w = @pb.Writer::new()
   if self.server_id != 0L {
     w.int64(1, self.server_id)
   }
@@ -435,8 +439,10 @@ pub impl @proto.Message for GetServerRequest with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetServerRequest with fn decode(b) {
-  let r = @proto.PbReader::new(b)
+pub fn GetServerRequest::decode(
+  b : Bytes,
+) -> GetServerRequest raise @mpwire.Refused {
+  let r = @pb.Reader::new(b)
   let id : Ref[Int64] = Ref(0L)
   while !r.eof() {
     match r.read_tag() {
@@ -455,8 +461,8 @@ pub(all) struct GetServerSocketsRequest {
 }
 
 ///|
-pub impl @proto.Message for GetServerSocketsRequest with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetServerSocketsRequest::encode(self : GetServerSocketsRequest) -> Bytes {
+  let w = @pb.Writer::new()
   if self.server_id != 0L {
     w.int64(1, self.server_id)
   }
@@ -470,8 +476,10 @@ pub impl @proto.Message for GetServerSocketsRequest with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetServerSocketsRequest with fn decode(b) {
-  let r = @proto.PbReader::new(b)
+pub fn GetServerSocketsRequest::decode(
+  b : Bytes,
+) -> GetServerSocketsRequest raise @mpwire.Refused {
+  let r = @pb.Reader::new(b)
   let server : Ref[Int64] = Ref(0L)
   let start : Ref[Int64] = Ref(0L)
   let max : Ref[Int64] = Ref(0L)
@@ -492,8 +500,8 @@ pub(all) struct GetChannelRequest {
 }
 
 ///|
-pub impl @proto.Message for GetChannelRequest with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetChannelRequest::encode(self : GetChannelRequest) -> Bytes {
+  let w = @pb.Writer::new()
   if self.channel_id != 0L {
     w.int64(1, self.channel_id)
   }
@@ -501,8 +509,10 @@ pub impl @proto.Message for GetChannelRequest with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetChannelRequest with fn decode(b) {
-  let r = @proto.PbReader::new(b)
+pub fn GetChannelRequest::decode(
+  b : Bytes,
+) -> GetChannelRequest raise @mpwire.Refused {
+  let r = @pb.Reader::new(b)
   let id : Ref[Int64] = Ref(0L)
   while !r.eof() {
     match r.read_tag() {
@@ -519,8 +529,8 @@ pub(all) struct GetSubchannelRequest {
 }
 
 ///|
-pub impl @proto.Message for GetSubchannelRequest with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetSubchannelRequest::encode(self : GetSubchannelRequest) -> Bytes {
+  let w = @pb.Writer::new()
   if self.subchannel_id != 0L {
     w.int64(1, self.subchannel_id)
   }
@@ -528,8 +538,10 @@ pub impl @proto.Message for GetSubchannelRequest with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetSubchannelRequest with fn decode(b) {
-  let r = @proto.PbReader::new(b)
+pub fn GetSubchannelRequest::decode(
+  b : Bytes,
+) -> GetSubchannelRequest raise @mpwire.Refused {
+  let r = @pb.Reader::new(b)
   let id : Ref[Int64] = Ref(0L)
   while !r.eof() {
     match r.read_tag() {
@@ -547,8 +559,8 @@ pub(all) struct GetSocketRequest {
 }
 
 ///|
-pub impl @proto.Message for GetSocketRequest with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetSocketRequest::encode(self : GetSocketRequest) -> Bytes {
+  let w = @pb.Writer::new()
   if self.socket_id != 0L {
     w.int64(1, self.socket_id)
   }
@@ -559,8 +571,10 @@ pub impl @proto.Message for GetSocketRequest with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetSocketRequest with fn decode(b) {
-  let r = @proto.PbReader::new(b)
+pub fn GetSocketRequest::decode(
+  b : Bytes,
+) -> GetSocketRequest raise @mpwire.Refused {
+  let r = @pb.Reader::new(b)
   let id : Ref[Int64] = Ref(0L)
   let summary : Ref[Bool] = Ref(false)
   while !r.eof() {
@@ -582,8 +596,8 @@ pub(all) struct GetTopChannelsResponse {
 }
 
 ///|
-pub impl @proto.Message for GetTopChannelsResponse with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetTopChannelsResponse::encode(self : GetTopChannelsResponse) -> Bytes {
+  let w = @pb.Writer::new()
   for c in self.channel {
     w.message_(1, c.to_bytes())
   }
@@ -594,7 +608,7 @@ pub impl @proto.Message for GetTopChannelsResponse with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetTopChannelsResponse with fn decode(_b) {
+pub fn GetTopChannelsResponse::decode(_b : Bytes) -> GetTopChannelsResponse {
   { channel: [], is_end: false, }
 }
 
@@ -605,8 +619,8 @@ pub(all) struct GetServersResponse {
 }
 
 ///|
-pub impl @proto.Message for GetServersResponse with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetServersResponse::encode(self : GetServersResponse) -> Bytes {
+  let w = @pb.Writer::new()
   for s in self.server {
     w.message_(1, s.to_bytes())
   }
@@ -617,7 +631,7 @@ pub impl @proto.Message for GetServersResponse with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetServersResponse with fn decode(_b) {
+pub fn GetServersResponse::decode(_b : Bytes) -> GetServersResponse {
   { server: [], is_end: false, }
 }
 
@@ -627,14 +641,14 @@ pub(all) struct GetServerResponse {
 }
 
 ///|
-pub impl @proto.Message for GetServerResponse with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetServerResponse::encode(self : GetServerResponse) -> Bytes {
+  let w = @pb.Writer::new()
   w.message_(1, self.server.to_bytes())
   w.to_bytes()
 }
 
 ///|
-pub impl @proto.Message for GetServerResponse with fn decode(_b) {
+pub fn GetServerResponse::decode(_b : Bytes) -> GetServerResponse {
   { server: Server::empty(), }
 }
 
@@ -645,8 +659,10 @@ pub(all) struct GetServerSocketsResponse {
 }
 
 ///|
-pub impl @proto.Message for GetServerSocketsResponse with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetServerSocketsResponse::encode(
+  self : GetServerSocketsResponse,
+) -> Bytes {
+  let w = @pb.Writer::new()
   for s in self.socket_ref {
     w.message_(1, s.to_bytes())
   }
@@ -657,7 +673,7 @@ pub impl @proto.Message for GetServerSocketsResponse with fn encode(self) {
 }
 
 ///|
-pub impl @proto.Message for GetServerSocketsResponse with fn decode(_b) {
+pub fn GetServerSocketsResponse::decode(_b : Bytes) -> GetServerSocketsResponse {
   { socket_ref: [], is_end: false, }
 }
 
@@ -667,14 +683,14 @@ pub(all) struct GetChannelResponse {
 }
 
 ///|
-pub impl @proto.Message for GetChannelResponse with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetChannelResponse::encode(self : GetChannelResponse) -> Bytes {
+  let w = @pb.Writer::new()
   w.message_(1, self.channel.to_bytes())
   w.to_bytes()
 }
 
 ///|
-pub impl @proto.Message for GetChannelResponse with fn decode(_b) {
+pub fn GetChannelResponse::decode(_b : Bytes) -> GetChannelResponse {
   { channel: Channel::empty(), }
 }
 
@@ -684,14 +700,14 @@ pub(all) struct GetSubchannelResponse {
 }
 
 ///|
-pub impl @proto.Message for GetSubchannelResponse with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetSubchannelResponse::encode(self : GetSubchannelResponse) -> Bytes {
+  let w = @pb.Writer::new()
   w.message_(1, self.subchannel.to_bytes())
   w.to_bytes()
 }
 
 ///|
-pub impl @proto.Message for GetSubchannelResponse with fn decode(_b) {
+pub fn GetSubchannelResponse::decode(_b : Bytes) -> GetSubchannelResponse {
   { subchannel: Subchannel::empty(), }
 }
 
@@ -701,55 +717,13 @@ pub(all) struct GetSocketResponse {
 }
 
 ///|
-pub impl @proto.Message for GetSocketResponse with fn encode(self) {
-  let w = @proto.PbWriter::new()
+pub fn GetSocketResponse::encode(self : GetSocketResponse) -> Bytes {
+  let w = @pb.Writer::new()
   w.message_(1, self.socket.to_bytes())
   w.to_bytes()
 }
 
 ///|
-pub impl @proto.Message for GetSocketResponse with fn decode(_b) {
+pub fn GetSocketResponse::decode(_b : Bytes) -> GetSocketResponse {
   { socket: Socket::empty(), }
 }
-
-///|
-pub extend GetTopChannelsRequest with @proto.Message::{encode, decode}
-
-///|
-pub extend GetServersRequest with @proto.Message::{encode, decode}
-
-///|
-pub extend GetServerRequest with @proto.Message::{encode, decode}
-
-///|
-pub extend GetServerSocketsRequest with @proto.Message::{encode, decode}
-
-///|
-pub extend GetChannelRequest with @proto.Message::{encode, decode}
-
-///|
-pub extend GetSubchannelRequest with @proto.Message::{encode, decode}
-
-///|
-pub extend GetSocketRequest with @proto.Message::{encode, decode}
-
-///|
-pub extend GetTopChannelsResponse with @proto.Message::{encode, decode}
-
-///|
-pub extend GetServersResponse with @proto.Message::{encode, decode}
-
-///|
-pub extend GetServerResponse with @proto.Message::{encode, decode}
-
-///|
-pub extend GetServerSocketsResponse with @proto.Message::{encode, decode}
-
-///|
-pub extend GetChannelResponse with @proto.Message::{encode, decode}
-
-///|
-pub extend GetSubchannelResponse with @proto.Message::{encode, decode}
-
-///|
-pub extend GetSocketResponse with @proto.Message::{encode, decode}
