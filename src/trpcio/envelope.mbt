@@ -429,75 +429,11 @@ pub fn batch_request_of(calls : Array[Call], get~ : Bool = false) -> Request {
 /// Percent-encode what a query parameter cannot carry literally. tRPC's own client uses
 /// `encodeURIComponent`, which leaves `A-Za-z0-9-_.!~*'()` alone and escapes the rest.
 pub fn percent_encode(text : String) -> String {
-  let bytes = @utf8.encode(text)
-  let out = StringBuilder()
-  for byte in bytes {
-    let value = byte.to_int()
-    let plain = (value >= 0x41 && value <= 0x5A) ||
-      (value >= 0x61 && value <= 0x7A) ||
-      (value >= 0x30 && value <= 0x39) ||
-      value == 0x2D ||
-      value == 0x5F ||
-      value == 0x2E ||
-      value == 0x21 ||
-      value == 0x7E ||
-      value == 0x2A ||
-      value == 0x27 ||
-      value == 0x28 ||
-      value == 0x29
-    if plain {
-      out.write_char(byte.to_char())
-    } else {
-      out.write_string("%")
-      out.write_string(hex_of(value / 16))
-      out.write_string(hex_of(value % 16))
-    }
-  }
-  out.to_string()
-}
-
-///|
-fn hex_of(nibble : Int32) -> String {
-  let digits = "0123456789ABCDEF"
-  digits[nibble:nibble + 1].to_owned()
+  @moonurl.escape_text(text[:], kind=@moonurl.Bare, spare="-_.!~*'()")
 }
 
 ///|
 /// Percent-decode a query parameter.
 pub fn percent_decode(text : String) -> String {
-  let bytes = @utf8.encode(text)
-  let out = Buffer()
-  let mut at = 0
-  while at < bytes.length() {
-    if bytes[at] == b'%' && at + 2 < bytes.length() {
-      let hi = hex_value(bytes[at + 1].to_int())
-      let lo = hex_value(bytes[at + 2].to_int())
-      if hi >= 0 && lo >= 0 {
-        out.write_byte((hi * 16 + lo).to_byte())
-        at = at + 3
-        continue
-      }
-    }
-    // `+` is a space in a query string, the way `application/x-www-form-urlencoded` reads it.
-    if bytes[at] == b'+' {
-      out.write_byte(b' ')
-    } else {
-      out.write_byte(bytes[at])
-    }
-    at = at + 1
-  }
-  @utf8.decode_lossy(out.to_bytes())
-}
-
-///|
-fn hex_value(value : Int32) -> Int32 {
-  if value >= 0x30 && value <= 0x39 {
-    value - 0x30
-  } else if value >= 0x61 && value <= 0x66 {
-    value - 0x61 + 10
-  } else if value >= 0x41 && value <= 0x46 {
-    value - 0x41 + 10
-  } else {
-    -1
-  }
+  @moonurl.unescape_text(text.replace_all(old="+", new="%20")[:])
 }

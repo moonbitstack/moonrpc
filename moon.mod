@@ -1,6 +1,6 @@
 name = "moonbitstack/moonrpc"
 
-version = "0.25.0"
+version = "0.25.1"
 
 readme = "README.md"
 
@@ -63,7 +63,7 @@ description = "gRPC for MoonBit."
 
 import {
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moondns@0.1.3",
+  "moonbitstack/moondns@0.2.0",
   "moonbitstack/moonbase@0.7.0",
   "moonbitstack/moonjson@0.6.0",
   "moonbitstack/moonproto@0.4.1",
@@ -75,17 +75,17 @@ import {
   "moonbitstack/moonward@0.4.0",
   "moonbitstack/moonast@0.4.0",
   "moonbitlang/parser@0.4.9",
-  "moonbitstack/moonnet@0.4.3",
-  "moonbitstack/moontls@0.10.9",
-  "moonbitstack/mooncred@0.9.3",
-  "moonbitstack/mooncrypt@0.5.5",
-  "moonbitstack/moonseed@0.2.2",
-  "moonbitstack/moonasgi@0.15.0",
-  "moonbitstack/moondi@0.1.1",
-  "moonbitstack/moontest@0.1.3",
-  "moonbitstack/moonglob@0.1.1",
-  "moonbitstack/moonlog@0.5.4",
-  "moonbitstack/moonip@0.2.3",
+  "moonbitstack/moonnet@0.5.0",
+  "moonbitstack/moontls@0.11.0",
+  "moonbitstack/mooncred@0.10.0",
+  "moonbitstack/mooncrypt@0.7.0",
+  "moonbitstack/moonseed@0.3.0",
+  "moonbitstack/moonasgi@0.15.1",
+  "moonbitstack/moondi@0.2.0",
+  "moonbitstack/moontest@0.2.0",
+  "moonbitstack/moonglob@0.2.0",
+  "moonbitstack/moonlog@0.6.0",
+  "moonbitstack/moonip@0.3.0",
 }
 
 source = "src"
