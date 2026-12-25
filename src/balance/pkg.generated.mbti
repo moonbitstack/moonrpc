@@ -6,6 +6,7 @@ import {
   "moonbitstack/moondate",
   "moonbitstack/moonhttp/header",
   "moonbitstack/moonjson",
+  "moonbitstack/moonpool",
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moonward",
 }
@@ -49,14 +50,23 @@ pub fn Backoff::new(initial? : @moondate.Span, max? : @moondate.Span, factor? : 
 pub struct ConnectionPool {
   order : Array[String]
   subconns : Map[String, SubConn]
+  pools : Map[String, @moonpool.Pool[Int32]]
+  limits : @moonpool.Limits
   policy : LbPolicy
   mut cursor : Int32
 }
+pub fn ConnectionPool::acquire_slot(Self, String, Int64) -> @moonpool.Taken[Int32]?
 pub fn ConnectionPool::add(Self, String) -> Bool
+pub fn ConnectionPool::drop_slot(Self, String, Int32) -> Unit
+pub fn ConnectionPool::evict_idle(Self, Int64) -> Map[String, Array[Int32]]
 pub fn ConnectionPool::new(Array[String], policy? : LbPolicy) -> Self
 pub fn ConnectionPool::pick(Self) -> String?
+pub fn ConnectionPool::pool_books(Self, String) -> @moonpool.Books?
 pub fn ConnectionPool::ready_addresses(Self) -> Array[String]
+pub fn ConnectionPool::register_slot(Self, String, Int32, Int64) -> Bool
+pub fn ConnectionPool::release_slot(Self, String, Int32, Int64) -> Bool
 pub fn ConnectionPool::subconn(Self, String) -> SubConn?
+pub fn ConnectionPool::with_limits(Array[String], @moonpool.Limits, policy? : LbPolicy) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ConnectivityState {
