@@ -37,7 +37,7 @@ pub fn ServiceConfig::empty() -> ServiceConfig {
 pub fn ServiceConfig::parse(
   text : String,
 ) -> ServiceConfig raise @moonjson.Refused {
-  ServiceConfig::of_json(@moonjson.loads(text[:], @moonjson.strict))
+  ServiceConfig::of_json(@moonjson.loads(text[:], flavor=@moonjson.strict))
 }
 
 ///|

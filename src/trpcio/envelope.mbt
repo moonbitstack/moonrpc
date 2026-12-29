@@ -320,7 +320,9 @@ fn outcome_of_json(value : Json) -> Outcome {
 /// a batch of one looks like. What the shape cannot excuse is the count: one call has one
 /// answer, and two is not it.
 pub fn decode_reply(body : String, batch~ : Bool) -> Array[Outcome]? {
-  let value = @moonjson.loads(body, @moonjson.strict) catch { _ => return None }
+  let value = @moonjson.loads(body, flavor=@moonjson.strict) catch {
+    _ => return None
+  }
   // A batch answered with one object is a batch of one, and a single call answered with an
   // array is the same thing read the other way, so the shape does not decide the meaning.
   match value {
@@ -341,7 +343,9 @@ pub fn decode_inputs(body : String, batch~ : Bool) -> Array[Json?]? {
   if body.length() == 0 {
     return Some(if batch { [] } else { [None] })
   }
-  let value = @moonjson.loads(body, @moonjson.strict) catch { _ => return None }
+  let value = @moonjson.loads(body, flavor=@moonjson.strict) catch {
+    _ => return None
+  }
   if !batch {
     return Some([Some(value)])
   }

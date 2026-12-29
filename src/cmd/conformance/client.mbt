@@ -737,7 +737,7 @@ fn split_response(
       }
       let value = @moonjson.loads(
         @utf8.decode_lossy(message)[:],
-        @moonjson.strict,
+        flavor=@moonjson.strict,
       ) catch {
         _ => raise @wire.StatusError(Internal, "the reply is not JSON")
       }

@@ -360,7 +360,10 @@ fn trailers_of_end(
   } else {
     envelope.payload
   }
-  let value = @moonjson.loads(@utf8.decode_lossy(payload)[:], @moonjson.strict) catch {
+  let value = @moonjson.loads(
+    @utf8.decode_lossy(payload)[:],
+    flavor=@moonjson.strict,
+  ) catch {
     _ => Json::null()
   }
   match value {
@@ -421,7 +424,7 @@ fn finish_stream(
     if @utf8.decode_lossy(trailer.name).to_lower() == "connect-error" {
       let value = @moonjson.loads(
         @utf8.decode_lossy(trailer.value)[:],
-        @moonjson.strict,
+        flavor=@moonjson.strict,
       ) catch {
         _ => Json::null()
       }
@@ -720,7 +723,10 @@ fn failure_of(
     Some(bytes) => bytes
     None => body
   }
-  let value = @moonjson.loads(@utf8.decode_lossy(plain)[:], @moonjson.strict) catch {
+  let value = @moonjson.loads(
+    @utf8.decode_lossy(plain)[:],
+    flavor=@moonjson.strict,
+  ) catch {
     _ => Json::null()
   }
   // A body with a missing, null or unrecognized code is not a well-formed error. The HTTP

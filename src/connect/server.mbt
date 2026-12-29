@@ -185,7 +185,10 @@ fn Server::decode_message(
       if body.length() == 0 {
         return b""
       }
-      let value = @moonjson.loads(@utf8.decode_lossy(body)[:], @moonjson.strict) catch {
+      let value = @moonjson.loads(
+        @utf8.decode_lossy(body)[:],
+        flavor=@moonjson.strict,
+      ) catch {
         _ => raise @wire.StatusError(Internal, "the request body is not JSON")
       }
       self.schema.to_bytes(name, value) catch {
