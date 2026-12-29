@@ -1,0 +1,79 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonrpc/web"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonhttp/header",
+  "moonbitstack/moonrpc/balance",
+  "moonbitstack/moonrpc/client",
+  "moonbitstack/moonrpc/stream",
+  "moonbitstack/moonrpc/wire",
+}
+
+// Values
+pub fn decode_body(Bytes, WebFormat) -> Bytes?
+
+pub fn decode_frames(Bytes) -> Array[WebFrame]
+
+pub fn decode_reply(Bytes, WebFormat) -> WebReply
+
+pub fn encode_body(Bytes, WebFormat) -> Bytes
+
+pub fn encode_data_frame(Bytes, compressed? : Bool) -> Bytes
+
+pub fn encode_request(Array[Bytes], WebFormat) -> Bytes
+
+pub fn encode_trailer_frame(Array[(String, String)]) -> Bytes
+
+pub fn request_headers(WebFormat, extra? : Array[@header.Header]) -> Array[@header.Header]
+
+// Errors
+
+// Types and methods
+pub struct LocalWebCaller {
+  server : WebServer
+  format : WebFormat
+}
+pub fn LocalWebCaller::new(WebServer, format? : WebFormat) -> Self
+pub impl @client.Caller for LocalWebCaller
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WebFormat {
+  Proto
+  Json
+  TextProto
+  TextJson
+}
+pub fn WebFormat::content_type(Self) -> String
+pub fn WebFormat::is_json(Self) -> Bool
+pub fn WebFormat::is_text(Self) -> Bool
+pub fn WebFormat::of_content_type(StringView) -> Self?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WebFrame {
+  Data(compressed~ : Bool, payload~ : Bytes)
+  Trailer(Array[(String, String)])
+}
+
+pub(all) struct WebReply {
+  messages : Array[Bytes]
+  trailers : Array[(String, String)]
+  status : @wire.Status
+  message : String
+}
+pub fn WebReply::to_call_reply(Self) -> @client.CallReply
+
+pub struct WebServer {
+  handlers : Map[String, @stream.Handler]
+  compressors : @wire.CompressorRegistry
+  max_recv : Int32
+}
+pub fn WebServer::handle(Self, String, @stream.Handler) -> Unit
+pub fn WebServer::has_route(Self, String) -> Bool
+pub fn WebServer::new(max_recv? : Int32, compressors? : @wire.CompressorRegistry) -> Self
+pub fn WebServer::serve(Self, String, Array[@header.Header], Bytes) -> (Int32, Array[@header.Header], Bytes)
+pub impl @stream.Registrar for WebServer
+
+// Type aliases
+
+// Traits

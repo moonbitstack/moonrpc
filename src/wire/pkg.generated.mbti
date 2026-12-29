@@ -12,11 +12,19 @@ pub let accept_encodings : String
 
 pub fn decode_message(Bytes) -> (Bool, Bytes)?
 
+pub fn decode_zstd_guarded(BytesView, limit? : Int32) -> Bytes?
+
 pub let default_max_frame_size : Int32
 
 pub let default_window_size : Int32
 
 pub fn encode_message(Bytes, compressed? : Bool) -> Bytes
+
+pub fn extract_trace_context(Array[@header.Header]) -> TraceContext?
+
+pub fn format_timeout_ms(Int64) -> String
+
+pub fn inject_trace_context(Array[@header.Header], TraceContext) -> Unit
 
 pub fn is_binary_metadata(Bytes) -> Bool
 
@@ -31,6 +39,10 @@ pub fn metadata_value_from_wire(Bytes, Bytes) -> Bytes
 pub fn metadata_value_to_wire(Bytes, Bytes) -> Bytes
 
 pub fn negotiated(Encoding, BytesView) -> Encoding
+
+pub fn propagate_deadline(Deadline?, Int64?, Int64) -> Deadline?
+
+pub fn remaining_budget_ms(Int64, Int64) -> Int64
 
 pub let server_keepalive : ServerKeepalive
 
@@ -47,16 +59,42 @@ pub impl Show for StatusError
 pub impl @moonward.ErrorClassified for StatusError
 
 // Types and methods
+pub struct CompressorRegistry {
+  items : Map[String, &Compressor]
+}
+pub fn CompressorRegistry::accept_header(Self) -> String
+pub fn CompressorRegistry::compress(Self, String, BytesView) -> Bytes?
+pub fn CompressorRegistry::decompress(Self, String, BytesView, limit? : Int32) -> Bytes?
+pub fn CompressorRegistry::defaults() -> Self
+pub fn CompressorRegistry::get(Self, String) -> &Compressor?
+pub fn CompressorRegistry::names(Self) -> Array[String]
+pub fn CompressorRegistry::new() -> Self
+pub fn CompressorRegistry::register(Self, &Compressor) -> Unit
+
 pub(all) enum ConnStats {
   ConnBegin
   ConnEnd
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct Deadline {
+  at_ms : Int64
+}
+pub fn Deadline::after(Int64, Int64) -> Self
+pub fn Deadline::at(Int64) -> Self
+pub fn Deadline::expired(Self, Int64) -> Bool
+pub fn Deadline::remaining_ms(Self, Int64) -> Int64
+
+pub struct DeflateCompressor {
+}
+pub impl Compressor for DeflateCompressor
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Encoding {
   Identity
   Gzip
   Deflate
+  Zstd
 }
 pub fn Encoding::accepted(Self, BytesView) -> Bool
 pub fn Encoding::code(Self) -> String
@@ -66,6 +104,14 @@ pub fn Encoding::equal(Self, Self) -> Bool
 pub fn Encoding::not_equal(Self, Self) -> Bool
 pub fn Encoding::of(BytesView) -> Self?
 pub fn Encoding::to_repr(Self) -> @debug.Repr
+
+pub struct GzipCompressor {
+}
+pub impl Compressor for GzipCompressor
+
+pub struct IdentityCompressor {
+}
+pub impl Compressor for IdentityCompressor
 
 pub struct Keepalive {
   keepalive_time : Int64
@@ -86,6 +132,12 @@ pub(all) struct Method {
   name : String
 }
 pub fn Method::path(Self) -> String
+
+pub struct NoopObserver {
+  unit : Unit
+}
+pub fn NoopObserver::new() -> Self
+pub impl RpcObserver for NoopObserver
 
 pub(all) struct PingGuard {
   min_interval : Int64
@@ -153,6 +205,46 @@ pub fn Status::not_equal(Self, Self) -> Bool
 pub fn Status::of(Int32) -> Self
 pub fn Status::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
+pub(all) struct TraceContext {
+  trace_id : String
+  span_id : String
+  flags : Byte
+  tracestate : String?
+}
+pub fn TraceContext::new(String, String, flags? : Byte, tracestate? : String?) -> Self
+pub fn TraceContext::parse(StringView, tracestate? : String?) -> Self?
+pub fn TraceContext::sampled(Self) -> Bool
+pub fn TraceContext::to_traceparent(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TraceEvent {
+  method_path : String
+  protocol : String
+  is_client : Bool
+  status : Status
+  send_bytes : Int64
+  recv_bytes : Int64
+  duration_ms : Int64
+  trace : TraceContext?
+}
+
+pub struct ZstdCompressor {
+  level : Int32
+}
+pub fn ZstdCompressor::new(level? : Int32) -> Self
+pub impl Compressor for ZstdCompressor
+
 // Type aliases
 
 // Traits
+pub(open) trait Compressor {
+  fn name(Self) -> String
+  fn compress(Self, BytesView) -> Bytes
+  fn decompress(Self, BytesView, limit~ : Int32) -> Bytes?
+}
+
+pub(open) trait RpcObserver {
+  fn on_start(Self, String, String, Bool, TraceContext?) -> Unit
+  fn on_end(Self, TraceEvent) -> Unit
+}

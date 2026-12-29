@@ -8,6 +8,7 @@ import {
   "moonbitstack/moonjson",
   "moonbitstack/moonpool",
   "moonbitstack/moonrpc/wire",
+  "moonbitstack/moonsd",
   "moonbitstack/moonward",
 }
 
@@ -21,6 +22,8 @@ pub fn dns_encode_query(Int32, String, Int32) -> Bytes
 pub let dns_type_a : Int32
 
 pub let dns_type_aaaa : Int32
+
+pub fn endpoint_from_sd(@moonsd.Endpoint) -> Endpoint
 
 pub let hedging : Hedging
 
@@ -80,6 +83,15 @@ pub fn ConnectivityState::equal(Self, Self) -> Bool
 pub fn ConnectivityState::not_equal(Self, Self) -> Bool
 pub fn ConnectivityState::to_repr(Self) -> @debug.Repr
 
+pub struct ConsistentHashPicker {
+  table_size : Int32
+  mut cached_nodes : Array[String]
+  mut table : Array[Int32]
+  mut fallback_cursor : Int32
+}
+pub fn ConsistentHashPicker::new(table_size? : Int32) -> Self
+pub impl Picker for ConsistentHashPicker
+
 #derive(Eq, @debug.Debug)
 pub(all) struct DnsRecord {
   name : String
@@ -91,6 +103,12 @@ pub fn DnsRecord::equal(Self, Self) -> Bool
 pub fn DnsRecord::not_equal(Self, Self) -> Bool
 pub fn DnsRecord::to_repr(Self) -> @debug.Repr
 
+pub struct DnsResolver {
+  lookup : (String) -> Array[String]
+}
+pub fn DnsResolver::new((String) -> Array[String]) -> Self
+pub impl NameResolver for DnsResolver
+
 #derive(Eq, @debug.Debug)
 pub(all) struct DnsResponse {
   id : Int32
@@ -101,6 +119,14 @@ pub fn DnsResponse::addresses(Self) -> Array[String]
 pub fn DnsResponse::equal(Self, Self) -> Bool
 pub fn DnsResponse::not_equal(Self, Self) -> Bool
 pub fn DnsResponse::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Endpoint {
+  address : String
+  weight : Int32
+  metadata : Map[String, String]
+}
+pub fn Endpoint::new(String, weight? : Int32, metadata? : Map[String, String]) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Hedging {
@@ -143,6 +169,56 @@ pub(all) struct MethodConfig {
 }
 pub fn MethodConfig::timeout_millis(Self) -> Int32?
 
+pub struct MoonsdResolver {
+  view : @moonsd.View
+}
+pub fn MoonsdResolver::apply_update(Self, @moonsd.Update) -> Bool
+pub fn MoonsdResolver::new(@moonsd.View) -> Self
+pub impl NameResolver for MoonsdResolver
+
+pub struct OutlierDetector {
+  breakers : Map[String, @moonward.Breaker]
+  sre : @moonward.Sre
+}
+pub fn OutlierDetector::allow(Self, String, Int64, rand? : Double) -> Bool
+pub fn OutlierDetector::drop_ratio(Self, String, Int64) -> Double
+pub fn OutlierDetector::new(sre? : @moonward.Sre) -> Self
+pub fn OutlierDetector::record(Self, String, Bool, Int64) -> Unit
+
+pub struct P2cPicker {
+  stats : Map[String, PeakEwma]
+  decay_ms : Double
+  mut seed : Int64
+}
+pub fn P2cPicker::new(decay_ms? : Double, seed? : Int64) -> Self
+pub impl Picker for P2cPicker
+
+pub struct PeakEwma {
+  decay_ms : Double
+  mut ewma_ms : Double
+  mut inflight : Int32
+  mut last_ts_ms : Int64
+  mut failures : Int32
+}
+pub fn PeakEwma::begin(Self) -> Unit
+pub fn PeakEwma::new(decay_ms? : Double, initial_ms? : Double) -> Self
+pub fn PeakEwma::observe(Self, Int64, Bool, Int64) -> Unit
+pub fn PeakEwma::score(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PickContext {
+  path : String
+  hash_key : String?
+  now_ms : Int64
+}
+pub fn PickContext::new(String, hash_key? : String?, now_ms? : Int64) -> Self
+
+pub struct PickFirstPicker {
+  unit : Unit
+}
+pub fn PickFirstPicker::new() -> Self
+pub impl Picker for PickFirstPicker
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Pushback {
   Absent
@@ -175,6 +251,12 @@ pub fn Retry::new(attempts? : Int32, base? : @moondate.Span, cap? : @moondate.Sp
 pub fn Retry::not_equal(Self, Self) -> Bool
 pub fn Retry::to_repr(Self) -> @debug.Repr
 
+pub struct RoundRobinPicker {
+  mut cursor : Int32
+}
+pub fn RoundRobinPicker::new() -> Self
+pub impl Picker for RoundRobinPicker
+
 pub(all) struct ServiceConfig {
   methods : Array[MethodConfig]
   load_balancing : LbPolicy?
@@ -183,6 +265,12 @@ pub(all) struct ServiceConfig {
 pub fn ServiceConfig::empty() -> Self
 pub fn ServiceConfig::for_method(Self, String) -> MethodConfig?
 pub fn ServiceConfig::parse(String) -> Self raise @moonjson.Refused
+
+pub struct StaticResolver {
+  unit : Unit
+}
+pub fn StaticResolver::new() -> Self
+pub impl NameResolver for StaticResolver
 
 pub struct SubConn {
   address : String
@@ -213,6 +301,21 @@ pub fn Throttling::new(tokens~ : Int32, ratio~ : Double) -> Self
 pub fn Throttling::not_equal(Self, Self) -> Bool
 pub fn Throttling::to_repr(Self) -> @debug.Repr
 
+pub struct UnixResolver {
+  unit : Unit
+}
+pub fn UnixResolver::new() -> Self
+pub impl NameResolver for UnixResolver
+
 // Type aliases
 
 // Traits
+pub(open) trait NameResolver {
+  fn scheme(Self) -> String
+  fn resolve_target(Self, String) -> Array[Endpoint]
+}
+
+pub(open) trait Picker {
+  fn pick(Self, ArrayView[String], PickContext) -> String?
+  fn report(Self, String, Int64, Bool, Int64) -> Unit
+}

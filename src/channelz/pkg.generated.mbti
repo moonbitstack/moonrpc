@@ -2,6 +2,7 @@
 package "moonbitstack/moonrpc/channelz"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonproto/reflect",
   "moonbitstack/moonproto/wire",
   "moonbitstack/moonrpc/service",
@@ -63,6 +64,25 @@ pub(all) struct ChannelzService {
 pub fn ChannelzService::add_to_reflection(Self, @service.ReflectionService) -> Unit
 pub fn[R : @stream.Registrar] ChannelzService::install(Self, R) -> Unit
 pub fn ChannelzService::new(@service.Registry) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ErrorEvent {
+  timestamp_ms : Int64
+  status_code : Int32
+  message : String
+  target : String
+}
+
+pub struct ErrorRing {
+  capacity : Int32
+  events : Array[ErrorEvent]
+  mut total : Int64
+}
+pub fn ErrorRing::len(Self) -> Int32
+pub fn ErrorRing::new(capacity? : Int32) -> Self
+pub fn ErrorRing::record(Self, Int64, Int32, String, target? : String) -> Unit
+pub fn ErrorRing::snapshot(Self) -> Array[ErrorEvent]
+pub fn ErrorRing::total_count(Self) -> Int64
 
 pub(all) struct GetChannelRequest {
   channel_id : Int64
@@ -204,6 +224,16 @@ pub(all) struct SubchannelRef {
   id : Int64
   name : String
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TlsSummary {
+  protocol_version : String
+  cipher_suite : String
+  alpn : String
+  peer_subject : String
+  verified : Bool
+}
+pub fn TlsSummary::new(protocol_version? : String, cipher_suite? : String, alpn? : String, peer_subject? : String, verified? : Bool) -> Self
 
 // Type aliases
 

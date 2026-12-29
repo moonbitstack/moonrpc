@@ -9,5 +9,6 @@ import {
   "moonbitstack/moondns",
   "moonbitstack/moonhttp/header",
   "moonbitstack/moonpool",
+  "moonbitstack/moonsd",
   "moonbitlang/core/json",
 }

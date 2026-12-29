@@ -9,6 +9,7 @@ import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/ref",
   "moonbitstack/mooncred/x509",
+  "moonbitstack/moonfetch",
   "moonbitstack/moonhttp/header",
   "moonbitstack/moonhttp/hpack",
   "moonbitstack/moonhttp/http1",
@@ -22,7 +23,9 @@ import {
   "moonbitstack/moonrpc/thrift",
   "moonbitstack/moonrpc/trpc",
   "moonbitstack/moonrpc/trpcio",
+  "moonbitstack/moonrpc/web",
   "moonbitstack/moonrpc/wire",
+  "moonbitstack/moonsync",
   "moonbitstack/moontls/tls",
   "moonbitstack/moonzip/deflate",
 }
@@ -99,6 +102,7 @@ pub fn Channel::set_stats_handler(Self, @wire.StatsHandler) -> Unit
 pub async fn Channel::stream_take(Self, String, Bytes, Int32, metadata? : Array[@header.Header], timeout_millis? : Int32, half_close? : Bool) -> Array[Bytes]
 pub async fn Channel::unary(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
 pub impl @client.Caller for Channel
+pub impl @moonsync.AsyncClosable for Channel
 
 pub(all) struct ConnectServer {
   engine : @connect.Server
@@ -246,6 +250,7 @@ pub fn ManagedChannel::set_stats_handler(Self, @wire.StatsHandler) -> Unit
 pub async fn ManagedChannel::unary(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
 pub async fn ManagedChannel::unary_hedged(Self, String, Bytes, hedging? : @balance.Hedging, metadata? : Array[@header.Header], timeout_millis? : Int32) -> @client.CallReply
 pub impl @client.Caller for ManagedChannel
+pub impl @moonsync.AsyncClosable for ManagedChannel
 
 pub struct MuxChannel {
   conn : @tcp.Conn
@@ -266,6 +271,7 @@ pub async fn MuxChannel::read_pump(Self) -> Unit
 pub async fn MuxChannel::run_keepalive(Self, keepalive_time~ : Int64, keepalive_timeout~ : Int64) -> Unit
 pub async fn MuxChannel::unary(Self, String, Bytes, metadata? : Array[@header.Header], timeout_millis? : Int32) -> @client.CallReply
 pub impl @client.Caller for MuxChannel
+pub impl @moonsync.AsyncClosable for MuxChannel
 
 pub struct ThriftClient {
   conn : @tcp.Conn
@@ -299,6 +305,14 @@ pub async fn TrpcChannel::connect(String, Int32, tls? : @tls.Client) -> Self
 pub async fn TrpcChannel::read(Self) -> @trpc.Frame raise @trpc.TrpcError
 pub async fn TrpcChannel::write(Self, Bytes) -> Unit raise @trpc.TrpcError
 pub impl @trpc.Link for TrpcChannel
+
+pub struct WebCaller {
+  transport : &@moonfetch.HttpTransport
+  base_url : String
+  format : @web.WebFormat
+}
+pub fn WebCaller::new(&@moonfetch.HttpTransport, String, format? : @web.WebFormat) -> Self
+pub impl @client.Caller for WebCaller
 
 pub struct ZlibIn {
   reader : @deflate.Reader

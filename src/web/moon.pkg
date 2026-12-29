@@ -1,0 +1,12 @@
+// gRPC-Web wire protocol: binary (0x00 data / 0x80 trailer frames) and
+// grpc-web-text (base64 streaming), plus server and client adapters.
+import {
+  "moonbitstack/moonrpc/wire",
+  "moonbitstack/moonrpc/stream",
+  "moonbitstack/moonrpc/client",
+  "moonbitstack/moonhttp/header",
+  "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonbase/base64",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+}

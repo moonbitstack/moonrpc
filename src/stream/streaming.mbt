@@ -24,6 +24,7 @@ pub(all) struct RpcContext {
   // packs them into a `google.rpc.Status` and emits it as `grpc-status-details-bin`.
   error_details : Array[Bytes]
   mut di_scope : @moondi.Scope?
+  cancel : CancelToken
 }
 
 ///|
@@ -39,7 +40,26 @@ pub fn RpcContext::empty() -> RpcContext {
     status_fail: None,
     error_details: [],
     di_scope: None,
+    cancel: CancelToken::new(),
   }
+}
+
+///|
+/// Whether this call has been cancelled (e.g. by peer `RST_STREAM` or deadline).
+pub fn RpcContext::is_cancelled(self : RpcContext) -> Bool {
+  self.cancel.is_cancelled()
+}
+
+///|
+/// Derive a child cancellation token that cancels when this call is cancelled.
+pub fn RpcContext::child_cancel(self : RpcContext) -> CancelToken {
+  self.cancel.child()
+}
+
+///|
+/// Register a callback invoked if this call is cancelled.
+pub fn RpcContext::on_cancel(self : RpcContext, cb : (String?) -> Unit) -> Unit {
+  self.cancel.on_cancel(cb)
 }
 
 ///|

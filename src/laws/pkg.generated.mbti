@@ -2,13 +2,29 @@
 package "moonbitstack/moonrpc/laws"
 
 // Values
+pub fn cascading_deadline_monotone(Int32, Int32, Int32) -> Int32
+
 pub fn clamp_grpc_code(Int32) -> Int32
 
 pub fn is_retryable_code(Int32) -> Bool
 
+pub fn next_client_stream_id(Int32) -> Int32
+
+pub fn next_server_stream_id(Int32) -> Int32
+
 pub fn remaining_deadline_ms(Int32, Int32) -> Int32
 
+pub fn retry_token_deposit(Int32, Int32, Int32) -> Int32
+
+pub fn retry_token_withdraw(Int32, Int32) -> Int32
+
+pub fn status_to_error_class(Int32) -> Int32
+
 pub fn valid_code_preserved(Int32) -> Int32
+
+pub fn window_add_bounded(Int32, Int32) -> Int32
+
+pub fn window_sub_nonneg(Int32, Int32) -> Int32
 
 // Errors
 

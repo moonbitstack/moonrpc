@@ -11,6 +11,7 @@ import {
   "moonbitstack/moonrpc/channelz",
   "moonbitstack/moonrpc/connect",
   "moonbitstack/moonhttp/header",
+  "moonbitstack/moonknob",
 }
 
 import {

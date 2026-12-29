@@ -1,0 +1,9 @@
+// Google AIP-193 rich error details (google.rpc.*) with JSON and protobuf Any
+// round-trip helpers.
+import {
+  "moonbitstack/moonrpc/wire",
+  "moonbitstack/moonrpc/stream",
+  "moonbitstack/moonbase/base64",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+}

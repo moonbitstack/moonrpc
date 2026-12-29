@@ -142,10 +142,22 @@ pub fn StatusDetails::equal(Self, Self) -> Bool
 pub fn StatusDetails::not_equal(Self, Self) -> Bool
 pub fn StatusDetails::to_repr(Self) -> @debug.Repr
 
+pub(all) struct StreamHandle {
+  send : async (Bytes) -> Unit
+  close_send : async () -> Unit
+  recv : async () -> Bytes?
+  cancel : () -> Unit
+  finish : async () -> CallReply
+}
+
 // Type aliases
 pub type Interceptor = async (Invocation, async (Invocation) -> CallReply) -> CallReply
 
 // Traits
 pub(open) trait Caller {
   async fn invoke(Self, String, Array[Bytes], Array[@header.Header], Int32?, @balance.Retry?) -> CallReply
+}
+
+pub(open) trait StreamCaller {
+  async fn open(Self, String, Array[@header.Header], Int32?) -> StreamHandle
 }

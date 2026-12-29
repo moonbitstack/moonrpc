@@ -6,6 +6,7 @@ import {
   "moonbitstack/moonasgi/spec",
   "moonbitstack/moonrpc/connect",
   "moonbitstack/moonrpc/stream",
+  "moonbitstack/moonrpc/web",
 }
 
 // Values
@@ -17,9 +18,22 @@ pub fn grpc_handler(Map[String, @stream.Handler]) -> (@http.Request) -> @http.Re
 
 pub fn grpc_to_asgi(Map[String, @stream.Handler]) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
 
+pub fn triple_handler(UnifiedServer) -> (@http.Request) -> @http.Response
+
+pub fn triple_to_asgi(UnifiedServer) -> async (@spec.Scope, async () -> @spec.Event, async (@spec.Event) -> Unit) -> Unit
+
 // Errors
 
 // Types and methods
+pub struct UnifiedServer {
+  handlers : Map[String, @stream.Handler]
+  connect : @connect.Server
+  web : @web.WebServer
+}
+pub fn UnifiedServer::dispatch(Self, @http.Request) -> @http.Response
+pub fn UnifiedServer::handle(Self, String, @stream.Handler) -> Unit
+pub fn UnifiedServer::new(connect_server? : @connect.Server, max_recv? : Int32) -> Self
+pub impl @stream.Registrar for UnifiedServer
 
 // Type aliases
 

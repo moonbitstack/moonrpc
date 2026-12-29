@@ -175,7 +175,7 @@ Wire both generators into the build once. In `moon.mod`:
 
 ```
 rule(name: "proto", command: "moonx moonbitstack/moonproto/cmd/proto@0.4.1 -C \"$mod_dir\" \"$input\" -o \"$output\"")
-rule(name: "rpc", command: "moonx moonbitstack/moonrpc/cmd/rpc@0.26.2 -C \"$mod_dir\" \"$input\" -o \"$output\"")
+rule(name: "rpc", command: "moonx moonbitstack/moonrpc/cmd/rpc@0.27.0 -C \"$mod_dir\" \"$input\" -o \"$output\"")
 ```
 
 and in the `moon.pkg` of the package holding the declarations:

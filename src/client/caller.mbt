@@ -17,6 +17,23 @@ pub(open) trait Caller {
 }
 
 ///|
+/// Incremental full-duplex streaming call handle returned by `StreamCaller::open`.
+pub(all) struct StreamHandle {
+  send : async (Bytes) -> Unit
+  close_send : async () -> Unit
+  recv : async () -> Bytes?
+  cancel : () -> Unit
+  finish : async () -> CallReply
+}
+
+///|
+/// Open full-duplex streaming caller contract alongside batch `Caller`.
+/// Implementations keep memory `O(1)` for long-lived bidirectional streams.
+pub(open) trait StreamCaller {
+  async fn open(Self, String, Array[@header.Header], Int32?) -> StreamHandle
+}
+
+///|
 /// The reply messages of a call that ended `OK`. Any other status is raised as a
 /// `StatusError` with the server's message; a 200 that ended without a
 /// `grpc-status` is `INTERNAL`, as grpc-go reports it.

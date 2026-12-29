@@ -4,6 +4,7 @@ package "moonbitstack/moonrpc/thrift"
 import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/set",
+  "moonbitstack/moonward",
 }
 
 // Values
@@ -100,6 +101,7 @@ pub(all) suberror ThriftError {
 pub fn ThriftError::output(Self, &Logger) -> Unit
 pub fn ThriftError::to_string(Self) -> String
 pub impl Show for ThriftError
+pub impl @moonward.ErrorClassified for ThriftError
 
 // Types and methods
 pub struct Binary {

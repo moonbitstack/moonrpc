@@ -6,7 +6,7 @@
 ///|
 /// The `grpc-accept-encoding` value this library advertises, best first: the encodings a
 /// peer may send us.
-pub let accept_encodings : String = "identity,gzip,deflate"
+pub let accept_encodings : String = "identity,gzip,deflate,zstd"
 
 ///|
 /// A message compression the gRPC protocol names.
@@ -15,6 +15,7 @@ pub(all) enum Encoding {
   Identity
   Gzip
   Deflate
+  Zstd
 }
 
 ///|
@@ -30,6 +31,7 @@ pub fn Encoding::code(self : Encoding) -> String {
     Identity => "identity"
     Gzip => "gzip"
     Deflate => "deflate"
+    Zstd => "zstd"
   }
 }
 
@@ -46,6 +48,8 @@ pub fn Encoding::of(name : BytesView) -> Encoding? {
     Some(Gzip)
   } else if name == b"deflate" {
     Some(Deflate)
+  } else if name == b"zstd" {
+    Some(Zstd)
   } else {
     None
   }
@@ -58,6 +62,7 @@ pub fn Encoding::encode(self : Encoding, body : BytesView) -> Bytes {
     Identity => body.to_owned()
     Gzip => @gzip.gzip(body)
     Deflate => @deflate.deflate(body)
+    Zstd => @zstd.zstd(body)
   }
 }
 
@@ -77,6 +82,7 @@ pub fn Encoding::decode(
     Identity => Some(body.to_owned())
     Gzip => Some(@gzip.gunzip(body, limit~)) catch { _ => None }
     Deflate => Some(@deflate.inflate(body, limit~)) catch { _ => None }
+    Zstd => decode_zstd_guarded(body, limit~)
   }
 }
 

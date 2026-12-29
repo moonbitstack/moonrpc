@@ -14,6 +14,20 @@ pub(all) suberror ThriftError {
 }
 
 ///|
+/// Classify a `ThriftError` for `@moonward` retry and circuit-breaker policies.
+pub impl @moonward.ErrorClassified for ThriftError with fn error_class(self) {
+  match self {
+    Truncated => @moonward.ErrorClass::Broken
+    BadVersion(_)
+    | BadType(_)
+    | Depth
+    | Unsupported(_)
+    | Application(_)
+    | Malformed(_) => @moonward.ErrorClass::Refused
+  }
+}
+
+///|
 pub let type_stop : Int32 = 0
 
 ///|

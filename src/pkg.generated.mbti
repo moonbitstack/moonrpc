@@ -2,7 +2,9 @@
 package "moonbitstack/moonrpc"
 
 import {
+  "moonbitlang/core/debug",
   "moonbitstack/moonhttp/header",
+  "moonbitstack/moonknob",
   "moonbitstack/moonproto/proto",
   "moonbitstack/moonproto/reflect",
   "moonbitstack/moonrpc/balance",
@@ -43,6 +45,8 @@ pub fn decode_status_details(BytesView) -> @client.StatusDetails?
 pub let default_max_frame_size : Int32
 
 pub let default_max_streams : Int32
+
+pub let default_rpc_config : RpcConfig
 
 pub let default_window_size : Int32
 
@@ -131,6 +135,19 @@ pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] unary(I, (@s
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct RpcConfig {
+  max_recv_message_size : Int32
+  max_send_message_size : Int32
+  max_concurrent_streams : Int32
+  initial_window_size : Int32
+  keepalive_time_ms : Int64
+  keepalive_timeout_ms : Int64
+  compression_threshold : Int32
+  retry_budget_ratio : Double
+}
+#callsite(autofill(loc))
+pub fn RpcConfig::resolve(config? : Self, max_recv_message_size? : Int32, max_send_message_size? : Int32, max_concurrent_streams? : Int32, initial_window_size? : Int32, keepalive_time_ms? : Int64, keepalive_timeout_ms? : Int64, compression_threshold? : Int32, retry_budget_ratio? : Double, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> (Self, @moonknob.Provenance)
 
 // Type aliases
 pub using @balance {type Attempts}

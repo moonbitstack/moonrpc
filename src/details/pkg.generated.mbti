@@ -1,0 +1,124 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonrpc/details"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+  "moonbitstack/moonrpc/stream",
+  "moonbitstack/moonrpc/wire",
+}
+
+// Values
+pub fn fail_with_details(@stream.RpcContext, @wire.Status, String, Array[RichDetail]) -> Unit
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BadRequest {
+  field_violations : Array[FieldViolation]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DebugInfo {
+  stack_entries : Array[String]
+  detail : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ErrorInfo {
+  reason : String
+  domain : String
+  metadata : Map[String, String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FieldViolation {
+  field : String
+  description : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Help {
+  links : Array[HelpLink]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HelpLink {
+  description : String
+  url : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LocalizedMessage {
+  locale : String
+  message : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PreconditionFailure {
+  violations : Array[PreconditionViolation]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PreconditionViolation {
+  kind : String
+  subject : String
+  description : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct QuotaFailure {
+  violations : Array[QuotaViolation]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct QuotaViolation {
+  subject : String
+  description : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RequestInfo {
+  request_id : String
+  serving_data : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ResourceInfo {
+  resource_type : String
+  resource_name : String
+  owner : String
+  description : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RetryInfo {
+  seconds : Int64
+  nanos : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum RichDetail {
+  ErrorInfo(ErrorInfo)
+  RetryInfo(RetryInfo)
+  DebugInfo(DebugInfo)
+  QuotaFailure(QuotaFailure)
+  PreconditionFailure(PreconditionFailure)
+  BadRequest(BadRequest)
+  RequestInfo(RequestInfo)
+  ResourceInfo(ResourceInfo)
+  Help(Help)
+  LocalizedMessage(LocalizedMessage)
+  Raw(type_url~ : String, value~ : Bytes)
+}
+pub fn RichDetail::from_json(String, @json.Json) -> Self?
+pub fn RichDetail::to_any_bytes(Self) -> Bytes
+pub fn RichDetail::to_connect_detail(Self) -> @json.Json
+pub fn RichDetail::to_json(Self) -> @json.Json
+pub fn RichDetail::type_name(Self) -> String
+pub fn RichDetail::type_url(Self) -> String
+
+// Type aliases
+
+// Traits
