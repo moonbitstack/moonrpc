@@ -15,12 +15,13 @@ import {
   "moonbitstack/moonrpc/service",
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonrpc/wire",
+  "moonbitstack/moonward",
 }
 
 // Values
 pub let accept_encodings : String
 
-pub let backoff : @balance.Backoff
+pub let backoff : @moonward.Backoff
 
 pub fn[I : @reflect.Message + @reflect.Fresh, O : @reflect.Message] bidi(I, (@stream.RpcContext, Array[I]) -> Array[O] raise, codec? : &@service.Codec) -> @stream.Handler
 
@@ -151,8 +152,6 @@ pub fn RpcConfig::resolve(config? : Self, max_recv_message_size? : Int32, max_se
 
 // Type aliases
 pub using @balance {type Attempts}
-
-pub using @balance {type Backoff}
 
 pub using @stream {type BidiHandler}
 

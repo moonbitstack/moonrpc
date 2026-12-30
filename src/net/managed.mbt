@@ -84,7 +84,7 @@ pub async fn ManagedChannel::connect(
   tls? : @tls.Client,
   interceptors? : Array[@client.Interceptor],
   encoding? : @moonrpc.Encoding,
-  backoff? : @moonrpc.Backoff,
+  backoff? : @moonward.Backoff,
   resolve? : () -> Array[(String, Int32)],
   config? : @moonrpc.ServiceConfig,
   name? : String,

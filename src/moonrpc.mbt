@@ -57,7 +57,6 @@ pub using @stream {
 
 ///|
 pub using @balance {
-  type Backoff,
   type ConnectionPool,
   type ConnectivityState,
   type DnsRecord,

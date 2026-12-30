@@ -27,6 +27,7 @@ import {
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moonsync",
   "moonbitstack/moontls/tls",
+  "moonbitstack/moonward",
   "moonbitstack/moonzip/deflate",
 }
 
@@ -241,7 +242,7 @@ pub fn ManagedChannel::add_interceptor(Self, async (@client.Invocation, async (@
 pub async fn ManagedChannel::bidi(Self, String, Array[Bytes], metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
 pub async fn ManagedChannel::client_streaming(Self, String, Array[Bytes], metadata? : Array[@header.Header], timeout_millis? : Int32, retry? : @balance.Retry, wait_for_ready? : Bool) -> @client.CallReply
 pub fn ManagedChannel::close(Self) -> Unit
-pub async fn ManagedChannel::connect(Array[(String, Int32)], policy? : @balance.LbPolicy, throttling? : @balance.Throttling, rand? : () -> Double, tls? : @tls.Client, interceptors? : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply], encoding? : @wire.Encoding, backoff? : @balance.Backoff, resolve? : () -> Array[(String, Int32)], config? : @balance.ServiceConfig, name? : String) -> Self
+pub async fn ManagedChannel::connect(Array[(String, Int32)], policy? : @balance.LbPolicy, throttling? : @balance.Throttling, rand? : () -> Double, tls? : @tls.Client, interceptors? : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply], encoding? : @wire.Encoding, backoff? : @moonward.Backoff, resolve? : () -> Array[(String, Int32)], config? : @balance.ServiceConfig, name? : String) -> Self
 pub async fn ManagedChannel::dns_connect(String, Int32, String, Int32, policy? : @balance.LbPolicy, id? : Int32, throttling? : @balance.Throttling, rand? : () -> Double, tls? : @tls.Client, interceptors? : Array[async (@client.Invocation, async (@client.Invocation) -> @client.CallReply) -> @client.CallReply], encoding? : @wire.Encoding) -> Self
 pub async fn ManagedChannel::invoke(Self, String, Array[Bytes], Array[@header.Header], Int32?, @balance.Retry?) -> @client.CallReply
 pub fn ManagedChannel::ready_addresses(Self) -> Array[String]

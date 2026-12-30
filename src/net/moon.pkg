@@ -6,6 +6,7 @@ import {
   "moonbitstack/moonrpc/connect",
   "moonbitstack/moonhttp/http1",
   "moonbitstack/moonrpc/wire",
+  "moonbitstack/moonward",
   "moonbitstack/moonrpc/web",
   "moonbitstack/moonrpc/client",
   "moonbitstack/moonrpc/server",

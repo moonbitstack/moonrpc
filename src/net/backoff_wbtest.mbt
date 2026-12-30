@@ -3,12 +3,12 @@
 
 ///|
 /// A backoff with no jitter and a fixed wait, so a test can time it.
-fn fixed_backoff(millis : Int64) -> @moonrpc.Backoff {
-  @moonrpc.Backoff::new(
-    initial=@moondate.Span::new(millis~),
-    max=@moondate.Span::new(millis~),
+fn fixed_backoff(millis : Int64) -> @moonward.Backoff {
+  @moonward.Backoff::new(
+    base=@moondate.Span::new(millis~),
+    cap=@moondate.Span::new(millis~),
     factor=1.0,
-    jitter=0.0,
+    jitter=@moonward.Rigid,
   )
 }
 
