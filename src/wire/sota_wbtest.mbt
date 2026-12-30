@@ -36,7 +36,7 @@ test "deadline propagation keeps tighter budget" {
 ///|
 test "w3c traceparent parse, inject, extract, and reject zero ids" {
   let tp = "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
-  let ctx = TraceContext::parse(tp, tracestate=Some("rojo=00f067aa")).unwrap()
+  let ctx = TraceContext::parse(tp, tracestate="rojo=00f067aa").unwrap()
   assert_eq(ctx.sampled(), true)
   assert_eq(ctx.to_traceparent(), tp)
   let headers : Array[@header.Header] = []

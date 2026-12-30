@@ -12,7 +12,7 @@ pub(all) struct PickContext {
 ///|
 pub fn PickContext::new(
   path : String,
-  hash_key~ : String? = None,
+  hash_key? : String,
   now_ms~ : Int64 = 0L,
 ) -> PickContext {
   { path, hash_key, now_ms, }

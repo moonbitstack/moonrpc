@@ -4,6 +4,7 @@ import {
   "moonbitstack/moonrpc/wire",
   "moonbitstack/moonrpc/stream",
   "moonbitstack/moonbase/base64",
+  "moonbitstack/moonjson",
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/string",
 }

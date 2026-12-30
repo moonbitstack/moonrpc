@@ -19,7 +19,7 @@ pub fn TraceContext::new(
   trace_id : String,
   span_id : String,
   flags~ : Byte = b'\x01',
-  tracestate~ : String? = None,
+  tracestate? : String,
 ) -> TraceContext {
   { trace_id, span_id, flags, tracestate, }
 }
@@ -41,7 +41,7 @@ pub fn TraceContext::to_traceparent(self : TraceContext) -> String {
 /// 16-hex span id, 2-hex flags). Returns `None` on malformed or all-zero IDs.
 pub fn TraceContext::parse(
   traceparent : StringView,
-  tracestate~ : String? = None,
+  tracestate? : String,
 ) -> TraceContext? {
   let parts : Array[String] = []
   for part in traceparent.split("-") {
@@ -85,7 +85,7 @@ pub fn extract_trace_context(headers : Array[@header.Header]) -> TraceContext? {
     }
   }
   match tp {
-    Some(v) => TraceContext::parse(v, tracestate=ts)
+    Some(v) => TraceContext::parse(v, tracestate?=ts)
     None => None
   }
 }

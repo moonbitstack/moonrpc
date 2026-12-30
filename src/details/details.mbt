@@ -144,7 +144,7 @@ pub fn RichDetail::to_any_bytes(self : RichDetail) -> Bytes {
   match self {
     Raw(type_url~, value~) => pack_any(type_url, value)
     other =>
-      pack_any(other.type_url(), @utf8.encode(other.to_json().stringify()))
+      pack_any(other.type_url(), @utf8.encode(@moonjson.dumps(other.to_json())))
   }
 }
 

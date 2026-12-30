@@ -40,7 +40,7 @@ pub struct CancelToken {
   children : Array[CancelToken]
   hooks : Array[(String?) -> Unit]
 }
-pub fn CancelToken::cancel(Self, reason? : String?) -> Unit
+pub fn CancelToken::cancel(Self, reason? : String) -> Unit
 pub fn CancelToken::child(Self) -> Self
 pub fn CancelToken::is_cancelled(Self) -> Bool
 pub fn CancelToken::new() -> Self

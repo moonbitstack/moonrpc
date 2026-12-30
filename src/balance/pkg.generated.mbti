@@ -202,7 +202,7 @@ pub(all) struct PickContext {
   hash_key : String?
   now_ms : Int64
 }
-pub fn PickContext::new(String, hash_key? : String?, now_ms? : Int64) -> Self
+pub fn PickContext::new(String, hash_key? : String, now_ms? : Int64) -> Self
 
 pub struct PickFirstPicker {
   unit : Unit

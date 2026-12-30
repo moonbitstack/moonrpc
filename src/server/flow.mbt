@@ -275,7 +275,7 @@ fn H2Server::step(
       }
       match self.streams.get(stream_id) {
         Some(s) => {
-          s.ctx.cancel.cancel(reason=Some("RST_STREAM"))
+          s.ctx.cancel.cancel(reason="RST_STREAM")
           s.retire()
           self.ended.push(stream_id)
         }

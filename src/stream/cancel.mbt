@@ -60,10 +60,7 @@ pub fn CancelToken::on_cancel(
 
 ///|
 /// Cancel this token and cascade recursively to every child token.
-pub fn CancelToken::cancel(
-  self : CancelToken,
-  reason~ : String? = None,
-) -> Unit {
+pub fn CancelToken::cancel(self : CancelToken, reason? : String) -> Unit {
   if self.cancelled {
     return
   }
@@ -77,6 +74,6 @@ pub fn CancelToken::cancel(
   let kids = self.children.copy()
   self.children.clear()
   for child in kids {
-    child.cancel(reason~)
+    child.cancel(reason?)
   }
 }

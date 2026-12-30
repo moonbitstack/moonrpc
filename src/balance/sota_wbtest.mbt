@@ -38,12 +38,12 @@ test "consistent hash picker preserves affinity and minimizes churn" {
   let first = Picker::pick(
     picker,
     nodes3[:],
-    PickContext::new("/svc", hash_key=Some("tenant-42")),
+    PickContext::new("/svc", hash_key="tenant-42"),
   )
   let second = Picker::pick(
     picker,
     nodes3[:],
-    PickContext::new("/svc", hash_key=Some("tenant-42")),
+    PickContext::new("/svc", hash_key="tenant-42"),
   )
   assert_eq(first, second)
 }

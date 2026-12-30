@@ -212,8 +212,8 @@ pub(all) struct TraceContext {
   flags : Byte
   tracestate : String?
 }
-pub fn TraceContext::new(String, String, flags? : Byte, tracestate? : String?) -> Self
-pub fn TraceContext::parse(StringView, tracestate? : String?) -> Self?
+pub fn TraceContext::new(String, String, flags? : Byte, tracestate? : String) -> Self
+pub fn TraceContext::parse(StringView, tracestate? : String) -> Self?
 pub fn TraceContext::sampled(Self) -> Bool
 pub fn TraceContext::to_traceparent(Self) -> String
 

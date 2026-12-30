@@ -11,9 +11,9 @@ test "cancel token cascades to children and fires hooks once" {
   })
   assert_eq(root.is_cancelled(), false)
   assert_eq(grandchild.is_cancelled(), false)
-  root.cancel(reason=Some("RST_STREAM"))
+  root.cancel(reason="RST_STREAM")
   // Second cancel is idempotent.
-  root.cancel(reason=Some("ignored"))
+  root.cancel(reason="ignored")
   assert_eq(root.is_cancelled(), true)
   assert_eq(child.is_cancelled(), true)
   assert_eq(grandchild.is_cancelled(), true)
